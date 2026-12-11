@@ -145,7 +145,6 @@
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
-                        <span id="etiqueta-remoto" class="text-[11px] text-white/75 truncate">Esperando a la otra persona...</span>
                     </div>
                     <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
                         <!-- Plano principal: otra persona -->
@@ -391,14 +390,8 @@
 
             const miStreamId = esPsicologo ? streamIdPsicologo : streamIdConsultante;
             const streamRemotoId = esPsicologo ? streamIdConsultante : streamIdPsicologo;
-            const etiquetaRemoto = document.getElementById('etiqueta-remoto');
 
-            if (etiquetaRemoto) {
-                etiquetaRemoto.textContent = esPsicologo
-                    ? `En primer plano: ${state.cita.nombre_consultante || state.cita.cliente_nombre || 'Consultante'}`
-                    : `En primer plano: ${state.cita.psicologo_nombre || 'Profesional'}`;
-            }
-
+            // 1) Vista principal: muestra SOLO el flujo de la otra persona
             const viewUrl = new URL('https://vdo.ninja/');
             viewUrl.searchParams.set('room', roomName);
             viewUrl.searchParams.set('password', roomPass);
@@ -415,15 +408,15 @@
                     allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
                     allowfullscreen
                     class="w-full h-full min-h-[430px] lg:min-h-[555px] border-0 block"
-                    title="Vista principal de la otra persona"
+                    title="Videollamada en vivo"
                 ></iframe>
             `;
 
+            // 2) Miniatura local: transmite tu cámara a la sala sin mostrar a otros participantes
             const pushUrl = new URL('https://vdo.ninja/');
             pushUrl.searchParams.set('push', miStreamId);
             pushUrl.searchParams.set('room', roomName);
             pushUrl.searchParams.set('password', roomPass);
-            pushUrl.searchParams.set('label', (state.nombreUsuario || 'Participante').slice(0, 28));
             pushUrl.searchParams.set('webcam', '1');
             pushUrl.searchParams.set('autostart', '1');
             pushUrl.searchParams.set('cleanoutput', '1');
@@ -436,7 +429,7 @@
                     allow="camera; microphone; autoplay; clipboard-write; fullscreen"
                     allowfullscreen
                     class="w-full h-full border-0 block"
-                    title="Tu cámara en miniatura"
+                    title="Cámara local"
                 ></iframe>
             `;
 
@@ -590,7 +583,7 @@
             }
 
             if (state.rol === 'consultante' && (!Array.isArray(data) || data.length === 0)) {
-                mostrarAvisoChat('Sin mensajes visibles para este caso. Si el profesional ya envió mensajes, verifica que la tabla mensajes_sesion permita SELECT al rol anon en Supabase.');
+                mostrarAvisoChat(`Sin mensajes visibles para historia_id=${String(historiaValor)} (caso ${state.codigoCaso}). Verifica que el historia_id coincida entre profesional y consultante y que SELECT esté habilitado en mensajes_sesion.`);
             } else {
                 mostrarAvisoChat('');
             }

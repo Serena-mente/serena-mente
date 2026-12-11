@@ -77,6 +77,14 @@
 
             <div class="flex items-center gap-2">
                 <button
+                    id="btn-toggle-mic"
+                    type="button"
+                    onclick="alternarMicrofonoVdo()"
+                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition"
+                >
+                    Micrófono: Activo
+                </button>
+                <button
                     id="btn-recargar-video"
                     type="button"
                     onclick="reiniciarVideollamada()"
@@ -252,7 +260,8 @@
             cita: null,
             mensajesIds: new Set(),
             pollInterval: null,
-            pruebaActiva: null
+            pruebaActiva: null,
+            micActivo: true
         };
 
         const INSTRUMENTOS = {
@@ -383,6 +392,24 @@
                     title="Sala de videollamada Serena Mente"
                 ></iframe>
             `;
+
+            state.micActivo = true;
+            actualizarBotonMic();
+        }
+
+        function actualizarBotonMic() {
+            const btn = document.getElementById('btn-toggle-mic');
+            if (!btn) return;
+            btn.textContent = state.micActivo ? 'Micrófono: Activo' : 'Micrófono: Apagado';
+        }
+
+        function alternarMicrofonoVdo() {
+            const iframe = document.getElementById('vdo-ninja-frame');
+            if (!iframe || !iframe.contentWindow) return;
+
+            state.micActivo = !state.micActivo;
+            iframe.contentWindow.postMessage({ mic: state.micActivo }, '*');
+            actualizarBotonMic();
         }
 
         function reiniciarVideollamada() {
@@ -776,6 +803,7 @@
 
             document.getElementById('sala-loading').classList.add('hidden');
             document.getElementById('sala-workspace').classList.remove('hidden');
+            document.getElementById('btn-toggle-mic').classList.remove('hidden');
             document.getElementById('btn-recargar-video').classList.remove('hidden');
 
             iniciarVideollamadaVdoNinja();

@@ -135,9 +135,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                 <!-- Columna Izquierda: Videollamada (7/12) -->
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
-                    <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between text-xs text-white/85">
+                    <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
-                        <span id="estado-sala-video" class="text-[11px] text-[#E3F3EE]/80">Conectando cámara y micrófono...</span>
+                        <span id="estado-sala-video" class="hidden"></span>
                     </div>
                     <div id="video-container" class="relative flex-1 w-full bg-[#07182d] min-h-[410px]"></div>
                 </section>
@@ -369,71 +369,91 @@
             controlsBox.className = 'flex items-center gap-1.5';
             controlsBox.innerHTML = `
                 <button id="btn-toggle-cam" type="button" onclick="toggleCamara()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
-                    Cámara: ON
+                    ${state.camaraActiva ? 'Cámara: ON' : 'Cámara: OFF'}
                 </button>
                 <button id="btn-toggle-mic" type="button" onclick="toggleMicrofono()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
-                    Mic: ON
+                    ${state.microfonoActivo ? 'Mic: ON' : 'Mic: OFF'}
                 </button>
                 <button id="btn-toggle-vol" type="button" onclick="toggleVolumen()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
-                    Audio: ON
+                    ${state.volumenActivo ? 'Volumen: ON' : 'Volumen: OFF'}
                 </button>
             `;
             headerBar.appendChild(controlsBox);
         }
 
-        async function prepararStreamLocal() {
+        async function detenerOActivarStreamLocal() {
+            if (!state.camaraActiva && !state.microfonoActivo) {
+                if (state.localStream) {
+                    state.localStream.getTracks().forEach(t => t.stop());
+                    state.localStream = null;
+                }
+                return;
+            }
+
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
             try {
                 if (!state.localStream) {
-                    state.localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                    state.localStream = await navigator.mediaDevices.getUserMedia({
+                        video: state.camaraActiva,
+                        audio: state.microfonoActivo
+                    });
                 }
-                state.localStream.getVideoTracks().forEach(t => { t.enabled = state.camaraActiva; });
-                state.localStream.getAudioTracks().forEach(t => { t.enabled = state.microfonoActivo; });
+                state.localStream.getVideoTracks().forEach(t => {
+                    t.enabled = state.camaraActiva;
+                    if (!state.camaraActiva) t.stop();
+                });
+                state.localStream.getAudioTracks().forEach(t => {
+                    t.enabled = state.microfonoActivo;
+                    if (!state.microfonoActivo) t.stop();
+                });
             } catch (_) {
-                // Evita bloquear la sala si el iframe ya controla el dispositivo o el permiso está pendiente
+                // Ignora si el navegador ya asignó el dispositivo al iframe
             }
         }
 
         async function toggleCamara() {
             state.camaraActiva = !state.camaraActiva;
-            await prepararStreamLocal();
-            if (state.localStream) {
-                state.localStream.getVideoTracks().forEach(t => { t.enabled = state.camaraActiva; });
-            }
             const btn = document.getElementById('btn-toggle-cam');
             if (btn) btn.textContent = state.camaraActiva ? 'Cámara: ON' : 'Cámara: OFF';
+            await detenerOActivarStreamLocal();
+            iniciarVideollamadaVdoNinja();
         }
 
         async function toggleMicrofono() {
             state.microfonoActivo = !state.microfonoActivo;
-            await prepararStreamLocal();
-            if (state.localStream) {
-                state.localStream.getAudioTracks().forEach(t => { t.enabled = state.microfonoActivo; });
-            }
             const btn = document.getElementById('btn-toggle-mic');
             if (btn) btn.textContent = state.microfonoActivo ? 'Mic: ON' : 'Mic: OFF';
+            await detenerOActivarStreamLocal();
+            iniciarVideollamadaVdoNinja();
+        }
+
+        function aplicarEstadoVolumen() {
+            document.querySelectorAll('video, audio').forEach(el => {
+                el.muted = !state.volumenActivo;
+                el.volume = state.volumenActivo ? 1 : 0;
+            });
+            const iframe = document.getElementById('vdo-ninja-frame');
+            if (iframe) {
+                iframe.style.filter = state.volumenActivo ? 'none' : 'grayscale(0.25)';
+                try {
+                    iframe.contentWindow?.postMessage({ mute: !state.volumenActivo }, '*');
+                } catch (_) {}
+            }
         }
 
         function toggleVolumen() {
             state.volumenActivo = !state.volumenActivo;
-            document.querySelectorAll('video, audio').forEach(el => {
-                el.muted = !state.volumenActivo;
-            });
-            const iframe = document.getElementById('vdo-ninja-frame');
-            if (iframe) {
-                iframe.style.opacity = state.volumenActivo ? '1' : '0.92';
-            }
             const btn = document.getElementById('btn-toggle-vol');
-            if (btn) btn.textContent = state.volumenActivo ? 'Audio: ON' : 'Audio: MUTED';
+            if (btn) btn.textContent = state.volumenActivo ? 'Volumen: ON' : 'Volumen: OFF';
+            aplicarEstadoVolumen();
         }
 
         function iniciarVideollamadaVdoNinja() {
             const container = document.getElementById('video-container');
-            const statusEl = document.getElementById('estado-sala-video');
             if (!container || !state.cita) return;
 
             asegurarControlesMedia();
-            prepararStreamLocal();
 
             const { roomName, roomPass } = generarClaveSalaVdo(state.cita);
             const displayLabel = (state.nombreUsuario || 'Participante').slice(0, 32);
@@ -460,9 +480,7 @@
                 ></iframe>
             `;
 
-            if (statusEl) {
-                statusEl.textContent = 'En vivo · Sin grabación de video';
-            }
+            aplicarEstadoVolumen();
         }
 
         function reiniciarVideollamada() {
@@ -501,8 +519,13 @@
             }
         }
 
+        function extraerFechaMensaje(msg) {
+            return msg?.created_at || msg?.fecha_creacion || msg?.inserted_at || msg?.timestamp || null;
+        }
+
         function renderMensajeEnChat(msg) {
-            const key = msg.id || `${msg.created_at || ''}_${msg.rol || ''}_${msg.autor || ''}_${msg.mensaje || ''}`;
+            const fechaRaw = extraerFechaMensaje(msg);
+            const key = msg.id ?? `${fechaRaw || ''}_${msg.rol || ''}_${msg.autor || ''}_${msg.mensaje || ''}`;
             if (state.mensajesIds.has(key)) return;
             state.mensajesIds.add(key);
 
@@ -522,7 +545,7 @@
             if (texto.startsWith('[RESULTADO_INSTRUMENTO]:')) {
                 const payloadRaw = texto.replace('[RESULTADO_INSTRUMENTO]:', '').trim();
                 if (state.rol === 'psicologo') {
-                    agregarResultadoListaPsicologo(payloadRaw, msg.created_at);
+                    agregarResultadoListaPsicologo(payloadRaw, fechaRaw);
                 }
                 return;
             }
@@ -535,8 +558,8 @@
             const esMio = (state.rol === 'psicologo' && msg.rol === 'psicologo') ||
                           (state.rol === 'consultante' && msg.rol === 'consultante');
 
-            const hora = msg.created_at
-                ? new Date(msg.created_at).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+            const hora = fechaRaw
+                ? new Date(fechaRaw).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
                 : new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 
             const wrapper = document.createElement('div');
@@ -562,8 +585,7 @@
 
             let query = supabaseClient
                 .from('mensajes_sesion')
-                .select('*')
-                .order('created_at', { ascending: true });
+                .select('*');
 
             if (state.historiaId) {
                 query = query.eq('historia_id', state.historiaId);
@@ -580,7 +602,14 @@
 
             mostrarAvisoChat('');
             if (Array.isArray(data)) {
-                data.forEach(renderMensajeEnChat);
+                const ordenados = [...data].sort((a, b) => {
+                    const fa = extraerFechaMensaje(a);
+                    const fb = extraerFechaMensaje(b);
+                    if (fa && fb) return new Date(fa) - new Date(fb);
+                    if (typeof a.id === 'number' && typeof b.id === 'number') return a.id - b.id;
+                    return 0;
+                });
+                ordenados.forEach(renderMensajeEnChat);
             }
         }
 
@@ -603,21 +632,16 @@
                 .from('mensajes_sesion')
                 .insert(payload)
                 .select()
-                .single();
+                .maybeSingle();
 
             if (error) {
-                mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}). Revisa los permisos de mensajes_sesion.`);
-                renderMensajeEnChat({
-                    ...payload,
-                    created_at: new Date().toISOString()
-                });
+                mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}).`);
+                renderMensajeEnChat(payload);
                 return false;
             }
 
             mostrarAvisoChat('');
-            if (data) {
-                renderMensajeEnChat(data);
-            }
+            renderMensajeEnChat(data || payload);
             return true;
         }
 

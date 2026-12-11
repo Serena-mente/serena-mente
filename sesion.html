@@ -367,18 +367,20 @@
         }
 
         function generarIdentificadoresSalaVdo(cita) {
-            const base = `${cita.codigo_caso || ''}_SerenaMente2026`;
+            const codigoBase = String(cita.codigo_caso || state.codigoCaso || 'SALA')
+                .replace(/[^a-zA-Z0-9]/g, '')
+                .toLowerCase();
             let hash = 0;
-            for (let i = 0; i < base.length; i++) {
-                hash = ((hash << 5) - hash) + base.charCodeAt(i);
+            const semilla = `${codigoBase}_serenamente_2026`;
+            for (let i = 0; i < semilla.length; i++) {
+                hash = ((hash << 5) - hash) + semilla.charCodeAt(i);
                 hash |= 0;
             }
-            const cleanCode = String(cita.codigo_caso || 'SALA').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            const sufijo = Math.abs(hash).toString(36).toUpperCase();
-            const roomName = `SM_${cleanCode}_${sufijo}`;
-            const roomPass = `P${sufijo}`;
-            const streamIdPsicologo = `PROF_${cleanCode}_${sufijo}`;
-            const streamIdConsultante = `CONS_${cleanCode}_${sufijo}`;
+            const sufijo = Math.abs(hash).toString(36).toLowerCase();
+            const roomName = `sm_${codigoBase}_${sufijo}`;
+            const roomPass = `p${sufijo}`;
+            const streamIdPsicologo = `prof_${codigoBase}_${sufijo}`;
+            const streamIdConsultante = `cons_${codigoBase}_${sufijo}`;
             return { roomName, roomPass, streamIdPsicologo, streamIdConsultante };
         }
 
@@ -393,20 +395,20 @@
             const miStreamId = esPsicologo ? streamIdPsicologo : streamIdConsultante;
             const streamRemotoId = esPsicologo ? streamIdConsultante : streamIdPsicologo;
 
-            // 1) Vista principal: muestra el flujo remoto de la otra persona
+            // 1) Vista principal: muestra únicamente el flujo de la otra persona
             const viewUrl = new URL('https://vdo.ninja/');
             viewUrl.searchParams.set('room', roomName);
             viewUrl.searchParams.set('password', roomPass);
             viewUrl.searchParams.set('view', streamRemotoId);
-            viewUrl.searchParams.set('solo', '');
             viewUrl.searchParams.set('autostart', '1');
             viewUrl.searchParams.set('cleanoutput', '1');
             viewUrl.searchParams.set('noheader', '1');
+            const viewSrc = `${viewUrl.toString()}&solo`;
 
             remotoContainer.innerHTML = `
                 <iframe
                     id="vdo-remoto-frame"
-                    src="${escapeHtml(viewUrl.toString().replace('&solo=', '&solo'))}"
+                    src="${escapeHtml(viewSrc)}"
                     allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
                     allowfullscreen
                     class="w-full h-full min-h-[430px] lg:min-h-[555px] border-0 block"
@@ -414,9 +416,11 @@
                 ></iframe>
             `;
 
-            // 2) Miniatura local: solo emisión propia sin room para no mostrar otros cuadros
+            // 2) Miniatura local: publica tu cámara con tu streamID sin mezclar otros flujos
             const pushUrl = new URL('https://vdo.ninja/');
             pushUrl.searchParams.set('push', miStreamId);
+            pushUrl.searchParams.set('room', roomName);
+            pushUrl.searchParams.set('password', roomPass);
             pushUrl.searchParams.set('webcam', '1');
             pushUrl.searchParams.set('autostart', '1');
             pushUrl.searchParams.set('cleanoutput', '1');
@@ -811,7 +815,7 @@
             const params = new URLSearchParams(window.location.search);
             const historiaId = (params.get('historia_id') || params.get('id') || '').trim();
             const rolParam = (params.get('rol') || '').trim().toLowerCase();
-            const codigoParam = (params.get('codigo_caso') || params.get('codigo') || '').trim().toUpperCase();
+            const codigoParam = (params.get('codigo_caso') || params.get('codigo') || params.get('ref') || '').trim().toUpperCase();
             const emailParam = (params.get('email') || '').trim().toLowerCase();
 
             if (!historiaId && !codigoParam) {

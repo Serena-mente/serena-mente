@@ -252,11 +252,7 @@
             cita: null,
             mensajesIds: new Set(),
             pollInterval: null,
-            pruebaActiva: null,
-            localStream: null,
-            camaraActiva: true,
-            microfonoActivo: true,
-            volumenActivo: true
+            pruebaActiva: null
         };
 
         const INSTRUMENTOS = {
@@ -360,100 +356,9 @@
             return { roomName, roomPass };
         }
 
-        function asegurarControlesMedia() {
-            const headerBar = document.querySelector('#video-container')?.previousElementSibling;
-            if (!headerBar || document.getElementById('controles-media-sala')) return;
-
-            const controlsBox = document.createElement('div');
-            controlsBox.id = 'controles-media-sala';
-            controlsBox.className = 'flex items-center gap-1.5';
-            controlsBox.innerHTML = `
-                <button id="btn-toggle-cam" type="button" onclick="toggleCamara()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
-                    ${state.camaraActiva ? 'Cámara: ON' : 'Cámara: OFF'}
-                </button>
-                <button id="btn-toggle-mic" type="button" onclick="toggleMicrofono()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
-                    ${state.microfonoActivo ? 'Mic: ON' : 'Mic: OFF'}
-                </button>
-                <button id="btn-toggle-vol" type="button" onclick="toggleVolumen()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
-                    ${state.volumenActivo ? 'Volumen: ON' : 'Volumen: OFF'}
-                </button>
-            `;
-            headerBar.appendChild(controlsBox);
-        }
-
-        async function detenerOActivarStreamLocal() {
-            if (!state.camaraActiva && !state.microfonoActivo) {
-                if (state.localStream) {
-                    state.localStream.getTracks().forEach(t => t.stop());
-                    state.localStream = null;
-                }
-                return;
-            }
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-
-            try {
-                if (!state.localStream) {
-                    state.localStream = await navigator.mediaDevices.getUserMedia({
-                        video: state.camaraActiva,
-                        audio: state.microfonoActivo
-                    });
-                }
-                state.localStream.getVideoTracks().forEach(t => {
-                    t.enabled = state.camaraActiva;
-                    if (!state.camaraActiva) t.stop();
-                });
-                state.localStream.getAudioTracks().forEach(t => {
-                    t.enabled = state.microfonoActivo;
-                    if (!state.microfonoActivo) t.stop();
-                });
-            } catch (_) {
-                // Ignora si el navegador ya asignó el dispositivo al iframe
-            }
-        }
-
-        async function toggleCamara() {
-            state.camaraActiva = !state.camaraActiva;
-            const btn = document.getElementById('btn-toggle-cam');
-            if (btn) btn.textContent = state.camaraActiva ? 'Cámara: ON' : 'Cámara: OFF';
-            await detenerOActivarStreamLocal();
-            iniciarVideollamadaVdoNinja();
-        }
-
-        async function toggleMicrofono() {
-            state.microfonoActivo = !state.microfonoActivo;
-            const btn = document.getElementById('btn-toggle-mic');
-            if (btn) btn.textContent = state.microfonoActivo ? 'Mic: ON' : 'Mic: OFF';
-            await detenerOActivarStreamLocal();
-            iniciarVideollamadaVdoNinja();
-        }
-
-        function aplicarEstadoVolumen() {
-            document.querySelectorAll('video, audio').forEach(el => {
-                el.muted = !state.volumenActivo;
-                el.volume = state.volumenActivo ? 1 : 0;
-            });
-            const iframe = document.getElementById('vdo-ninja-frame');
-            if (iframe) {
-                iframe.style.filter = state.volumenActivo ? 'none' : 'grayscale(0.25)';
-                try {
-                    iframe.contentWindow?.postMessage({ mute: !state.volumenActivo }, '*');
-                } catch (_) {}
-            }
-        }
-
-        function toggleVolumen() {
-            state.volumenActivo = !state.volumenActivo;
-            const btn = document.getElementById('btn-toggle-vol');
-            if (btn) btn.textContent = state.volumenActivo ? 'Volumen: ON' : 'Volumen: OFF';
-            aplicarEstadoVolumen();
-        }
-
         function iniciarVideollamadaVdoNinja() {
             const container = document.getElementById('video-container');
             if (!container || !state.cita) return;
-
-            asegurarControlesMedia();
 
             const { roomName, roomPass } = generarClaveSalaVdo(state.cita);
             const displayLabel = (state.nombreUsuario || 'Participante').slice(0, 32);
@@ -462,8 +367,7 @@
             vdoUrl.searchParams.set('room', roomName);
             vdoUrl.searchParams.set('password', roomPass);
             vdoUrl.searchParams.set('label', displayLabel);
-            vdoUrl.searchParams.set('webcam', state.camaraActiva ? '1' : '0');
-            vdoUrl.searchParams.set('microphone', state.microfonoActivo ? '1' : '0');
+            vdoUrl.searchParams.set('webcam', '1');
             vdoUrl.searchParams.set('grid', '1');
             vdoUrl.searchParams.set('autostart', '1');
             vdoUrl.searchParams.set('cleanoutput', '1');
@@ -479,8 +383,6 @@
                     title="Sala de videollamada Serena Mente"
                 ></iframe>
             `;
-
-            aplicarEstadoVolumen();
         }
 
         function reiniciarVideollamada() {

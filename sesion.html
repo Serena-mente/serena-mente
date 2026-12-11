@@ -85,12 +85,12 @@
                     Micrófono: Activo
                 </button>
                 <button
-                    id="btn-recargar-video"
+                    id="btn-toggle-cam"
                     type="button"
-                    onclick="reiniciarVideollamada()"
+                    onclick="alternarCamaraVdo()"
                     class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition"
                 >
-                    Recargar video
+                    Cámara: Activa
                 </button>
                 <a
                     id="btn-volver-portal"
@@ -260,8 +260,10 @@
             cita: null,
             mensajesIds: new Set(),
             pollInterval: null,
+            realtimeChannel: null,
             pruebaActiva: null,
-            micActivo: true
+            micActivo: true,
+            camActiva: true
         };
 
         const INSTRUMENTOS = {
@@ -377,7 +379,6 @@
             vdoUrl.searchParams.set('password', roomPass);
             vdoUrl.searchParams.set('label', displayLabel);
             vdoUrl.searchParams.set('webcam', '1');
-            vdoUrl.searchParams.set('grid', '1');
             vdoUrl.searchParams.set('autostart', '1');
             vdoUrl.searchParams.set('cleanoutput', '1');
             vdoUrl.searchParams.set('noheader', '1');
@@ -394,13 +395,21 @@
             `;
 
             state.micActivo = true;
+            state.camActiva = true;
             actualizarBotonMic();
+            actualizarBotonCam();
         }
 
         function actualizarBotonMic() {
             const btn = document.getElementById('btn-toggle-mic');
             if (!btn) return;
             btn.textContent = state.micActivo ? 'Micrófono: Activo' : 'Micrófono: Apagado';
+        }
+
+        function actualizarBotonCam() {
+            const btn = document.getElementById('btn-toggle-cam');
+            if (!btn) return;
+            btn.textContent = state.camActiva ? 'Cámara: Activa' : 'Cámara: Apagada';
         }
 
         function alternarMicrofonoVdo() {
@@ -412,8 +421,13 @@
             actualizarBotonMic();
         }
 
-        function reiniciarVideollamada() {
-            iniciarVideollamadaVdoNinja();
+        function alternarCamaraVdo() {
+            const iframe = document.getElementById('vdo-ninja-frame');
+            if (!iframe || !iframe.contentWindow) return;
+
+            state.camActiva = !state.camActiva;
+            iframe.contentWindow.postMessage({ camera: state.camActiva }, '*');
+            actualizarBotonCam();
         }
 
         function cambiarTabLateral(tab) {
@@ -541,6 +555,34 @@
                 });
                 ordenados.forEach(renderMensajeEnChat);
             }
+        }
+
+        function suscribirTiempoRealMensajes() {
+            const historiaValor = obtenerValorHistoriaId();
+            if (!historiaValor) return;
+
+            if (state.realtimeChannel) {
+                supabaseClient.removeChannel(state.realtimeChannel);
+                state.realtimeChannel = null;
+            }
+
+            state.realtimeChannel = supabaseClient
+                .channel(`chat_sesion_${String(historiaValor)}`)
+                .on(
+                    'postgres_changes',
+                    {
+                        event: 'INSERT',
+                        schema: 'public',
+                        table: 'mensajes_sesion',
+                        filter: `historia_id=eq.${historiaValor}`
+                    },
+                    (payload) => {
+                        if (payload?.new) {
+                            renderMensajeEnChat(payload.new);
+                        }
+                    }
+                )
+                .subscribe();
         }
 
         async function enviarTextoASala(textoPlano) {
@@ -801,10 +843,11 @@
             document.getElementById('sala-loading').classList.add('hidden');
             document.getElementById('sala-workspace').classList.remove('hidden');
             document.getElementById('btn-toggle-mic').classList.remove('hidden');
-            document.getElementById('btn-recargar-video').classList.remove('hidden');
+            document.getElementById('btn-toggle-cam').classList.remove('hidden');
 
             iniciarVideollamadaVdoNinja();
             await cargarMensajesSala();
+            suscribirTiempoRealMensajes();
 
             if (state.pollInterval) clearInterval(state.pollInterval);
             state.pollInterval = setInterval(cargarMensajesSala, 3500);

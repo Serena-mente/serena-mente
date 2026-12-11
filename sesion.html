@@ -61,26 +61,26 @@
 </head>
 <body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased flex flex-col">
     <header class="bg-white/95 backdrop-blur border-b border-[#E3F3EE] sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <a href="index.html" class="flex items-center gap-2.5 shrink-0">
-                    <img src="assets/imagotipo.png" alt="Serena Mente" class="h-9 w-auto">
-                    <span class="font-extrabold text-[#0B2442] text-sm sm:text-base tracking-tight">Serena Mente</span>
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <a href="index.html" class="flex items-center gap-2 shrink-0">
+                    <img src="assets/imagotipo.png" alt="Serena Mente" class="h-8 sm:h-9 w-auto">
+                    <span class="font-extrabold text-[#0B2442] text-xs sm:text-base tracking-tight truncate">Serena Mente</span>
                 </a>
-                <span id="badge-rol-header" class="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">
+                <span id="badge-rol-header" class="hidden md:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">
                     Sala de Sesión
                 </span>
-                <span id="badge-codigo-header" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F4F9F7] text-[#00838F] border border-[#E3F3EE]">
+                <span id="badge-codigo-header" class="hidden sm:inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F4F9F7] text-[#00838F] border border-[#E3F3EE]">
                     --
                 </span>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button
                     id="btn-toggle-mic"
                     type="button"
                     onclick="alternarMicrofonoVdo()"
-                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition"
+                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition"
                 >
                     Micrófono: Activo
                 </button>
@@ -88,14 +88,14 @@
                     id="btn-toggle-cam"
                     type="button"
                     onclick="alternarCamaraVdo()"
-                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition"
+                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition"
                 >
                     Cámara: Activa
                 </button>
                 <a
                     id="btn-volver-portal"
                     href="portal-profesional.html"
-                    class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition"
+                    class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition whitespace-nowrap"
                 >
                     Volver al portal
                 </a>
@@ -103,7 +103,7 @@
         </div>
     </header>
 
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1">
         <!-- Estado de carga -->
         <div id="sala-loading" class="bg-white rounded-3xl border border-[#E3F3EE] p-10 text-center shadow-sm max-w-md mx-auto my-12 space-y-3">
             <div class="w-8 h-8 border-4 border-[#E3F3EE] border-t-[#009A84] rounded-full animate-spin mx-auto"></div>
@@ -145,29 +145,9 @@
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
-                        <span id="etiqueta-remoto-principal" class="text-[11px] text-white/70">Plano principal: otra persona</span>
+                        <span id="estado-sala-video" class="hidden"></span>
                     </div>
-                    <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
-                        <div id="video-container" class="w-full h-full"></div>
-
-                        <!-- Miniatura propia en esquina inferior derecha -->
-                        <div
-                            id="miniatura-propia"
-                            class="absolute bottom-4 right-4 z-20 w-36 sm:w-44 aspect-video rounded-2xl bg-[#0B2442]/95 border border-white/20 shadow-xl overflow-hidden flex flex-col justify-between p-2.5 text-white"
-                        >
-                            <video id="video-miniatura-local" autoplay muted playsinline class="hidden w-full h-full object-cover rounded-xl"></video>
-                            <div id="miniatura-estado-visual" class="flex flex-col justify-between h-full">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span id="miniatura-badge-cam" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#009A84]/25 text-[#8CF5E5]">Cámara ON</span>
-                                    <span id="miniatura-badge-mic" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white/80">Mic ON</span>
-                                </div>
-                                <div class="truncate">
-                                    <p id="miniatura-nombre" class="text-[11px] font-bold truncate">Tú</p>
-                                    <p id="miniatura-rol" class="text-[9px] text-white/65 truncate">Vista local</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="video-container" class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px]"></div>
                 </section>
 
                 <!-- Columna Derecha: Chat en vivo + Instrumentos Clínicos (5/12) -->
@@ -283,8 +263,7 @@
             realtimeChannel: null,
             pruebaActiva: null,
             micActivo: true,
-            camActiva: true,
-            localStream: null
+            camActiva: true
         };
 
         const INSTRUMENTOS = {
@@ -388,66 +367,6 @@
             return { roomName, roomPass };
         }
 
-        function actualizarMiniaturaPropia() {
-            const nombreEl = document.getElementById('miniatura-nombre');
-            const rolEl = document.getElementById('miniatura-rol');
-            const badgeCam = document.getElementById('miniatura-badge-cam');
-            const badgeMic = document.getElementById('miniatura-badge-mic');
-            const videoEl = document.getElementById('video-miniatura-local');
-            const estadoVisualEl = document.getElementById('miniatura-estado-visual');
-
-            if (nombreEl) nombreEl.textContent = state.nombreUsuario || 'Tú';
-            if (rolEl) {
-                rolEl.textContent = state.rol === 'psicologo' ? 'Profesional · Tu vista' : 'Consultante · Tu vista';
-            }
-
-            if (badgeCam) {
-                badgeCam.textContent = state.camActiva ? 'Cámara ON' : 'Cámara OFF';
-                badgeCam.className = state.camActiva
-                    ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#009A84]/25 text-[#8CF5E5]'
-                    : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200';
-            }
-
-            if (badgeMic) {
-                badgeMic.textContent = state.micActivo ? 'Mic ON' : 'Mic OFF';
-                badgeMic.className = state.micActivo
-                    ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/15 text-white'
-                    : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-200';
-            }
-
-            if (state.localStream) {
-                state.localStream.getVideoTracks().forEach(track => {
-                    track.enabled = state.camActiva;
-                });
-            }
-
-            if (videoEl && estadoVisualEl) {
-                const tieneVideoLocal = Boolean(state.localStream && state.localStream.getVideoTracks().length > 0 && state.camActiva);
-                if (tieneVideoLocal) {
-                    videoEl.classList.remove('hidden');
-                    estadoVisualEl.className = 'relative z-10 flex flex-col justify-between h-full bg-gradient-to-t from-black/75 via-transparent to-black/45';
-                } else {
-                    videoEl.classList.add('hidden');
-                    estadoVisualEl.className = 'flex flex-col justify-between h-full';
-                }
-            }
-        }
-
-        async function intentarMiniaturaLocal() {
-            const videoEl = document.getElementById('video-miniatura-local');
-            if (!videoEl || !navigator.mediaDevices?.getUserMedia) return;
-
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-                state.localStream = stream;
-                videoEl.srcObject = stream;
-                actualizarMiniaturaPropia();
-            } catch (_) {
-                // Si el iframe de VDO.Ninja ya ocupa la cámara, mantenemos la tarjeta de miniatura limpia sin interrumpir la sesión
-                actualizarMiniaturaPropia();
-            }
-        }
-
         function iniciarVideollamadaVdoNinja() {
             const container = document.getElementById('video-container');
             if (!container || !state.cita) return;
@@ -475,20 +394,10 @@
                 ></iframe>
             `;
 
-            const remotoLabel = document.getElementById('etiqueta-remoto-principal');
-            if (remotoLabel) {
-                const otroNombre = state.rol === 'psicologo'
-                    ? (state.cita.nombre_consultante || state.cita.cliente_nombre || 'Consultante')
-                    : (state.cita.psicologo_nombre || 'Profesional');
-                remotoLabel.textContent = `Plano principal: ${otroNombre}`;
-            }
-
             state.micActivo = true;
             state.camActiva = true;
             actualizarBotonMic();
             actualizarBotonCam();
-            actualizarMiniaturaPropia();
-            intentarMiniaturaLocal();
         }
 
         function actualizarBotonMic() {
@@ -510,7 +419,6 @@
             state.micActivo = !state.micActivo;
             iframe.contentWindow.postMessage({ mic: state.micActivo }, '*');
             actualizarBotonMic();
-            actualizarMiniaturaPropia();
         }
 
         function alternarCamaraVdo() {
@@ -520,7 +428,6 @@
             state.camActiva = !state.camActiva;
             iframe.contentWindow.postMessage({ camera: state.camActiva }, '*');
             actualizarBotonCam();
-            actualizarMiniaturaPropia();
         }
 
         function cambiarTabLateral(tab) {

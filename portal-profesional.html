@@ -10,28 +10,6 @@
     <link rel="icon" type="image/png" href="assets/imagotipo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-        <!-- MODAL 5: SALA DE CONSULTA INTEGRADA -->
-    <div id="modal-sala-consulta" class="fixed inset-0 z-50 hidden bg-[#0B2442]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="bg-white rounded-3xl border border-[#E3F3EE] max-w-5xl w-full p-5 sm:p-7 shadow-2xl space-y-4 my-auto">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E3F3EE] pb-3">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Consulta en línea directa</p>
-                    <h3 id="sala-consulta-title" class="text-lg font-extrabold text-[#0B2442]">Sala de consulta</h3>
-                    <p id="sala-consulta-meta" class="text-xs text-[#0B2442]/70"></p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="copiarEnlaceSalaConsulta()" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                        Copiar acceso de sala
-                    </button>
-                    <button type="button" onclick="closeConsultationRoom()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                        Salir de la sala
-                    </button>
-                </div>
-            </div>
-            <div id="sala-consulta-frame-wrap" class="w-full h-[65vh] min-h-[420px] bg-[#0B2442] rounded-2xl overflow-hidden border border-[#E3F3EE]"></div>
-        </div>
-    </div>
-
     <script>
         tailwind.config = {
             theme: {
@@ -76,6 +54,28 @@
 </head>
 <body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased">
     <div id="pro-toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl border"></div>
+
+    <!-- MODAL 5: SALA DE CONSULTA INTEGRADA (RESPALDO) -->
+    <div id="modal-sala-consulta" class="fixed inset-0 z-50 hidden bg-[#0B2442]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl border border-[#E3F3EE] max-w-5xl w-full p-5 sm:p-7 shadow-2xl space-y-4 my-auto">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E3F3EE] pb-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Consulta en línea directa</p>
+                    <h3 id="sala-consulta-title" class="text-lg font-extrabold text-[#0B2442]">Sala de consulta</h3>
+                    <p id="sala-consulta-meta" class="text-xs text-[#0B2442]/70"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="copiarEnlaceSalaConsulta()" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
+                        Copiar acceso de sala
+                    </button>
+                    <button type="button" onclick="closeConsultationRoom()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
+                        Salir de la sala
+                    </button>
+                </div>
+            </div>
+            <div id="sala-consulta-frame-wrap" class="w-full h-[65vh] min-h-[420px] bg-[#0B2442] rounded-2xl overflow-hidden border border-[#E3F3EE]"></div>
+        </div>
+    </div>
 
     <header class="bg-white/95 backdrop-blur border-b border-[#E3F3EE] sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -600,7 +600,7 @@
                         </div>
                         <div class="flex items-end">
                             <div class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs text-[#0B2442]/75">
-                                <strong class="text-[#009A84]">Sala integrada:</strong> Se habilita automáticamente en la plataforma al guardar el caso.
+                                <strong class="text-[#009A84]">Sala WebRTC P2P:</strong> Se habilita automáticamente en la plataforma al guardar el caso.
                             </div>
                         </div>
                     </div>
@@ -887,6 +887,15 @@
             if (lower.includes('jurid') || lower.includes('juríd')) return 'Orientación jurídica';
             if (lower.includes('indiv')) return 'Orientación individual';
             return val || 'Orientación individual';
+        }
+
+        function buildSesionConsultanteUrl(appt) {
+            const url = new URL('sesion.html', window.location.href);
+            if (appt?.id) url.searchParams.set('historia_id', String(appt.id));
+            if (appt?.codigo_caso) url.searchParams.set('codigo_caso', String(appt.codigo_caso).trim());
+            const email = (appt?.correo_consultante || appt?.cliente_email || '').trim().toLowerCase();
+            if (email) url.searchParams.set('email', email);
+            return url.toString();
         }
 
         function showProToast(message, isError = false) {
@@ -2295,7 +2304,6 @@
                 const hora = escapeHtml(appt.hora_sesion || '');
                 const tipo = escapeHtml(normalizeOrientationLabel(appt.tipo_caso));
                 const pagoActual = escapeHtml(appt.estado_pago || 'Pendiente');
-                const meetActual = escapeHtml(appt.enlace_meet || '');
                 const tieneConsent = Boolean(appt.consentimiento_firmado || appt.consentimiento_aceptado);
                 const tieneHcCompleta = Boolean(
                     appt.discurso_relato || appt.observacion_clinica || appt.documento_o_nit || appt.edad_o_cargo
@@ -2340,12 +2348,17 @@
                             </div>
                             <div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
-                                    <p class="text-[11px] font-bold uppercase text-[#009A84]">Sala inmediata</p>
-                                    <p class="text-xs font-semibold text-[#0B2442] truncate">Canal directo · Ref ${code}</p>
+                                    <p class="text-[11px] font-bold uppercase text-[#009A84]">Sala WebRTC P2P</p>
+                                    <p class="text-xs font-semibold text-[#0B2442] truncate">Sin límite · Ref ${code}</p>
                                 </div>
-                                <button type="button" onclick="openConsultationRoom('${safeId}')" class="brand-btn-primary text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition shrink-0 shadow-sm">
-                                    Entrar a consulta
-                                </button>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="copiarEnlaceConsultante('${safeId}')" class="bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 py-2 rounded-xl text-xs transition" title="Copiar enlace de acceso para el consultante">
+                                        Copiar enlace
+                                    </button>
+                                    <button type="button" onclick="openConsultationRoom('${safeId}')" class="brand-btn-primary text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition shadow-sm">
+                                        Entrar a consulta
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -2379,16 +2392,7 @@
             }).join('');
         }
 
-
-        let activeRoomSlug = '';
-
-        function buildRoomSlug(codigoCaso, apptId) {
-            const raw = String(codigoCaso || apptId || 'sesion')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '');
-            return `serenamente-${raw || 'consulta'}`;
-        }
+        let activeRoomUrl = '';
 
         function openConsultationRoom(idStr) {
             const appt = proAppointments.find((a) => String(a.id) === String(idStr));
@@ -2398,10 +2402,23 @@
             }
             const targetUrl = new URL('sesion.html', window.location.href);
             targetUrl.searchParams.set('historia_id', String(appt.id));
+            targetUrl.searchParams.set('rol', 'psicologo');
             if (appt.codigo_caso) {
                 targetUrl.searchParams.set('codigo_caso', String(appt.codigo_caso).trim());
             }
             window.location.href = targetUrl.toString();
+        }
+
+        async function copiarEnlaceConsultante(idStr) {
+            const appt = proAppointments.find((a) => String(a.id) === String(idStr));
+            if (!appt) return;
+            const url = buildSesionConsultanteUrl(appt);
+            try {
+                await navigator.clipboard.writeText(url);
+                showProToast('Enlace de acceso a la sala copiado para el consultante.');
+            } catch (_) {
+                showProToast(url);
+            }
         }
 
         function closeConsultationRoom() {
@@ -2409,17 +2426,16 @@
             const wrap = document.getElementById('sala-consulta-frame-wrap');
             if (wrap) wrap.innerHTML = '';
             if (modal) modal.classList.add('hidden');
-            activeRoomSlug = '';
+            activeRoomUrl = '';
         }
 
         async function copiarEnlaceSalaConsulta() {
-            if (!activeRoomSlug) return;
-            const url = `https://meet.jit.si/${activeRoomSlug}`;
+            if (!activeRoomUrl) return;
             try {
-                await navigator.clipboard.writeText(url);
+                await navigator.clipboard.writeText(activeRoomUrl);
                 showProToast('Enlace de sala copiado.');
             } catch (_) {
-                showProToast(url);
+                showProToast(activeRoomUrl);
             }
         }
 
@@ -2428,7 +2444,7 @@
             if (!appt) return;
 
             const nuevoPago = document.getElementById(`pro-pago-${idStr}`)?.value || 'Pendiente';
-            const roomUrl = `https://meet.jit.si/${buildRoomSlug(appt.codigo_caso, appt.id)}`;
+            const roomUrl = buildSesionConsultanteUrl(appt);
 
             const { error } = await supabaseClient
                 .from('historias_clinicas')
@@ -2461,7 +2477,7 @@
                         { label: 'Profesional', value: appt.psicologo_nombre || 'Profesional asignado' },
                         { label: 'Fecha / Hora', value: `${appt.fecha_sesion || 'Por confirmar'} ${appt.hora_sesion || ''}`.trim() },
                         { label: 'Estado de pago', value: nuevoPago },
-                        { label: 'Enlace de sesión', value: nuevoMeet || 'Pendiente por asignar' }
+                        { label: 'Acceso directo a sala', value: roomUrl }
                     ]
                 });
             }
@@ -2547,7 +2563,6 @@
             const fechaSesion = document.getElementById('caso-fecha').value || null;
             const horaSesion = document.getElementById('caso-hora').value.trim() || null;
             const estadoPago = document.getElementById('caso-estado-pago').value || 'Pendiente';
-            const meetUrl = `https://meet.jit.si/${buildRoomSlug(codigo, existingId || Date.now())}`;
             const nombreConsultante = document.getElementById('caso-nombre-consultante').value.trim();
             const clienteEmail = document.getElementById('caso-cliente-email').value.trim().toLowerCase();
             const telefono = document.getElementById('caso-telefono').value.trim();
@@ -2563,7 +2578,11 @@
             const observacion = document.getElementById('caso-observacion').value.trim();
             const notificar = document.getElementById('caso-notificar').checked;
 
-
+            const roomUrl = buildSesionConsultanteUrl({
+                id: existingId || '',
+                codigo_caso: codigo,
+                cliente_email: clienteEmail
+            });
 
             btn.disabled = true;
             btn.textContent = 'Guardando...';
@@ -2585,8 +2604,8 @@
                 fecha_sesion: fechaSesion,
                 hora_sesion: horaSesion,
                 estado_pago: estadoPago,
-                enlace_meet: meetUrl || null,
-                link_meet: meetUrl || null,
+                enlace_meet: roomUrl,
+                link_meet: roomUrl,
                 nombre_consultante: nombreConsultante,
                 cliente_email: clienteEmail,
                 telefono_consultante: telefono || null,
@@ -2630,6 +2649,15 @@
                 dbError = error;
             }
 
+            if (!dbError && savedRecord?.id && !existingId) {
+                const finalRoomUrl = buildSesionConsultanteUrl(savedRecord);
+                await supabaseClient
+                    .from('historias_clinicas')
+                    .update({ enlace_meet: finalRoomUrl, link_meet: finalRoomUrl })
+                    .eq('id', savedRecord.id);
+                savedRecord.enlace_meet = finalRoomUrl;
+            }
+
             btn.disabled = false;
             btn.textContent = 'Guardar historia clínica y cita';
 
@@ -2639,6 +2667,7 @@
             }
 
             if (notificar) {
+                const finalLink = savedRecord?.enlace_meet || roomUrl;
                 await enviarNotificacionProfesional({
                     clientEmail: clienteEmail,
                     codigoCaso: codigo,
@@ -2653,7 +2682,7 @@
                         { label: 'Profesional', value: proProfile?.nombre_completo || 'Profesional asignado' },
                         { label: 'Fecha / Hora', value: `${fechaSesion || 'Por confirmar'} ${horaSesion || ''}`.trim() },
                         { label: 'Estado de pago', value: estadoPago },
-                        { label: 'Enlace de sesión', value: meetUrl || 'Pendiente por asignar' }
+                        { label: 'Enlace de sesión', value: finalLink }
                     ]
                 });
             }

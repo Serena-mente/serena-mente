@@ -145,9 +145,21 @@
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
-                        <span id="estado-sala-video" class="hidden"></span>
+                        <span id="etiqueta-remoto" class="text-[11px] text-white/75 truncate">Esperando a la otra persona...</span>
                     </div>
-                    <div id="video-container" class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px]"></div>
+                    <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
+                        <!-- Plano principal: otra persona -->
+                        <div id="video-remoto-container" class="w-full h-full"></div>
+
+                        <!-- Miniatura local: tu propia cámara -->
+                        <div
+                            id="video-local-box"
+                            class="absolute bottom-3 right-3 z-20 w-28 sm:w-36 aspect-video rounded-2xl bg-[#0B2442] border border-white/25 shadow-xl overflow-hidden"
+                        >
+                            <div id="video-local-container" class="w-full h-full"></div>
+                            <span id="etiqueta-miniatura-local" class="sr-only">Tu cámara</span>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- Columna Derecha: Chat en vivo + Instrumentos Clínicos (5/12) -->
@@ -354,43 +366,80 @@
             document.getElementById('sala-error').classList.remove('hidden');
         }
 
-        function generarClaveSalaVdo(cita) {
+        function generarIdentificadoresSalaVdo(cita) {
             const base = `${cita.codigo_caso || ''}_SerenaMente2026`;
             let hash = 0;
             for (let i = 0; i < base.length; i++) {
                 hash = ((hash << 5) - hash) + base.charCodeAt(i);
                 hash |= 0;
             }
-            const cleanCode = String(cita.codigo_caso || 'SALA').replace(/[^a-zA-Z0-9]/g, '');
-            const roomName = `SerenaMente_${cleanCode}`;
-            const roomPass = `SM${Math.abs(hash).toString(36).toUpperCase()}`;
-            return { roomName, roomPass };
+            const cleanCode = String(cita.codigo_caso || 'SALA').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            const sufijo = Math.abs(hash).toString(36).toUpperCase();
+            const roomName = `SM_${cleanCode}_${sufijo}`;
+            const roomPass = `P${sufijo}`;
+            const streamIdPsicologo = `PROF_${cleanCode}_${sufijo}`;
+            const streamIdConsultante = `CONS_${cleanCode}_${sufijo}`;
+            return { roomName, roomPass, streamIdPsicologo, streamIdConsultante };
         }
 
         function iniciarVideollamadaVdoNinja() {
-            const container = document.getElementById('video-container');
-            if (!container || !state.cita) return;
+            const remotoContainer = document.getElementById('video-remoto-container');
+            const localContainer = document.getElementById('video-local-container');
+            if (!remotoContainer || !localContainer || !state.cita) return;
 
-            const { roomName, roomPass } = generarClaveSalaVdo(state.cita);
-            const displayLabel = (state.nombreUsuario || 'Participante').slice(0, 32);
+            const { roomName, roomPass, streamIdPsicologo, streamIdConsultante } = generarIdentificadoresSalaVdo(state.cita);
+            const esPsicologo = state.rol === 'psicologo';
 
-            const vdoUrl = new URL('https://vdo.ninja/');
-            vdoUrl.searchParams.set('room', roomName);
-            vdoUrl.searchParams.set('password', roomPass);
-            vdoUrl.searchParams.set('label', displayLabel);
-            vdoUrl.searchParams.set('webcam', '1');
-            vdoUrl.searchParams.set('autostart', '1');
-            vdoUrl.searchParams.set('cleanoutput', '1');
-            vdoUrl.searchParams.set('noheader', '1');
+            const miStreamId = esPsicologo ? streamIdPsicologo : streamIdConsultante;
+            const streamRemotoId = esPsicologo ? streamIdConsultante : streamIdPsicologo;
+            const etiquetaRemoto = document.getElementById('etiqueta-remoto');
 
-            container.innerHTML = `
+            if (etiquetaRemoto) {
+                etiquetaRemoto.textContent = esPsicologo
+                    ? `En primer plano: ${state.cita.nombre_consultante || state.cita.cliente_nombre || 'Consultante'}`
+                    : `En primer plano: ${state.cita.psicologo_nombre || 'Profesional'}`;
+            }
+
+            // 1) Vista principal: muestra SOLO el flujo de la otra persona en grande
+            const viewUrl = new URL('https://vdo.ninja/');
+            viewUrl.searchParams.set('room', roomName);
+            viewUrl.searchParams.set('password', roomPass);
+            viewUrl.searchParams.set('view', streamRemotoId);
+            viewUrl.searchParams.set('solo', '');
+            viewUrl.searchParams.set('autostart', '1');
+            viewUrl.searchParams.set('cleanoutput', '1');
+            viewUrl.searchParams.set('noheader', '1');
+
+            remotoContainer.innerHTML = `
                 <iframe
-                    id="vdo-ninja-frame"
-                    src="${escapeHtml(vdoUrl.toString())}"
+                    id="vdo-remoto-frame"
+                    src="${escapeHtml(viewUrl.toString().replace('&solo=', '&solo'))}"
                     allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
                     allowfullscreen
                     class="w-full h-full min-h-[430px] lg:min-h-[555px] border-0 block"
-                    title="Sala de videollamada Serena Mente"
+                    title="Vista principal de la otra persona"
+                ></iframe>
+            `;
+
+            // 2) Miniatura local: transmite tu cámara a la sala con tu streamID asignado
+            const pushUrl = new URL('https://vdo.ninja/');
+            pushUrl.searchParams.set('room', roomName);
+            pushUrl.searchParams.set('password', roomPass);
+            pushUrl.searchParams.set('push', miStreamId);
+            pushUrl.searchParams.set('label', (state.nombreUsuario || 'Participante').slice(0, 28));
+            pushUrl.searchParams.set('webcam', '1');
+            pushUrl.searchParams.set('autostart', '1');
+            pushUrl.searchParams.set('cleanoutput', '1');
+            pushUrl.searchParams.set('noheader', '1');
+
+            localContainer.innerHTML = `
+                <iframe
+                    id="vdo-local-frame"
+                    src="${escapeHtml(pushUrl.toString())}"
+                    allow="camera; microphone; autoplay; clipboard-write; fullscreen"
+                    allowfullscreen
+                    class="w-full h-full border-0 block"
+                    title="Tu cámara en miniatura"
                 ></iframe>
             `;
 
@@ -413,20 +462,20 @@
         }
 
         function alternarMicrofonoVdo() {
-            const iframe = document.getElementById('vdo-ninja-frame');
-            if (!iframe || !iframe.contentWindow) return;
+            const localFrame = document.getElementById('vdo-local-frame');
+            if (!localFrame || !localFrame.contentWindow) return;
 
             state.micActivo = !state.micActivo;
-            iframe.contentWindow.postMessage({ mic: state.micActivo }, '*');
+            localFrame.contentWindow.postMessage({ mic: state.micActivo }, '*');
             actualizarBotonMic();
         }
 
         function alternarCamaraVdo() {
-            const iframe = document.getElementById('vdo-ninja-frame');
-            if (!iframe || !iframe.contentWindow) return;
+            const localFrame = document.getElementById('vdo-local-frame');
+            if (!localFrame || !localFrame.contentWindow) return;
 
             state.camActiva = !state.camActiva;
-            iframe.contentWindow.postMessage({ camera: state.camActiva }, '*');
+            localFrame.contentWindow.postMessage({ camera: state.camActiva }, '*');
             actualizarBotonCam();
         }
 

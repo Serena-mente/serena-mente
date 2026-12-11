@@ -150,7 +150,7 @@
                         <!-- Plano principal: otra persona -->
                         <div id="video-remoto-container" class="w-full h-full"></div>
 
-                        <!-- Emisor de cámara/micrófono hacia la sala (oculto visualmente para no duplicar cuadros) -->
+                        <!-- Emisor de cámara/micrófono hacia la sala -->
                         <div id="video-publisher-hidden" class="w-px h-px opacity-0 pointer-events-none overflow-hidden absolute top-0 left-0"></div>
 
                         <!-- Miniatura local nativa: solo tu propia cámara -->
@@ -274,6 +274,7 @@
             historiaId: null,
             codigoCaso: '',
             emailConsultante: '',
+            emailUsuario: '',
             rol: 'consultante',
             nombreUsuario: 'Participante',
             nombreProfesionalSala: 'Profesional',
@@ -417,7 +418,6 @@
             const miStreamId = esPsicologo ? streamIdPsicologo : streamIdConsultante;
             const streamRemotoId = esPsicologo ? streamIdConsultante : streamIdPsicologo;
 
-            // 1) Vista principal: recibe únicamente el flujo remoto de la otra persona
             const viewUrl = new URL('https://vdo.ninja/');
             viewUrl.searchParams.set('room', roomName);
             viewUrl.searchParams.set('password', roomPass);
@@ -438,7 +438,6 @@
                 ></iframe>
             `;
 
-            // 2) Publicador hacia la sala (envía tu cámara y micrófono al streamId asignado)
             const pushUrl = new URL('https://vdo.ninja/');
             pushUrl.searchParams.set('push', miStreamId);
             pushUrl.searchParams.set('room', roomName);
@@ -535,22 +534,23 @@
         }
 
         function extraerFechaMensaje(msg) {
-            return msg?.created_at || msg?.fecha_creacion || msg?.inserted_at || msg?.timestamp || null;
+            return msg?.creado_en || msg?.created_at || null;
         }
 
         function obtenerNombreRemitente(msg) {
-            if (msg?.autor) return msg.autor;
-            if (msg?.rol === 'psicologo') return state.nombreProfesionalSala || 'Psicólogo/a';
-            return state.nombreConsultanteSala || 'Consultante';
+            const rolMsg = msg?.remitente_rol || msg?.rol || '';
+            if (rolMsg === 'psicologo') return state.nombreProfesionalSala || 'Psicólogo/a';
+            return state.nombreConsultanteSala || msg?.remitente_email || 'Consultante';
         }
 
         function renderMensajeEnChat(msg) {
             const fechaRaw = extraerFechaMensaje(msg);
-            const key = msg.id ?? `${fechaRaw || ''}_${msg.rol || ''}_${msg.mensaje || ''}`;
+            const rolMsg = msg?.remitente_rol || msg?.rol || '';
+            const texto = String(msg?.contenido ?? msg?.mensaje ?? '');
+            const key = msg.id ?? `${fechaRaw || ''}_${rolMsg}_${texto}`;
             if (state.mensajesIds.has(key)) return;
             state.mensajesIds.add(key);
 
-            const texto = String(msg.mensaje || '');
             if (texto.startsWith('[INSTRUMENTO_ACTIVO]:')) {
                 const instKey = texto.replace('[INSTRUMENTO_ACTIVO]:', '').trim();
                 if (INSTRUMENTOS[instKey]) {
@@ -576,8 +576,8 @@
 
             document.getElementById('chat-empty-msg')?.remove();
 
-            const esMio = (state.rol === 'psicologo' && msg.rol === 'psicologo') ||
-                          (state.rol === 'consultante' && msg.rol === 'consultante');
+            const esMio = (state.rol === 'psicologo' && rolMsg === 'psicologo') ||
+                          (state.rol === 'consultante' && rolMsg === 'consultante');
 
             const hora = fechaRaw
                 ? new Date(fechaRaw).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
@@ -601,47 +601,29 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        function obtenerValorHistoriaId() {
-            if (!state.historiaId) return null;
-            const raw = String(state.historiaId).trim();
-            return /^\d+$/.test(raw) ? Number(raw) : raw;
-        }
-
         async function cargarMensajesSala() {
-            const historiaValor = obtenerValorHistoriaId();
-            if (!historiaValor) return;
+            if (!state.historiaId) return;
 
             const { data, error } = await supabaseClient
                 .from('mensajes_sesion')
-                .select('*')
-                .eq('historia_id', historiaValor);
+                .select('id, historia_id, remitente_rol, remitente_email, contenido, creado_en')
+                .eq('historia_id', state.historiaId)
+                .order('creado_en', { ascending: true });
 
             if (error) {
                 mostrarAvisoChat(`No se pudo sincronizar el historial del chat (${error.message}).`);
                 return;
             }
 
-            if (state.rol === 'consultante' && (!Array.isArray(data) || data.length === 0)) {
-                mostrarAvisoChat(`Sin mensajes visibles para historia_id=${String(historiaValor)} (caso ${state.codigoCaso}). Verifica que SELECT esté habilitado en mensajes_sesion para el rol anon.`);
-            } else {
-                mostrarAvisoChat('');
-            }
+            mostrarAvisoChat('');
 
             if (Array.isArray(data)) {
-                const ordenados = [...data].sort((a, b) => {
-                    const fa = extraerFechaMensaje(a);
-                    const fb = extraerFechaMensaje(b);
-                    if (fa && fb) return new Date(fa) - new Date(fb);
-                    if (typeof a.id === 'number' && typeof b.id === 'number') return a.id - b.id;
-                    return 0;
-                });
-                ordenados.forEach(renderMensajeEnChat);
+                data.forEach(renderMensajeEnChat);
             }
         }
 
         function suscribirTiempoRealMensajes() {
-            const historiaValor = obtenerValorHistoriaId();
-            if (!historiaValor) return;
+            if (!state.historiaId) return;
 
             if (state.realtimeChannel) {
                 supabaseClient.removeChannel(state.realtimeChannel);
@@ -649,7 +631,7 @@
             }
 
             state.realtimeChannel = supabaseClient
-                .channel(`chat_sesion_${String(historiaValor)}`)
+                .channel(`chat_sesion_${String(state.historiaId)}`)
                 .on(
                     'postgres_changes',
                     {
@@ -660,7 +642,7 @@
                     (payload) => {
                         const nuevo = payload?.new;
                         if (!nuevo) return;
-                        if (String(nuevo.historia_id) === String(historiaValor)) {
+                        if (String(nuevo.historia_id) === String(state.historiaId)) {
                             renderMensajeEnChat(nuevo);
                         }
                     }
@@ -669,29 +651,29 @@
         }
 
         async function enviarTextoASala(textoPlano) {
-            if (!textoPlano) return false;
+            if (!textoPlano || !state.historiaId) return false;
 
-            const historiaValor = obtenerValorHistoriaId();
             const payloadDb = {
-                historia_id: historiaValor,
-                rol: state.rol,
-                mensaje: textoPlano
+                historia_id: state.historiaId,
+                remitente_rol: state.rol,
+                remitente_email: state.emailUsuario || null,
+                contenido: textoPlano
             };
 
             const { data, error } = await supabaseClient
                 .from('mensajes_sesion')
                 .insert(payloadDb)
-                .select()
+                .select('id, historia_id, remitente_rol, remitente_email, contenido, creado_en')
                 .maybeSingle();
 
             if (error) {
                 mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}).`);
-                renderMensajeEnChat({ ...payloadDb, autor: state.nombreUsuario });
+                renderMensajeEnChat(payloadDb);
                 return false;
             }
 
             mostrarAvisoChat('');
-            renderMensajeEnChat(data || { ...payloadDb, autor: state.nombreUsuario });
+            renderMensajeEnChat(data || payloadDb);
             await cargarMensajesSala();
             return true;
         }
@@ -879,6 +861,7 @@
                 state.cita = citaData;
                 state.historiaId = String(citaData.id);
                 state.codigoCaso = (citaData.codigo_caso || codigoParam || `HC-${citaData.id}`).toUpperCase();
+                state.emailUsuario = userSession?.email || 'psicoalexandersarmiento@gmail.com';
                 state.nombreUsuario = await resolverNombreProfesional(citaData, userSession);
 
                 document.getElementById('btn-volver-portal').href = 'portal-profesional.html';
@@ -906,6 +889,7 @@
                 state.historiaId = String(citaEncontrada.id);
                 state.codigoCaso = (citaEncontrada.codigo_caso || codigoParam).toUpperCase();
                 state.emailConsultante = emailParam;
+                state.emailUsuario = emailParam;
                 state.nombreUsuario = citaEncontrada.nombre_consultante || citaEncontrada.cliente_nombre || emailParam.split('@')[0] || 'Consultante';
 
                 document.getElementById('btn-volver-portal').href = 'portal-consultante.html';
@@ -913,7 +897,7 @@
                 document.getElementById('pruebas-vista-consultante').classList.remove('hidden');
             }
 
-            const nombreConsultante = state.cita.nombre_consultante || state.cita.cliente_nombre || state.cita.correo_consultante || state.cita.cliente_email || state.emailConsultante || 'Consultante';
+            const nombreConsultante = state.cita.nombre_consultante || state.cita.cliente_nombre || state.cita.cliente_email || state.emailConsultante || 'Consultante';
             const nombreProfesional = state.cita.psicologo_nombre || (state.rol === 'psicologo' ? state.nombreUsuario : 'Profesional asignado');
             state.nombreConsultanteSala = nombreConsultante;
             state.nombreProfesionalSala = nombreProfesional;

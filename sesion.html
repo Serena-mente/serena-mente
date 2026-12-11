@@ -151,13 +151,12 @@
                         <!-- Plano principal: otra persona -->
                         <div id="video-remoto-container" class="w-full h-full"></div>
 
-                        <!-- Miniatura local: tu propia cámara -->
+                        <!-- Miniatura local: solo tu propia cámara -->
                         <div
                             id="video-local-box"
                             class="absolute bottom-3 right-3 z-20 w-28 sm:w-36 aspect-video rounded-2xl bg-[#0B2442] border border-white/25 shadow-xl overflow-hidden"
                         >
                             <div id="video-local-container" class="w-full h-full"></div>
-                            <span id="etiqueta-miniatura-local" class="sr-only">Tu cámara</span>
                         </div>
                     </div>
                 </section>
@@ -400,7 +399,6 @@
                     : `En primer plano: ${state.cita.psicologo_nombre || 'Profesional'}`;
             }
 
-            // 1) Vista principal: muestra SOLO el flujo de la otra persona en grande
             const viewUrl = new URL('https://vdo.ninja/');
             viewUrl.searchParams.set('room', roomName);
             viewUrl.searchParams.set('password', roomPass);
@@ -421,11 +419,10 @@
                 ></iframe>
             `;
 
-            // 2) Miniatura local: transmite tu cámara a la sala con tu streamID asignado
             const pushUrl = new URL('https://vdo.ninja/');
+            pushUrl.searchParams.set('push', miStreamId);
             pushUrl.searchParams.set('room', roomName);
             pushUrl.searchParams.set('password', roomPass);
-            pushUrl.searchParams.set('push', miStreamId);
             pushUrl.searchParams.set('label', (state.nombreUsuario || 'Participante').slice(0, 28));
             pushUrl.searchParams.set('webcam', '1');
             pushUrl.searchParams.set('autostart', '1');

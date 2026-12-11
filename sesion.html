@@ -129,17 +129,11 @@
                     <span><strong class="text-[#0B2442]">Profesional:</strong> <span id="info-profesional">--</span></span>
                     <span><strong class="text-[#0B2442]">Horario:</strong> <span id="info-horario">--</span></span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#009A84] bg-[#E3F3EE] px-2.5 py-1 rounded-full">
-                        <span class="w-2 h-2 rounded-full bg-[#009A84]"></span>
-                        WebRTC P2P Cifrado · Sin límite de tiempo
-                    </span>
-                </div>
             </div>
 
             <!-- Grid Videollamada + Chat / Pruebas -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-                <!-- Columna Izquierda: Videollamada VDO.Ninja (7/12) -->
+                <!-- Columna Izquierda: Videollamada (7/12) -->
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[440px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
@@ -355,9 +349,9 @@
             vdoUrl.searchParams.set('room', roomName);
             vdoUrl.searchParams.set('password', roomPass);
             vdoUrl.searchParams.set('label', displayLabel);
+            vdoUrl.searchParams.set('webcam', '1');
             vdoUrl.searchParams.set('autostart', '1');
             vdoUrl.searchParams.set('cleanoutput', '1');
-            vdoUrl.searchParams.set('screenshare', '1');
             vdoUrl.searchParams.set('noheader', '1');
 
             container.innerHTML = `
@@ -372,7 +366,7 @@
             `;
 
             if (statusEl) {
-                statusEl.textContent = `Sala privada activa (${roomName})`;
+                statusEl.textContent = 'Sala privada conectada';
             }
         }
 

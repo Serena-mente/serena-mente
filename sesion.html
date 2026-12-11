@@ -344,14 +344,14 @@
         }
 
         function generarClaveSalaVdo(cita) {
-            const base = `${cita.id || ''}_${cita.codigo_caso || ''}_SerenaMente2026`;
+            const base = `${cita.codigo_caso || ''}_SerenaMente2026`;
             let hash = 0;
             for (let i = 0; i < base.length; i++) {
                 hash = ((hash << 5) - hash) + base.charCodeAt(i);
                 hash |= 0;
             }
             const cleanCode = String(cita.codigo_caso || 'SALA').replace(/[^a-zA-Z0-9]/g, '');
-            const roomName = `SerenaMente_${cleanCode}_${String(cita.id || '0').replace(/[^a-zA-Z0-9]/g, '')}`;
+            const roomName = `SerenaMente_${cleanCode}`;
             const roomPass = `SM${Math.abs(hash).toString(36).toUpperCase()}`;
             return { roomName, roomPass };
         }
@@ -483,16 +483,16 @@
         }
 
         async function cargarMensajesSala() {
-            if (!state.historiaId && !state.codigoCaso) return;
+            if (!state.codigoCaso && !state.historiaId) return;
 
             let query = supabaseClient
                 .from('mensajes_sesion')
                 .select('*');
 
-            if (state.historiaId) {
-                query = query.eq('historia_id', state.historiaId);
-            } else if (state.codigoCaso) {
+            if (state.codigoCaso) {
                 query = query.eq('codigo_caso', state.codigoCaso);
+            } else if (state.historiaId) {
+                query = query.eq('historia_id', state.historiaId);
             }
 
             const { data, error } = await query;
@@ -544,6 +544,7 @@
 
             mostrarAvisoChat('');
             renderMensajeEnChat(data || payload);
+            await cargarMensajesSala();
             return true;
         }
 

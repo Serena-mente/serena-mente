@@ -509,20 +509,21 @@
             box.scrollTop = box.scrollHeight;
         }
 
+        function obtenerValorHistoriaId() {
+            if (!state.historiaId) return null;
+            return /^\d+$/.test(String(state.historiaId))
+                ? Number(state.historiaId)
+                : state.historiaId;
+        }
+
         async function cargarMensajesSala() {
-            if (!state.codigoCaso && !state.historiaId) return;
+            const historiaValor = obtenerValorHistoriaId();
+            if (!historiaValor) return;
 
-            let query = supabaseClient
+            const { data, error } = await supabaseClient
                 .from('mensajes_sesion')
-                .select('*');
-
-            if (state.codigoCaso) {
-                query = query.eq('codigo_caso', state.codigoCaso);
-            } else if (state.historiaId) {
-                query = query.eq('historia_id', state.historiaId);
-            }
-
-            const { data, error } = await query;
+                .select('*')
+                .eq('historia_id', historiaValor);
 
             if (error) {
                 mostrarAvisoChat(`No se pudo sincronizar el historial del chat (${error.message}).`);
@@ -545,13 +546,9 @@
         async function enviarTextoASala(textoPlano) {
             if (!textoPlano) return false;
 
-            const historiaValor = /^\d+$/.test(String(state.historiaId || ''))
-                ? Number(state.historiaId)
-                : state.historiaId;
-
+            const historiaValor = obtenerValorHistoriaId();
             const payload = {
                 historia_id: historiaValor,
-                codigo_caso: state.codigoCaso,
                 rol: state.rol,
                 autor: state.nombreUsuario,
                 mensaje: textoPlano

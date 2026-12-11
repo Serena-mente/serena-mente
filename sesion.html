@@ -145,9 +145,29 @@
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
-                        <span id="estado-sala-video" class="hidden"></span>
+                        <span id="etiqueta-remoto-principal" class="text-[11px] text-white/70">Plano principal: otra persona</span>
                     </div>
-                    <div id="video-container" class="relative flex-1 w-full bg-[#07182d] min-h-[410px]"></div>
+                    <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
+                        <div id="video-container" class="w-full h-full"></div>
+
+                        <!-- Miniatura propia en esquina inferior derecha -->
+                        <div
+                            id="miniatura-propia"
+                            class="absolute bottom-4 right-4 z-20 w-36 sm:w-44 aspect-video rounded-2xl bg-[#0B2442]/95 border border-white/20 shadow-xl overflow-hidden flex flex-col justify-between p-2.5 text-white"
+                        >
+                            <video id="video-miniatura-local" autoplay muted playsinline class="hidden w-full h-full object-cover rounded-xl"></video>
+                            <div id="miniatura-estado-visual" class="flex flex-col justify-between h-full">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span id="miniatura-badge-cam" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#009A84]/25 text-[#8CF5E5]">Cámara ON</span>
+                                    <span id="miniatura-badge-mic" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white/80">Mic ON</span>
+                                </div>
+                                <div class="truncate">
+                                    <p id="miniatura-nombre" class="text-[11px] font-bold truncate">Tú</p>
+                                    <p id="miniatura-rol" class="text-[9px] text-white/65 truncate">Vista local</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- Columna Derecha: Chat en vivo + Instrumentos Clínicos (5/12) -->
@@ -263,7 +283,8 @@
             realtimeChannel: null,
             pruebaActiva: null,
             micActivo: true,
-            camActiva: true
+            camActiva: true,
+            localStream: null
         };
 
         const INSTRUMENTOS = {
@@ -367,6 +388,66 @@
             return { roomName, roomPass };
         }
 
+        function actualizarMiniaturaPropia() {
+            const nombreEl = document.getElementById('miniatura-nombre');
+            const rolEl = document.getElementById('miniatura-rol');
+            const badgeCam = document.getElementById('miniatura-badge-cam');
+            const badgeMic = document.getElementById('miniatura-badge-mic');
+            const videoEl = document.getElementById('video-miniatura-local');
+            const estadoVisualEl = document.getElementById('miniatura-estado-visual');
+
+            if (nombreEl) nombreEl.textContent = state.nombreUsuario || 'Tú';
+            if (rolEl) {
+                rolEl.textContent = state.rol === 'psicologo' ? 'Profesional · Tu vista' : 'Consultante · Tu vista';
+            }
+
+            if (badgeCam) {
+                badgeCam.textContent = state.camActiva ? 'Cámara ON' : 'Cámara OFF';
+                badgeCam.className = state.camActiva
+                    ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#009A84]/25 text-[#8CF5E5]'
+                    : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200';
+            }
+
+            if (badgeMic) {
+                badgeMic.textContent = state.micActivo ? 'Mic ON' : 'Mic OFF';
+                badgeMic.className = state.micActivo
+                    ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/15 text-white'
+                    : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-200';
+            }
+
+            if (state.localStream) {
+                state.localStream.getVideoTracks().forEach(track => {
+                    track.enabled = state.camActiva;
+                });
+            }
+
+            if (videoEl && estadoVisualEl) {
+                const tieneVideoLocal = Boolean(state.localStream && state.localStream.getVideoTracks().length > 0 && state.camActiva);
+                if (tieneVideoLocal) {
+                    videoEl.classList.remove('hidden');
+                    estadoVisualEl.className = 'relative z-10 flex flex-col justify-between h-full bg-gradient-to-t from-black/75 via-transparent to-black/45';
+                } else {
+                    videoEl.classList.add('hidden');
+                    estadoVisualEl.className = 'flex flex-col justify-between h-full';
+                }
+            }
+        }
+
+        async function intentarMiniaturaLocal() {
+            const videoEl = document.getElementById('video-miniatura-local');
+            if (!videoEl || !navigator.mediaDevices?.getUserMedia) return;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                state.localStream = stream;
+                videoEl.srcObject = stream;
+                actualizarMiniaturaPropia();
+            } catch (_) {
+                // Si el iframe de VDO.Ninja ya ocupa la cámara, mantenemos la tarjeta de miniatura limpia sin interrumpir la sesión
+                actualizarMiniaturaPropia();
+            }
+        }
+
         function iniciarVideollamadaVdoNinja() {
             const container = document.getElementById('video-container');
             if (!container || !state.cita) return;
@@ -394,10 +475,20 @@
                 ></iframe>
             `;
 
+            const remotoLabel = document.getElementById('etiqueta-remoto-principal');
+            if (remotoLabel) {
+                const otroNombre = state.rol === 'psicologo'
+                    ? (state.cita.nombre_consultante || state.cita.cliente_nombre || 'Consultante')
+                    : (state.cita.psicologo_nombre || 'Profesional');
+                remotoLabel.textContent = `Plano principal: ${otroNombre}`;
+            }
+
             state.micActivo = true;
             state.camActiva = true;
             actualizarBotonMic();
             actualizarBotonCam();
+            actualizarMiniaturaPropia();
+            intentarMiniaturaLocal();
         }
 
         function actualizarBotonMic() {
@@ -419,6 +510,7 @@
             state.micActivo = !state.micActivo;
             iframe.contentWindow.postMessage({ mic: state.micActivo }, '*');
             actualizarBotonMic();
+            actualizarMiniaturaPropia();
         }
 
         function alternarCamaraVdo() {
@@ -428,6 +520,7 @@
             state.camActiva = !state.camActiva;
             iframe.contentWindow.postMessage({ camera: state.camActiva }, '*');
             actualizarBotonCam();
+            actualizarMiniaturaPropia();
         }
 
         function cambiarTabLateral(tab) {
@@ -525,9 +618,8 @@
 
         function obtenerValorHistoriaId() {
             if (!state.historiaId) return null;
-            return /^\d+$/.test(String(state.historiaId))
-                ? Number(state.historiaId)
-                : state.historiaId;
+            const raw = String(state.historiaId).trim();
+            return /^\d+$/.test(raw) ? Number(raw) : raw;
         }
 
         async function cargarMensajesSala() {
@@ -544,7 +636,12 @@
                 return;
             }
 
-            mostrarAvisoChat('');
+            if (state.rol === 'consultante' && (!Array.isArray(data) || data.length === 0)) {
+                mostrarAvisoChat('Sin mensajes visibles para este caso. Si el profesional ya envió mensajes, verifica que la tabla mensajes_sesion permita SELECT al rol anon en Supabase.');
+            } else {
+                mostrarAvisoChat('');
+            }
+
             if (Array.isArray(data)) {
                 const ordenados = [...data].sort((a, b) => {
                     const fa = extraerFechaMensaje(a);
@@ -573,12 +670,13 @@
                     {
                         event: 'INSERT',
                         schema: 'public',
-                        table: 'mensajes_sesion',
-                        filter: `historia_id=eq.${historiaValor}`
+                        table: 'mensajes_sesion'
                     },
                     (payload) => {
-                        if (payload?.new) {
-                            renderMensajeEnChat(payload.new);
+                        const nuevo = payload?.new;
+                        if (!nuevo) return;
+                        if (String(nuevo.historia_id) === String(historiaValor)) {
+                            renderMensajeEnChat(nuevo);
                         }
                     }
                 )
@@ -850,7 +948,7 @@
             suscribirTiempoRealMensajes();
 
             if (state.pollInterval) clearInterval(state.pollInterval);
-            state.pollInterval = setInterval(cargarMensajesSala, 3500);
+            state.pollInterval = setInterval(cargarMensajesSala, 2500);
         }
 
         window.addEventListener('DOMContentLoaded', inicializarSala);

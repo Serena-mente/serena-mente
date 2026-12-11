@@ -150,12 +150,21 @@
                         <!-- Plano principal: otra persona -->
                         <div id="video-remoto-container" class="w-full h-full"></div>
 
-                        <!-- Miniatura local: solo tu propia cámara -->
+                        <!-- Emisor de cámara/micrófono hacia la sala (oculto visualmente para no duplicar cuadros) -->
+                        <div id="video-publisher-hidden" class="w-px h-px opacity-0 pointer-events-none overflow-hidden absolute top-0 left-0"></div>
+
+                        <!-- Miniatura local nativa: solo tu propia cámara -->
                         <div
                             id="video-local-box"
                             class="absolute bottom-3 right-3 z-20 w-28 sm:w-36 aspect-video rounded-2xl bg-[#0B2442] border border-white/25 shadow-xl overflow-hidden"
                         >
-                            <div id="video-local-container" class="w-full h-full"></div>
+                            <video
+                                id="local-preview-video"
+                                autoplay
+                                muted
+                                playsinline
+                                class="w-full h-full object-cover scale-x-[-1]"
+                            ></video>
                         </div>
                     </div>
                 </section>
@@ -275,7 +284,8 @@
             realtimeChannel: null,
             pruebaActiva: null,
             micActivo: true,
-            camActiva: true
+            camActiva: true,
+            localPreviewStream: null
         };
 
         const INSTRUMENTOS = {
@@ -384,10 +394,22 @@
             return { roomName, roomPass, streamIdPsicologo, streamIdConsultante };
         }
 
+        async function iniciarVistaPreviaMiniaturaLocal() {
+            const videoEl = document.getElementById('local-preview-video');
+            if (!videoEl || !navigator.mediaDevices?.getUserMedia) return;
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                state.localPreviewStream = stream;
+                videoEl.srcObject = stream;
+            } catch (err) {
+                console.warn('No se pudo abrir vista previa local nativa:', err);
+            }
+        }
+
         function iniciarVideollamadaVdoNinja() {
             const remotoContainer = document.getElementById('video-remoto-container');
-            const localContainer = document.getElementById('video-local-container');
-            if (!remotoContainer || !localContainer || !state.cita) return;
+            const publisherContainer = document.getElementById('video-publisher-hidden');
+            if (!remotoContainer || !publisherContainer || !state.cita) return;
 
             const { roomName, roomPass, streamIdPsicologo, streamIdConsultante } = generarIdentificadoresSalaVdo(state.cita);
             const esPsicologo = state.rol === 'psicologo';
@@ -395,7 +417,7 @@
             const miStreamId = esPsicologo ? streamIdPsicologo : streamIdConsultante;
             const streamRemotoId = esPsicologo ? streamIdConsultante : streamIdPsicologo;
 
-            // 1) Vista principal: muestra únicamente el flujo de la otra persona
+            // 1) Vista principal: recibe únicamente el flujo remoto de la otra persona
             const viewUrl = new URL('https://vdo.ninja/');
             viewUrl.searchParams.set('room', roomName);
             viewUrl.searchParams.set('password', roomPass);
@@ -416,7 +438,7 @@
                 ></iframe>
             `;
 
-            // 2) Miniatura local: publica tu cámara con tu streamID sin mezclar otros flujos
+            // 2) Publicador hacia la sala (envía tu cámara y micrófono al streamId asignado)
             const pushUrl = new URL('https://vdo.ninja/');
             pushUrl.searchParams.set('push', miStreamId);
             pushUrl.searchParams.set('room', roomName);
@@ -425,17 +447,19 @@
             pushUrl.searchParams.set('autostart', '1');
             pushUrl.searchParams.set('cleanoutput', '1');
             pushUrl.searchParams.set('noheader', '1');
+            const pushSrc = `${pushUrl.toString()}&nopreview`;
 
-            localContainer.innerHTML = `
+            publisherContainer.innerHTML = `
                 <iframe
                     id="vdo-local-frame"
-                    src="${escapeHtml(pushUrl.toString())}"
+                    src="${escapeHtml(pushSrc)}"
                     allow="camera; microphone; autoplay; clipboard-write; fullscreen"
-                    allowfullscreen
                     class="w-full h-full border-0 block"
-                    title="Cámara local"
+                    title="Emisor de cámara y micrófono"
                 ></iframe>
             `;
+
+            iniciarVistaPreviaMiniaturaLocal();
 
             state.micActivo = true;
             state.camActiva = true;
@@ -457,19 +481,24 @@
 
         function alternarMicrofonoVdo() {
             const localFrame = document.getElementById('vdo-local-frame');
-            if (!localFrame || !localFrame.contentWindow) return;
-
             state.micActivo = !state.micActivo;
-            localFrame.contentWindow.postMessage({ mic: state.micActivo }, '*');
+            if (localFrame && localFrame.contentWindow) {
+                localFrame.contentWindow.postMessage({ mic: state.micActivo }, '*');
+            }
             actualizarBotonMic();
         }
 
         function alternarCamaraVdo() {
             const localFrame = document.getElementById('vdo-local-frame');
-            if (!localFrame || !localFrame.contentWindow) return;
-
             state.camActiva = !state.camActiva;
-            localFrame.contentWindow.postMessage({ camera: state.camActiva }, '*');
+            if (localFrame && localFrame.contentWindow) {
+                localFrame.contentWindow.postMessage({ camera: state.camActiva }, '*');
+            }
+            if (state.localPreviewStream) {
+                state.localPreviewStream.getVideoTracks().forEach(track => {
+                    track.enabled = state.camActiva;
+                });
+            }
             actualizarBotonCam();
         }
 

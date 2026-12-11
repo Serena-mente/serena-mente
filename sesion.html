@@ -134,12 +134,12 @@
             <!-- Grid Videollamada + Chat / Pruebas -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                 <!-- Columna Izquierda: Videollamada (7/12) -->
-                <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[440px] lg:min-h-[600px]">
+                <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
                         <span id="estado-sala-video" class="text-[11px] text-[#E3F3EE]/80">Conectando cámara y micrófono...</span>
                     </div>
-                    <div id="video-container" class="relative flex-1 w-full bg-[#07182d] min-h-[390px]"></div>
+                    <div id="video-container" class="relative flex-1 w-full bg-[#07182d] min-h-[410px]"></div>
                 </section>
 
                 <!-- Columna Derecha: Chat en vivo + Instrumentos Clínicos (5/12) -->
@@ -165,8 +165,10 @@
                     </div>
 
                     <div id="panel-lateral-chat" class="flex-1 flex flex-col min-h-0">
+                        <div id="chat-aviso-db" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800"></div>
+
                         <div id="chat-mensajes" class="flex-1 p-4 space-y-3 overflow-y-auto chat-scroll bg-[#F4F9F7]/50 max-h-[430px]">
-                            <p class="text-xs text-center text-[#0B2442]/50 py-6">
+                            <p id="chat-empty-msg" class="text-xs text-center text-[#0B2442]/50 py-6">
                                 Inicio del chat seguro de la sesión. Los mensajes quedan registrados en el historial de la cita.
                             </p>
                         </div>
@@ -210,6 +212,11 @@
                                 </button>
                             </div>
 
+                            <div id="estado-instrumento-psicologo" class="hidden bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-2xl p-3.5 space-y-1">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#00838F]">Instrumento activo en esta sesión</p>
+                                <p id="texto-instrumento-activo-psicologo" class="text-xs font-semibold text-[#0B2442]"></p>
+                            </div>
+
                             <div class="space-y-2">
                                 <p class="text-xs font-bold text-[#0B2442]">Resultados recibidos en esta sesión</p>
                                 <div id="lista-resultados-pruebas" class="space-y-2 text-xs text-[#0B2442]/75">
@@ -245,7 +252,11 @@
             cita: null,
             mensajesIds: new Set(),
             pollInterval: null,
-            pruebaActiva: null
+            pruebaActiva: null,
+            localStream: null,
+            camaraActiva: true,
+            microfonoActivo: true,
+            volumenActivo: true
         };
 
         const INSTRUMENTOS = {
@@ -317,6 +328,18 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function mostrarAvisoChat(texto) {
+            const aviso = document.getElementById('chat-aviso-db');
+            if (!aviso) return;
+            if (!texto) {
+                aviso.textContent = '';
+                aviso.classList.add('hidden');
+                return;
+            }
+            aviso.textContent = texto;
+            aviso.classList.remove('hidden');
+        }
+
         function mostrarErrorSala(mensaje) {
             document.getElementById('sala-loading').classList.add('hidden');
             document.getElementById('sala-workspace').classList.add('hidden');
@@ -337,10 +360,80 @@
             return { roomName, roomPass };
         }
 
+        function asegurarControlesMedia() {
+            const headerBar = document.querySelector('#video-container')?.previousElementSibling;
+            if (!headerBar || document.getElementById('controles-media-sala')) return;
+
+            const controlsBox = document.createElement('div');
+            controlsBox.id = 'controles-media-sala';
+            controlsBox.className = 'flex items-center gap-1.5';
+            controlsBox.innerHTML = `
+                <button id="btn-toggle-cam" type="button" onclick="toggleCamara()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+                    Cámara: ON
+                </button>
+                <button id="btn-toggle-mic" type="button" onclick="toggleMicrofono()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+                    Mic: ON
+                </button>
+                <button id="btn-toggle-vol" type="button" onclick="toggleVolumen()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+                    Audio: ON
+                </button>
+            `;
+            headerBar.appendChild(controlsBox);
+        }
+
+        async function prepararStreamLocal() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+            try {
+                if (!state.localStream) {
+                    state.localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                }
+                state.localStream.getVideoTracks().forEach(t => { t.enabled = state.camaraActiva; });
+                state.localStream.getAudioTracks().forEach(t => { t.enabled = state.microfonoActivo; });
+            } catch (_) {
+                // Evita bloquear la sala si el iframe ya controla el dispositivo o el permiso está pendiente
+            }
+        }
+
+        async function toggleCamara() {
+            state.camaraActiva = !state.camaraActiva;
+            await prepararStreamLocal();
+            if (state.localStream) {
+                state.localStream.getVideoTracks().forEach(t => { t.enabled = state.camaraActiva; });
+            }
+            const btn = document.getElementById('btn-toggle-cam');
+            if (btn) btn.textContent = state.camaraActiva ? 'Cámara: ON' : 'Cámara: OFF';
+        }
+
+        async function toggleMicrofono() {
+            state.microfonoActivo = !state.microfonoActivo;
+            await prepararStreamLocal();
+            if (state.localStream) {
+                state.localStream.getAudioTracks().forEach(t => { t.enabled = state.microfonoActivo; });
+            }
+            const btn = document.getElementById('btn-toggle-mic');
+            if (btn) btn.textContent = state.microfonoActivo ? 'Mic: ON' : 'Mic: OFF';
+        }
+
+        function toggleVolumen() {
+            state.volumenActivo = !state.volumenActivo;
+            document.querySelectorAll('video, audio').forEach(el => {
+                el.muted = !state.volumenActivo;
+            });
+            const iframe = document.getElementById('vdo-ninja-frame');
+            if (iframe) {
+                iframe.style.opacity = state.volumenActivo ? '1' : '0.92';
+            }
+            const btn = document.getElementById('btn-toggle-vol');
+            if (btn) btn.textContent = state.volumenActivo ? 'Audio: ON' : 'Audio: MUTED';
+        }
+
         function iniciarVideollamadaVdoNinja() {
             const container = document.getElementById('video-container');
             const statusEl = document.getElementById('estado-sala-video');
             if (!container || !state.cita) return;
+
+            asegurarControlesMedia();
+            prepararStreamLocal();
 
             const { roomName, roomPass } = generarClaveSalaVdo(state.cita);
             const displayLabel = (state.nombreUsuario || 'Participante').slice(0, 32);
@@ -349,7 +442,9 @@
             vdoUrl.searchParams.set('room', roomName);
             vdoUrl.searchParams.set('password', roomPass);
             vdoUrl.searchParams.set('label', displayLabel);
-            vdoUrl.searchParams.set('webcam', '1');
+            vdoUrl.searchParams.set('webcam', state.camaraActiva ? '1' : '0');
+            vdoUrl.searchParams.set('microphone', state.microfonoActivo ? '1' : '0');
+            vdoUrl.searchParams.set('grid', '1');
             vdoUrl.searchParams.set('autostart', '1');
             vdoUrl.searchParams.set('cleanoutput', '1');
             vdoUrl.searchParams.set('noheader', '1');
@@ -360,13 +455,13 @@
                     src="${escapeHtml(vdoUrl.toString())}"
                     allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
                     allowfullscreen
-                    class="w-full h-full min-h-[420px] lg:min-h-[555px] border-0 block"
+                    class="w-full h-full min-h-[430px] lg:min-h-[555px] border-0 block"
                     title="Sala de videollamada Serena Mente"
                 ></iframe>
             `;
 
             if (statusEl) {
-                statusEl.textContent = 'Sala privada conectada';
+                statusEl.textContent = 'En vivo · Sin grabación de video';
             }
         }
 
@@ -394,16 +489,32 @@
             }
         }
 
+        function actualizarEstadoInstrumentoPsicologo(instKey) {
+            const inst = INSTRUMENTOS[instKey];
+            if (!inst) return;
+            state.pruebaActiva = instKey;
+            const box = document.getElementById('estado-instrumento-psicologo');
+            const txt = document.getElementById('texto-instrumento-activo-psicologo');
+            if (box && txt) {
+                txt.textContent = `${inst.titulo} (${inst.preguntas.length} preguntas)`;
+                box.classList.remove('hidden');
+            }
+        }
+
         function renderMensajeEnChat(msg) {
-            const key = msg.id || `${msg.created_at}_${msg.autor}_${msg.mensaje}`;
+            const key = msg.id || `${msg.created_at || ''}_${msg.rol || ''}_${msg.autor || ''}_${msg.mensaje || ''}`;
             if (state.mensajesIds.has(key)) return;
             state.mensajesIds.add(key);
 
             const texto = String(msg.mensaje || '');
             if (texto.startsWith('[INSTRUMENTO_ACTIVO]:')) {
                 const instKey = texto.replace('[INSTRUMENTO_ACTIVO]:', '').trim();
-                if (state.rol === 'consultante' && INSTRUMENTOS[instKey]) {
-                    mostrarFormularioPruebaConsultante(instKey);
+                if (INSTRUMENTOS[instKey]) {
+                    if (state.rol === 'consultante') {
+                        mostrarFormularioPruebaConsultante(instKey);
+                    } else {
+                        actualizarEstadoInstrumentoPsicologo(instKey);
+                    }
                 }
                 return;
             }
@@ -419,12 +530,14 @@
             const box = document.getElementById('chat-mensajes');
             if (!box) return;
 
+            document.getElementById('chat-empty-msg')?.remove();
+
             const esMio = (state.rol === 'psicologo' && msg.rol === 'psicologo') ||
                           (state.rol === 'consultante' && msg.rol === 'consultante');
 
             const hora = msg.created_at
                 ? new Date(msg.created_at).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
-                : '';
+                : new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 
             const wrapper = document.createElement('div');
             wrapper.className = `flex flex-col ${esMio ? 'items-end' : 'items-start'}`;
@@ -445,24 +558,41 @@
         }
 
         async function cargarMensajesSala() {
-            if (!state.historiaId) return;
+            if (!state.historiaId && !state.codigoCaso) return;
 
-            const { data, error } = await supabaseClient
+            let query = supabaseClient
                 .from('mensajes_sesion')
                 .select('*')
-                .eq('historia_id', state.historiaId)
                 .order('created_at', { ascending: true });
 
-            if (!error && Array.isArray(data)) {
+            if (state.historiaId) {
+                query = query.eq('historia_id', state.historiaId);
+            } else if (state.codigoCaso) {
+                query = query.eq('codigo_caso', state.codigoCaso);
+            }
+
+            const { data, error } = await query;
+
+            if (error) {
+                mostrarAvisoChat(`No se pudo sincronizar el historial del chat (${error.message}).`);
+                return;
+            }
+
+            mostrarAvisoChat('');
+            if (Array.isArray(data)) {
                 data.forEach(renderMensajeEnChat);
             }
         }
 
         async function enviarTextoASala(textoPlano) {
-            if (!textoPlano || !state.historiaId) return false;
+            if (!textoPlano) return false;
+
+            const historiaValor = /^\d+$/.test(String(state.historiaId || ''))
+                ? Number(state.historiaId)
+                : state.historiaId;
 
             const payload = {
-                historia_id: state.historiaId,
+                historia_id: historiaValor,
                 codigo_caso: state.codigoCaso,
                 rol: state.rol,
                 autor: state.nombreUsuario,
@@ -476,7 +606,7 @@
                 .single();
 
             if (error) {
-                console.warn('Error enviando mensaje a mensajes_sesion:', error.message);
+                mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}). Revisa los permisos de mensajes_sesion.`);
                 renderMensajeEnChat({
                     ...payload,
                     created_at: new Date().toISOString()
@@ -484,6 +614,7 @@
                 return false;
             }
 
+            mostrarAvisoChat('');
             if (data) {
                 renderMensajeEnChat(data);
             }
@@ -505,6 +636,7 @@
             const instKey = select?.value;
             if (!instKey || !INSTRUMENTOS[instKey]) return;
 
+            actualizarEstadoInstrumentoPsicologo(instKey);
             await enviarTextoASala(`[INSTRUMENTO_ACTIVO]:${instKey}`);
             await enviarTextoASala(`He activado el cuestionario "${INSTRUMENTOS[instKey].titulo}" en la pestaña "Instrumentos / Pruebas".`);
         }
@@ -586,7 +718,7 @@
 
             const hora = fechaIso
                 ? new Date(fechaIso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
-                : '';
+                : new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 
             const card = document.createElement('div');
             card.className = 'bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-xl p-3 space-y-1';

@@ -29,8 +29,20 @@
             <form id="form-buscar-cita" onsubmit="manejarBusquedaCita(event)" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
+                        <label for="input-correo" class="block text-xs font-bold text-[#0B2442] mb-1">
+                            Correo del consultante *
+                        </label>
+                        <input
+                            type="email"
+                            id="input-correo"
+                            required
+                            placeholder="correo@ejemplo.com"
+                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl px-3.5 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                        >
+                    </div>
+                    <div>
                         <label for="input-codigo" class="block text-xs font-bold text-[#0B2442] mb-1">
-                            Código de referencia / caso *
+                            Código de referencia / HC *
                         </label>
                         <input
                             type="text"
@@ -38,17 +50,6 @@
                             required
                             placeholder="Ej: HC-2026-2592"
                             class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl px-3.5 py-2.5 text-sm text-[#0B2442] uppercase focus:outline-none focus:bg-white focus:border-[#00838F]"
-                        >
-                    </div>
-                    <div>
-                        <label for="input-correo" class="block text-xs font-bold text-[#0B2442] mb-1">
-                            Correo del consultante (opcional)
-                        </label>
-                        <input
-                            type="email"
-                            id="input-correo"
-                            placeholder="correo@ejemplo.com"
-                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl px-3.5 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
                         >
                     </div>
                 </div>
@@ -104,6 +105,7 @@
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        let citaSeleccionada = null;
         let codigoActualSeleccionado = '';
         let correoActualSeleccionado = '';
 
@@ -126,7 +128,7 @@
             return { ref, email };
         }
 
-        function buildSessionUrl(refCode, email) {
+        function buildSessionUrl(refCode, email, historiaId = '') {
             const url = new URL('sesion.html', window.location.href);
             if (refCode) {
                 url.searchParams.set('ref', refCode);
@@ -135,21 +137,26 @@
             if (email) {
                 url.searchParams.set('email', email);
             }
+            if (historiaId) {
+                url.searchParams.set('historia_id', String(historiaId));
+            }
             return url.toString();
         }
 
         function irASesion() {
             const refCode = (codigoActualSeleccionado || document.getElementById('input-codigo')?.value || '').trim().toUpperCase();
             const email = (correoActualSeleccionado || document.getElementById('input-correo')?.value || '').trim().toLowerCase();
+            const historiaId = citaSeleccionada?.id || '';
             if (!refCode) return;
-            window.location.href = buildSessionUrl(refCode, email);
+            window.location.href = buildSessionUrl(refCode, email, historiaId);
         }
 
         function limpiarBusqueda() {
+            citaSeleccionada = null;
             codigoActualSeleccionado = '';
             correoActualSeleccionado = '';
-            document.getElementById('input-codigo').value = '';
             document.getElementById('input-correo').value = '';
+            document.getElementById('input-codigo').value = '';
             document.getElementById('tarjeta-sesion').classList.add('hidden');
             document.getElementById('btn-nueva-busqueda').classList.add('hidden');
             mostrarEstadoBusqueda('');
@@ -157,18 +164,48 @@
             const urlSinParams = new URL(window.location.href);
             urlSinParams.search = '';
             window.history.replaceState({}, '', urlSinParams.toString());
-            document.getElementById('input-codigo').focus();
+            document.getElementById('input-correo').focus();
         }
 
-        async function cargarCitaPorCodigo(refCode, emailInput = '') {
-            const codigoLimpio = String(refCode || '').trim().toUpperCase();
+        function pintarCitaEncontrada(data, codigoLimpio, correoLimpio) {
+            citaSeleccionada = data;
+            codigoActualSeleccionado = (data.codigo_caso || codigoLimpio).toUpperCase();
+            correoActualSeleccionado = correoLimpio || (data.cliente_email || data.correo || '').trim().toLowerCase();
+
+            document.getElementById('ref-title').textContent = `Referencia: ${codigoActualSeleccionado}`;
+            document.getElementById('cita-consultante').textContent =
+                data.nombre_consultante || data.cliente_nombre || correoActualSeleccionado || 'Consultante';
+            document.getElementById('pago-badge').textContent = `Estado de pago: ${data.estado_pago || 'Pendiente'}`;
+            document.getElementById('cita-modalidad').textContent = data.tipo_caso
+                ? String(data.tipo_caso).replace(/^Orientación\s+/i, '').toLowerCase()
+                : 'individual';
+            document.getElementById('cita-fecha-hora').textContent =
+                `${data.fecha_sesion || ''} ${data.hora_sesion ? '· ' + data.hora_sesion : ''}`.trim() || 'Por confirmar';
+
+            document.getElementById('tarjeta-sesion').classList.remove('hidden');
+            document.getElementById('btn-nueva-busqueda').classList.remove('hidden');
+        }
+
+        async function cargarCitaPorCorreoYCodigo(emailInput, refCode) {
             const correoLimpio = String(emailInput || '').trim().toLowerCase();
-            if (!codigoLimpio) return;
+            const codigoLimpio = String(refCode || '').trim().toUpperCase();
+            if (!correoLimpio || !codigoLimpio) return;
 
             mostrarEstadoBusqueda('');
+
+            const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('consultar_cita_consultante', {
+                p_email: correoLimpio,
+                p_codigo_caso: codigoLimpio
+            });
+
+            if (!rpcErr && Array.isArray(rpcData) && rpcData.length > 0) {
+                pintarCitaEncontrada(rpcData[0], codigoLimpio, correoLimpio);
+                return;
+            }
+
             const { data, error } = await supabaseClient
                 .from('historias_clinicas')
-                .select('codigo_caso, nombre_consultante, correo_consultante, tipo_caso, fecha_sesion, hora_sesion, estado_pago')
+                .select('id, codigo_caso, nombre_consultante, tipo_caso, fecha_sesion, hora_sesion, estado_pago')
                 .ilike('codigo_caso', codigoLimpio)
                 .maybeSingle();
 
@@ -179,40 +216,30 @@
 
             if (!data) {
                 document.getElementById('tarjeta-sesion').classList.add('hidden');
-                mostrarEstadoBusqueda(`No se encontró ninguna sesión registrada con el código "${codigoLimpio}". Verifica el código e inténtalo de nuevo.`);
+                mostrarEstadoBusqueda(`No se encontró ninguna cita para el correo "${correoLimpio}" y código "${codigoLimpio}". Verifica ambos datos.`);
                 return;
             }
 
-            codigoActualSeleccionado = (data.codigo_caso || codigoLimpio).toUpperCase();
-            correoActualSeleccionado = correoLimpio || (data.correo_consultante || '').trim().toLowerCase();
-
-            document.getElementById('ref-title').textContent = `Referencia: ${codigoActualSeleccionado}`;
-            document.getElementById('cita-consultante').textContent = data.nombre_consultante || correoActualSeleccionado || 'Consultante';
-            document.getElementById('pago-badge').textContent = `Estado de pago: ${data.estado_pago || 'Pendiente'}`;
-            document.getElementById('cita-modalidad').textContent = data.tipo_caso
-                ? String(data.tipo_caso).replace(/^Orientación\s+/i, '').toLowerCase()
-                : 'individual';
-            document.getElementById('cita-fecha-hora').textContent = `${data.fecha_sesion || ''} ${data.hora_sesion ? '· ' + data.hora_sesion : ''}`.trim() || 'Por confirmar';
-
-            document.getElementById('tarjeta-sesion').classList.remove('hidden');
-            document.getElementById('btn-nueva-busqueda').classList.remove('hidden');
+            pintarCitaEncontrada(data, codigoLimpio, correoLimpio);
         }
 
         async function manejarBusquedaCita(event) {
             event.preventDefault();
-            const codigoInput = document.getElementById('input-codigo')?.value || '';
             const correoInput = document.getElementById('input-correo')?.value || '';
-            await cargarCitaPorCodigo(codigoInput, correoInput);
+            const codigoInput = document.getElementById('input-codigo')?.value || '';
+            await cargarCitaPorCorreoYCodigo(correoInput, codigoInput);
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
             const { ref, email } = getParamsFromUrl();
             if (ref) {
                 document.getElementById('input-codigo').value = ref;
-                if (email) {
-                    document.getElementById('input-correo').value = email;
-                }
-                await cargarCitaPorCodigo(ref, email);
+            }
+            if (email) {
+                document.getElementById('input-correo').value = email;
+            }
+            if (ref && email) {
+                await cargarCitaPorCorreoYCodigo(email, ref);
             }
         });
     </script>

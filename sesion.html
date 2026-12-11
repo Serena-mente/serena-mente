@@ -144,7 +144,7 @@
                 <!-- Columna Izquierda: Videollamada (7/12) -->
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
-                        <span class="font-semibold">Videollamada</span>
+                        <span class="font-semibold">Videollamada en vivo</span>
                     </div>
                     <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
                         <!-- Plano principal: otra persona -->
@@ -267,6 +267,8 @@
             emailConsultante: '',
             rol: 'consultante',
             nombreUsuario: 'Participante',
+            nombreProfesionalSala: 'Profesional',
+            nombreConsultanteSala: 'Consultante',
             cita: null,
             mensajesIds: new Set(),
             pollInterval: null,
@@ -391,7 +393,7 @@
             const miStreamId = esPsicologo ? streamIdPsicologo : streamIdConsultante;
             const streamRemotoId = esPsicologo ? streamIdConsultante : streamIdPsicologo;
 
-            // 1) Vista principal: muestra SOLO el flujo de la otra persona
+            // 1) Vista principal: muestra el flujo remoto de la otra persona
             const viewUrl = new URL('https://vdo.ninja/');
             viewUrl.searchParams.set('room', roomName);
             viewUrl.searchParams.set('password', roomPass);
@@ -412,11 +414,9 @@
                 ></iframe>
             `;
 
-            // 2) Miniatura local: transmite tu cámara a la sala sin mostrar a otros participantes
+            // 2) Miniatura local: solo emisión propia sin room para no mostrar otros cuadros
             const pushUrl = new URL('https://vdo.ninja/');
             pushUrl.searchParams.set('push', miStreamId);
-            pushUrl.searchParams.set('room', roomName);
-            pushUrl.searchParams.set('password', roomPass);
             pushUrl.searchParams.set('webcam', '1');
             pushUrl.searchParams.set('autostart', '1');
             pushUrl.searchParams.set('cleanoutput', '1');
@@ -505,9 +505,15 @@
             return msg?.created_at || msg?.fecha_creacion || msg?.inserted_at || msg?.timestamp || null;
         }
 
+        function obtenerNombreRemitente(msg) {
+            if (msg?.autor) return msg.autor;
+            if (msg?.rol === 'psicologo') return state.nombreProfesionalSala || 'Psicólogo/a';
+            return state.nombreConsultanteSala || 'Consultante';
+        }
+
         function renderMensajeEnChat(msg) {
             const fechaRaw = extraerFechaMensaje(msg);
-            const key = msg.id ?? `${fechaRaw || ''}_${msg.rol || ''}_${msg.autor || ''}_${msg.mensaje || ''}`;
+            const key = msg.id ?? `${fechaRaw || ''}_${msg.rol || ''}_${msg.mensaje || ''}`;
             if (state.mensajesIds.has(key)) return;
             state.mensajesIds.add(key);
 
@@ -548,7 +554,7 @@
             wrapper.className = `flex flex-col ${esMio ? 'items-end' : 'items-start'}`;
             wrapper.innerHTML = `
                 <span class="text-[10px] font-semibold text-[#0B2442]/55 mb-0.5 px-1">
-                    ${escapeHtml(msg.autor || (msg.rol === 'psicologo' ? 'Psicólogo/a' : 'Consultante'))} · ${escapeHtml(hora)}
+                    ${escapeHtml(obtenerNombreRemitente(msg))} · ${escapeHtml(hora)}
                 </span>
                 <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-sm ${
                     esMio
@@ -583,7 +589,7 @@
             }
 
             if (state.rol === 'consultante' && (!Array.isArray(data) || data.length === 0)) {
-                mostrarAvisoChat(`Sin mensajes visibles para historia_id=${String(historiaValor)} (caso ${state.codigoCaso}). Verifica que el historia_id coincida entre profesional y consultante y que SELECT esté habilitado en mensajes_sesion.`);
+                mostrarAvisoChat(`Sin mensajes visibles para historia_id=${String(historiaValor)} (caso ${state.codigoCaso}). Verifica que SELECT esté habilitado en mensajes_sesion para el rol anon.`);
             } else {
                 mostrarAvisoChat('');
             }
@@ -633,27 +639,26 @@
             if (!textoPlano) return false;
 
             const historiaValor = obtenerValorHistoriaId();
-            const payload = {
+            const payloadDb = {
                 historia_id: historiaValor,
                 rol: state.rol,
-                autor: state.nombreUsuario,
                 mensaje: textoPlano
             };
 
             const { data, error } = await supabaseClient
                 .from('mensajes_sesion')
-                .insert(payload)
+                .insert(payloadDb)
                 .select()
                 .maybeSingle();
 
             if (error) {
                 mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}).`);
-                renderMensajeEnChat(payload);
+                renderMensajeEnChat({ ...payloadDb, autor: state.nombreUsuario });
                 return false;
             }
 
             mostrarAvisoChat('');
-            renderMensajeEnChat(data || payload);
+            renderMensajeEnChat(data || { ...payloadDb, autor: state.nombreUsuario });
             await cargarMensajesSala();
             return true;
         }
@@ -877,6 +882,8 @@
 
             const nombreConsultante = state.cita.nombre_consultante || state.cita.cliente_nombre || state.cita.correo_consultante || state.cita.cliente_email || state.emailConsultante || 'Consultante';
             const nombreProfesional = state.cita.psicologo_nombre || (state.rol === 'psicologo' ? state.nombreUsuario : 'Profesional asignado');
+            state.nombreConsultanteSala = nombreConsultante;
+            state.nombreProfesionalSala = nombreProfesional;
 
             document.getElementById('badge-codigo-header').textContent = state.codigoCaso;
             document.getElementById('info-codigo').textContent = state.codigoCaso;

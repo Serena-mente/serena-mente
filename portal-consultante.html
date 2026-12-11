@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal del Consultante | Serena Mente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased">
+    <main class="max-w-2xl mx-auto px-4 py-8 space-y-6">
+        <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Acceso a tu sesión</p>
+                    <h1 id="ref-title" class="text-xl font-extrabold text-[#0B2442]">Referencia: HC-2026-2592</h1>
+                </div>
+                <span id="pago-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#F4F9F7] border border-[#E3F3EE] text-[#0B2442]">
+                    Estado de pago: Consultando...
+                </span>
+            </div>
+
+            <div id="cita-detalles" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm">
+                <p><strong>Psicólogo/a:</strong> <span id="psi-nombre">Psi. Alexander Sarmiento</span></p>
+                <p><strong>Correo profesional:</strong> <span id="psi-correo">psicoalexandersarmiento@gmail.com</span></p>
+                <p><strong>Modalidad / Tipo:</strong> <span id="cita-modalidad">individual</span></p>
+                <p><strong>Fecha y hora:</strong> <span id="cita-fecha-hora">2026-12-11 · 12:00 PM</span></p>
+            </div>
+
+            <button id="btn-entrar-sesion" type="button" onclick="irASesion()" class="w-full py-3 px-5 rounded-2xl font-bold text-white text-sm transition shadow-sm" style="background: linear-gradient(135deg, #00838F 0%, #009A84 100%);">
+                Entrar a mi consulta
+            </button>
+            <p class="text-xs text-[#009A84] font-medium">Tu sala de consulta ya está disponible para ingresar.</p>
+        </div>
+    </main>
+
+    <script>
+        const SUPABASE_URL = 'https://wrtqrefgcbaywmufgvia.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function getRefFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return (params.get('ref') || params.get('codigo') || 'HC-2026-2592').trim().toUpperCase();
+        }
+
+        function buildSessionUrl(refCode) {
+            const url = new URL('sesion.html', window.location.href);
+            if (refCode) {
+                url.searchParams.set('ref', refCode);
+            }
+            return url.toString();
+        }
+
+        function irASesion() {
+            const refCode = getRefFromUrl();
+            window.location.href = buildSessionUrl(refCode);
+        }
+
+        async function cargarCita() {
+            const refCode = getRefFromUrl();
+            document.getElementById('ref-title').textContent = `Referencia: ${refCode}`;
+
+            const { data } = await supabaseClient
+                .from('historias_clinicas')
+                .select('codigo_caso, nombre_consultante, tipo_caso, fecha_sesion, hora_sesion, estado_pago')
+                .ilike('codigo_caso', refCode)
+                .maybeSingle();
+
+            if (data) {
+                document.getElementById('pago-badge').textContent = `Estado de pago: ${data.estado_pago || 'Pendiente'}`;
+                if (data.tipo_caso) {
+                    document.getElementById('cita-modalidad').textContent = String(data.tipo_caso).replace(/^Orientación\s+/i, '').toLowerCase();
+                }
+                if (data.fecha_sesion || data.hora_sesion) {
+                    document.getElementById('cita-fecha-hora').textContent = `${data.fecha_sesion || ''} ${data.hora_sesion ? '· ' + data.hora_sesion : ''}`.trim();
+                }
+            }
+        }
+
+        cargarCita();
+    </script>
+</body>
+</html>

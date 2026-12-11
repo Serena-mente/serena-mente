@@ -1,3 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Sala de Sesión | Serena Mente</title>
+    <link rel="icon" type="image/png" href="assets/imagotipo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        serena: {
+                            50: '#F4F9F7',
+                            100: '#E3F3EE',
+                            500: '#009A84',
+                            600: '#009A84',
+                            700: '#00838F',
+                            800: '#00838F',
+                            900: '#0B2442',
+                            light: '#E3F3EE',
+                            blue: '#00838F',
+                            darkblue: '#0B2442',
+                            navy: '#0B2442',
+                            teal: '#00838F',
+                            mint: '#009A84',
+                            calm: '#E3F3EE',
+                            harmony: '#F4F9F7',
+                            sand: '#F4F9F7'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F4F9F7;
+            color: #0B2442;
+        }
+        .brand-btn-primary {
+            background: linear-gradient(135deg, #00838F 0%, #009A84 100%);
+            color: #ffffff;
+        }
+        .brand-btn-primary:hover {
+            background: linear-gradient(135deg, #0B2442 0%, #00838F 100%);
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(11, 36, 66, 0.2);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased flex flex-col">
+    <header class="bg-white/95 backdrop-blur border-b border-[#E3F3EE] sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+                    <img src="assets/imagotipo.png" alt="Serena Mente" class="h-9 w-auto">
+                    <span class="font-extrabold text-[#0B2442] text-sm sm:text-base tracking-tight">Serena Mente</span>
+                </a>
+                <span id="badge-rol-header" class="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">
+                    Sala de Sesión
+                </span>
+                <span id="badge-codigo-header" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F4F9F7] text-[#00838F] border border-[#E3F3EE]">
+                    --
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button
+                    id="btn-recargar-video"
+                    type="button"
+                    onclick="reiniciarVideollamada()"
+                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition"
+                >
+                    Recargar video
+                </button>
+                <a
+                    id="btn-volver-portal"
+                    href="portal-profesional.html"
+                    class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition"
+                >
+                    Volver al portal
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+        <!-- Estado de carga -->
+        <div id="sala-loading" class="bg-white rounded-3xl border border-[#E3F3EE] p-10 text-center shadow-sm max-w-md mx-auto my-12 space-y-3">
+            <div class="w-8 h-8 border-4 border-[#E3F3EE] border-t-[#009A84] rounded-full animate-spin mx-auto"></div>
+            <p class="text-sm font-bold text-[#0B2442]">Preparando sala segura de sesión...</p>
+            <p class="text-xs text-[#0B2442]/65">Validando acceso y cargando datos de la cita.</p>
+        </div>
+
+        <!-- Estado de error -->
         <div id="sala-error" class="hidden bg-amber-50 rounded-3xl border border-amber-200 p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto my-12">
             <h1 class="text-lg font-bold text-amber-900">No fue posible ingresar a la sala</h1>
             <p id="sala-error-msg" class="text-sm text-amber-800 leading-relaxed">
@@ -33,7 +139,6 @@
 
             <!-- Grid Videollamada + Chat / Pruebas -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-
                 <!-- Columna Izquierda: Videollamada VDO.Ninja (7/12) -->
                 <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[440px] lg:min-h-[600px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between text-xs text-white/85">
@@ -128,7 +233,6 @@
                         </div>
                     </div>
                 </section>
-
             </div>
         </div>
     </main>
@@ -502,6 +606,39 @@
             lista.prepend(card);
         }
 
+        async function obtenerUsuarioActivo() {
+            const { data: sessData } = await supabaseClient.auth.getSession();
+            if (sessData?.session?.user) {
+                return sessData.session.user;
+            }
+            const { data: userData } = await supabaseClient.auth.getUser();
+            return userData?.user || null;
+        }
+
+        async function resolverNombreProfesional(citaData, userSession) {
+            if (citaData?.psicologo_nombre) return citaData.psicologo_nombre;
+
+            if (citaData?.psicologo_id) {
+                const { data: perfil } = await supabaseClient
+                    .from('perfiles')
+                    .select('nombre_completo, email')
+                    .eq('id', citaData.psicologo_id)
+                    .maybeSingle();
+                if (perfil?.nombre_completo) return perfil.nombre_completo;
+            }
+
+            if (userSession?.id) {
+                const { data: perfilAuth } = await supabaseClient
+                    .from('perfiles')
+                    .select('nombre_completo, email')
+                    .eq('id', userSession.id)
+                    .maybeSingle();
+                if (perfilAuth?.nombre_completo) return perfilAuth.nombre_completo;
+            }
+
+            return userSession?.email || 'Profesional asignado';
+        }
+
         async function inicializarSala() {
             const params = new URLSearchParams(window.location.search);
             const historiaId = (params.get('historia_id') || params.get('id') || '').trim();
@@ -509,18 +646,17 @@
             const codigoParam = (params.get('codigo_caso') || params.get('codigo') || '').trim().toUpperCase();
             const emailParam = (params.get('email') || '').trim().toLowerCase();
 
-            // Verificar si hay sesión autenticada de psicólogo en Supabase
-            const { data: authData } = await supabaseClient.auth.getSession();
-            const userSession = authData?.session?.user || null;
-
             if (!historiaId && !codigoParam) {
                 mostrarErrorSala('Falta el identificador de la cita. Ingresa desde "Entrar a consulta" en tu portal.');
                 return;
             }
 
-            // Si hay sesión activa de psicólogo (y no viene forzado como consultante)
-            if (userSession && rolParam !== 'consultante') {
+            const userSession = await obtenerUsuarioActivo();
+            const esAccesoProfesional = (Boolean(userSession) || rolParam === 'psicologo' || rolParam === 'admin') && rolParam !== 'consultante';
+
+            if (esAccesoProfesional) {
                 state.rol = 'psicologo';
+
                 let query = supabaseClient.from('historias_clinicas').select('*');
                 if (historiaId) {
                     query = query.eq('id', historiaId);
@@ -528,23 +664,26 @@
                     query = query.eq('codigo_caso', codigoParam);
                 }
 
-                const { data: citaData, error: citaErr } = await query.single();
+                const { data: citaData, error: citaErr } = await query.maybeSingle();
 
                 if (citaErr || !citaData) {
-                    mostrarErrorSala('No se encontró la historia clínica o no tienes permisos para abrir esta sala.');
+                    mostrarErrorSala(
+                        citaErr?.message
+                            ? `No se pudo abrir la historia clínica (${citaErr.message}). Verifica tu sesión en el Portal Profesional.`
+                            : 'No se encontró la historia clínica o no tienes permisos para abrir esta sala.'
+                    );
                     return;
                 }
 
                 state.cita = citaData;
                 state.historiaId = String(citaData.id);
                 state.codigoCaso = (citaData.codigo_caso || codigoParam || `HC-${citaData.id}`).toUpperCase();
-                state.nombreUsuario = citaData.psicologo_nombre || userSession.email || 'Psicólogo/a';
+                state.nombreUsuario = await resolverNombreProfesional(citaData, userSession);
 
                 document.getElementById('btn-volver-portal').href = 'portal-profesional.html';
                 document.getElementById('badge-rol-header').textContent = 'Sala Profesional · Serena Mente';
                 document.getElementById('pruebas-vista-psicologo').classList.remove('hidden');
             } else {
-                // Acceso como consultante mediante RPC segura
                 state.rol = 'consultante';
                 if (!emailParam || !codigoParam) {
                     mostrarErrorSala('Para ingresar como consultante debes hacerlo desde el botón "Entrar a mi consulta" en el Portal del Consultante.');
@@ -566,17 +705,20 @@
                 state.historiaId = String(citaEncontrada.id);
                 state.codigoCaso = (citaEncontrada.codigo_caso || codigoParam).toUpperCase();
                 state.emailConsultante = emailParam;
-                state.nombreUsuario = citaEncontrada.cliente_nombre || emailParam.split('@')[0] || 'Consultante';
+                state.nombreUsuario = citaEncontrada.nombre_consultante || citaEncontrada.cliente_nombre || emailParam.split('@')[0] || 'Consultante';
 
                 document.getElementById('btn-volver-portal').href = 'portal-consultante.html';
                 document.getElementById('badge-rol-header').textContent = 'Sala del Consultante · Serena Mente';
                 document.getElementById('pruebas-vista-consultante').classList.remove('hidden');
             }
 
+            const nombreConsultante = state.cita.nombre_consultante || state.cita.cliente_nombre || state.cita.correo_consultante || state.cita.cliente_email || state.emailConsultante || 'Consultante';
+            const nombreProfesional = state.cita.psicologo_nombre || (state.rol === 'psicologo' ? state.nombreUsuario : 'Profesional asignado');
+
             document.getElementById('badge-codigo-header').textContent = state.codigoCaso;
             document.getElementById('info-codigo').textContent = state.codigoCaso;
-            document.getElementById('info-consultante').textContent = state.cita.cliente_nombre || state.emailConsultante || 'Consultante';
-            document.getElementById('info-profesional').textContent = state.cita.psicologo_nombre || 'Profesional asignado';
+            document.getElementById('info-consultante').textContent = nombreConsultante;
+            document.getElementById('info-profesional').textContent = nombreProfesional;
             document.getElementById('info-horario').textContent = `${state.cita.fecha_sesion || 'Hoy'} ${state.cita.hora_sesion ? '· ' + state.cita.hora_sesion : ''}`;
 
             document.getElementById('sala-loading').classList.add('hidden');

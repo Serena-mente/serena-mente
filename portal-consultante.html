@@ -9,11 +9,69 @@
 </head>
 <body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased">
     <main class="max-w-2xl mx-auto px-4 py-8 space-y-6">
+        <!-- Buscador de cita / consultante -->
         <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Portal del Consultante</p>
+                    <h1 class="text-xl font-extrabold text-[#0B2442]">Consultar sesión</h1>
+                </div>
+                <button
+                    id="btn-nueva-busqueda"
+                    type="button"
+                    onclick="limpiarBusqueda()"
+                    class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#00838F] border border-[#E3F3EE] transition"
+                >
+                    Buscar otra cita
+                </button>
+            </div>
+
+            <form id="form-buscar-cita" onsubmit="manejarBusquedaCita(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-codigo" class="block text-xs font-bold text-[#0B2442] mb-1">
+                            Código de referencia / caso *
+                        </label>
+                        <input
+                            type="text"
+                            id="input-codigo"
+                            required
+                            placeholder="Ej: HC-2026-2592"
+                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl px-3.5 py-2.5 text-sm text-[#0B2442] uppercase focus:outline-none focus:bg-white focus:border-[#00838F]"
+                        >
+                    </div>
+                    <div>
+                        <label for="input-correo" class="block text-xs font-bold text-[#0B2442] mb-1">
+                            Correo del consultante (opcional)
+                        </label>
+                        <input
+                            type="email"
+                            id="input-correo"
+                            placeholder="correo@ejemplo.com"
+                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl px-3.5 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                        >
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    id="btn-buscar-cita"
+                    class="w-full py-2.5 px-5 rounded-2xl font-bold text-white text-sm transition shadow-sm"
+                    style="background: linear-gradient(135deg, #00838F 0%, #009A84 100%);"
+                >
+                    Buscar sesión
+                </button>
+            </form>
+
+            <p id="busqueda-estado" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5"></p>
+        </div>
+
+        <!-- Tarjeta de acceso a la sesión encontrada -->
+        <div id="tarjeta-sesion" class="hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Acceso a tu sesión</p>
-                    <h1 id="ref-title" class="text-xl font-extrabold text-[#0B2442]">Referencia: HC-2026-2592</h1>
+                    <h2 id="ref-title" class="text-xl font-extrabold text-[#0B2442]">Referencia: --</h2>
                 </div>
                 <span id="pago-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#F4F9F7] border border-[#E3F3EE] text-[#0B2442]">
                     Estado de pago: Consultando...
@@ -21,13 +79,20 @@
             </div>
 
             <div id="cita-detalles" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm">
+                <p><strong>Consultante:</strong> <span id="cita-consultante">--</span></p>
                 <p><strong>Psicólogo/a:</strong> <span id="psi-nombre">Psi. Alexander Sarmiento</span></p>
                 <p><strong>Correo profesional:</strong> <span id="psi-correo">psicoalexandersarmiento@gmail.com</span></p>
-                <p><strong>Modalidad / Tipo:</strong> <span id="cita-modalidad">individual</span></p>
-                <p><strong>Fecha y hora:</strong> <span id="cita-fecha-hora">2026-12-11 · 12:00 PM</span></p>
+                <p><strong>Modalidad / Tipo:</strong> <span id="cita-modalidad">--</span></p>
+                <p><strong>Fecha y hora:</strong> <span id="cita-fecha-hora">--</span></p>
             </div>
 
-            <button id="btn-entrar-sesion" type="button" onclick="irASesion()" class="w-full py-3 px-5 rounded-2xl font-bold text-white text-sm transition shadow-sm" style="background: linear-gradient(135deg, #00838F 0%, #009A84 100%);">
+            <button
+                id="btn-entrar-sesion"
+                type="button"
+                onclick="irASesion()"
+                class="w-full py-3 px-5 rounded-2xl font-bold text-white text-sm transition shadow-sm"
+                style="background: linear-gradient(135deg, #00838F 0%, #009A84 100%);"
+            >
                 Entrar a mi consulta
             </button>
             <p class="text-xs text-[#009A84] font-medium">Tu sala de consulta ya está disponible para ingresar.</p>
@@ -39,46 +104,117 @@
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        function getRefFromUrl() {
-            const params = new URLSearchParams(window.location.search);
-            return (params.get('ref') || params.get('codigo') || 'HC-2026-2592').trim().toUpperCase();
+        let codigoActualSeleccionado = '';
+        let correoActualSeleccionado = '';
+
+        function mostrarEstadoBusqueda(mensaje) {
+            const el = document.getElementById('busqueda-estado');
+            if (!el) return;
+            if (!mensaje) {
+                el.textContent = '';
+                el.classList.add('hidden');
+                return;
+            }
+            el.textContent = mensaje;
+            el.classList.remove('hidden');
         }
 
-        function buildSessionUrl(refCode) {
+        function getParamsFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const ref = (params.get('ref') || params.get('codigo') || params.get('codigo_caso') || '').trim().toUpperCase();
+            const email = (params.get('email') || params.get('correo') || '').trim().toLowerCase();
+            return { ref, email };
+        }
+
+        function buildSessionUrl(refCode, email) {
             const url = new URL('sesion.html', window.location.href);
             if (refCode) {
                 url.searchParams.set('ref', refCode);
+                url.searchParams.set('codigo_caso', refCode);
+            }
+            if (email) {
+                url.searchParams.set('email', email);
             }
             return url.toString();
         }
 
         function irASesion() {
-            const refCode = getRefFromUrl();
-            window.location.href = buildSessionUrl(refCode);
+            const refCode = (codigoActualSeleccionado || document.getElementById('input-codigo')?.value || '').trim().toUpperCase();
+            const email = (correoActualSeleccionado || document.getElementById('input-correo')?.value || '').trim().toLowerCase();
+            if (!refCode) return;
+            window.location.href = buildSessionUrl(refCode, email);
         }
 
-        async function cargarCita() {
-            const refCode = getRefFromUrl();
-            document.getElementById('ref-title').textContent = `Referencia: ${refCode}`;
+        function limpiarBusqueda() {
+            codigoActualSeleccionado = '';
+            correoActualSeleccionado = '';
+            document.getElementById('input-codigo').value = '';
+            document.getElementById('input-correo').value = '';
+            document.getElementById('tarjeta-sesion').classList.add('hidden');
+            document.getElementById('btn-nueva-busqueda').classList.add('hidden');
+            mostrarEstadoBusqueda('');
 
-            const { data } = await supabaseClient
+            const urlSinParams = new URL(window.location.href);
+            urlSinParams.search = '';
+            window.history.replaceState({}, '', urlSinParams.toString());
+            document.getElementById('input-codigo').focus();
+        }
+
+        async function cargarCitaPorCodigo(refCode, emailInput = '') {
+            const codigoLimpio = String(refCode || '').trim().toUpperCase();
+            const correoLimpio = String(emailInput || '').trim().toLowerCase();
+            if (!codigoLimpio) return;
+
+            mostrarEstadoBusqueda('');
+            const { data, error } = await supabaseClient
                 .from('historias_clinicas')
-                .select('codigo_caso, nombre_consultante, tipo_caso, fecha_sesion, hora_sesion, estado_pago')
-                .ilike('codigo_caso', refCode)
+                .select('codigo_caso, nombre_consultante, correo_consultante, tipo_caso, fecha_sesion, hora_sesion, estado_pago')
+                .ilike('codigo_caso', codigoLimpio)
                 .maybeSingle();
 
-            if (data) {
-                document.getElementById('pago-badge').textContent = `Estado de pago: ${data.estado_pago || 'Pendiente'}`;
-                if (data.tipo_caso) {
-                    document.getElementById('cita-modalidad').textContent = String(data.tipo_caso).replace(/^Orientación\s+/i, '').toLowerCase();
-                }
-                if (data.fecha_sesion || data.hora_sesion) {
-                    document.getElementById('cita-fecha-hora').textContent = `${data.fecha_sesion || ''} ${data.hora_sesion ? '· ' + data.hora_sesion : ''}`.trim();
-                }
+            if (error) {
+                mostrarEstadoBusqueda(`No se pudo consultar la cita (${error.message}).`);
+                return;
             }
+
+            if (!data) {
+                document.getElementById('tarjeta-sesion').classList.add('hidden');
+                mostrarEstadoBusqueda(`No se encontró ninguna sesión registrada con el código "${codigoLimpio}". Verifica el código e inténtalo de nuevo.`);
+                return;
+            }
+
+            codigoActualSeleccionado = (data.codigo_caso || codigoLimpio).toUpperCase();
+            correoActualSeleccionado = correoLimpio || (data.correo_consultante || '').trim().toLowerCase();
+
+            document.getElementById('ref-title').textContent = `Referencia: ${codigoActualSeleccionado}`;
+            document.getElementById('cita-consultante').textContent = data.nombre_consultante || correoActualSeleccionado || 'Consultante';
+            document.getElementById('pago-badge').textContent = `Estado de pago: ${data.estado_pago || 'Pendiente'}`;
+            document.getElementById('cita-modalidad').textContent = data.tipo_caso
+                ? String(data.tipo_caso).replace(/^Orientación\s+/i, '').toLowerCase()
+                : 'individual';
+            document.getElementById('cita-fecha-hora').textContent = `${data.fecha_sesion || ''} ${data.hora_sesion ? '· ' + data.hora_sesion : ''}`.trim() || 'Por confirmar';
+
+            document.getElementById('tarjeta-sesion').classList.remove('hidden');
+            document.getElementById('btn-nueva-busqueda').classList.remove('hidden');
         }
 
-        cargarCita();
+        async function manejarBusquedaCita(event) {
+            event.preventDefault();
+            const codigoInput = document.getElementById('input-codigo')?.value || '';
+            const correoInput = document.getElementById('input-correo')?.value || '';
+            await cargarCitaPorCodigo(codigoInput, correoInput);
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { ref, email } = getParamsFromUrl();
+            if (ref) {
+                document.getElementById('input-codigo').value = ref;
+                if (email) {
+                    document.getElementById('input-correo').value = email;
+                }
+                await cargarCitaPorCodigo(ref, email);
+            }
+        });
     </script>
 </body>
 </html>

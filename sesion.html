@@ -1,634 +1,708 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sala de Sesión | Serena Mente</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://meet.jit.si/external_api.js"></script>
-  <style>
-    :root {
-      --bg: #f3f6f5;
-      --card: #ffffff;
-      --text: #182226;
-      --muted: #5a6b73;
-      --primary: #1b6b63;
-      --primary-hover: #14534d;
-      --border: #dce4e2;
-      --soft: #eef5f4;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .auth-gate {
-      max-width: 440px;
-      margin: 40px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .grid {
-      display: none;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 16px;
-      padding: 16px 20px;
-      min-height: calc(100vh - 60px);
-    }
-    @media (max-width: 980px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    #jitsi-container {
-      width: 100%;
-      min-height: 450px;
-      flex: 1;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #0f1717;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-    .tab-btn {
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .chat-box {
-      flex: 1;
-      max-height: 360px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 8px;
-      background: var(--bg);
-      border-radius: 8px;
-    }
-    .msg {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .row { display: flex; gap: 8px; }
-    input, select, textarea, button {
-      font-size: 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-    }
-    input, select, textarea { width: 100%; background: #fff; }
-    label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
-    button.primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    button.primary:hover { background: var(--primary-hover); }
-    button.secondary {
-      background: var(--soft);
-      color: var(--primary);
-      border: 1px solid #c5ddd9;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .box-soft {
-      background: var(--soft);
-      border: 1px solid #c5ddd9;
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .item-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Sala de Consulta Virtual — Serena Mente</title>
+    <link rel="icon" type="image/png" href="assets/imagotipo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        serena: {
+                            50: '#F4F9F7',
+                            100: '#E3F3EE',
+                            500: '#009A84',
+                            600: '#009A84',
+                            700: '#00838F',
+                            800: '#00838F',
+                            900: '#0B2442',
+                            light: '#E3F3EE',
+                            blue: '#00838F',
+                            darkblue: '#0B2442',
+                            navy: '#0B2442',
+                            teal: '#00838F',
+                            mint: '#009A84',
+                            calm: '#E3F3EE',
+                            harmony: '#F4F9F7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F4F9F7;
+            color: #0B2442;
+        }
+        .brand-btn-primary {
+            background: linear-gradient(135deg, #00838F 0%, #009A84 100%);
+            color: #ffffff;
+        }
+        .brand-btn-primary:hover {
+            background: linear-gradient(135deg, #0B2442 0%, #00838F 100%);
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 9999px;
+        }
+    </style>
 </head>
-<body>
-  <header>
-    <div>
-      <strong>Sala de Sesión · Serena Mente</strong>
-      <span id="info-caso" style="color: var(--muted); margin-left: 8px; font-size: 13px;">Verificando acceso...</span>
-    </div>
-    <span id="badge-rol" class="badge">Sesión</span>
-  </header>
+<body class="bg-[#F4F9F7] text-[#0B2442] antialiased min-h-screen flex flex-col">
 
-  <!-- Acceso del consultante con correo + código de caso (HC-YYYY-...) -->
-  <section id="gate-consultante" class="auth-gate">
-    <h3 style="margin:0;">Ingreso del Consultante</h3>
-    <p style="margin:0; font-size:13px; color:var(--muted);">
-      Ingresa el correo con el que agendaste y tu número de caso (ej. <code>HC-2026-1234</code>).
-    </p>
-    <div>
-      <label for="gate-email">Correo electrónico</label>
-      <input id="gate-email" type="email" placeholder="consultante@correo.com" />
-    </div>
-    <div>
-      <label for="gate-codigo">Número de caso</label>
-      <input id="gate-codigo" type="text" placeholder="HC-2026-0000" />
-    </div>
-    <button class="primary" type="button" onclick="validarIngresoConsultante()">Entrar a la sala</button>
-    <div id="gate-error" style="font-size:12px; color:#b42318;"></div>
-  </section>
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E3F3EE] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="flex items-center space-x-2.5 focus:outline-none shrink-0" aria-label="Serena Mente">
+                    <img src="assets/imagotipo.png" alt="Serena Mente"
+                        onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');"
+                        class="h-8 sm:h-9 w-auto object-contain">
+                    <span id="header-logo-fallback" class="hidden flex items-center gap-2">
+                        <img src="assets/isotipo.png" alt="Isotipo Serena Mente" class="h-8 w-8 object-contain" onerror="this.style.display='none'">
+                    </span>
+                </a>
+                <span id="badge-rol-header" class="text-xs font-semibold bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25 px-2.5 py-1 rounded-full truncate">
+                    Sala de Consulta Virtual
+                </span>
+                <span id="badge-codigo-header" class="hidden sm:inline-block text-xs font-bold bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] px-2.5 py-1 rounded-full">
+                    --
+                </span>
+            </div>
 
-  <!-- Sala principal -->
-  <main id="sala-principal" class="grid">
-    <section class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>Videollamada</strong>
-        <span style="font-size:12px; color:var(--muted);">Video, audio y compartir pantalla en la misma sesión</span>
-      </div>
-      <div id="jitsi-container"></div>
-    </section>
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    type="button"
+                    id="btn-recargar-video"
+                    onclick="reiniciarVideollamada()"
+                    class="hidden text-xs font-semibold text-[#00838F] hover:bg-[#F4F9F7] px-3 py-1.5 rounded-xl border border-[#E3F3EE] bg-white transition"
+                    title="Reconectar cámara y audio"
+                >
+                    Reconectar video
+                </button>
+                <a id="btn-volver-portal" href="portal-consultante.html" class="text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] px-3.5 py-1.5 rounded-xl border border-[#E3F3EE] bg-white transition">
+                    Salir de sala
+                </a>
+            </div>
+        </div>
+    </header>
 
-    <aside class="panel">
-      <div class="tabs">
-        <button id="tab-chat" class="tab-btn active" onclick="cambiarTab('chat')">Chat de sesión</button>
-        <button id="tab-pruebas" class="tab-btn" onclick="cambiarTab('pruebas')">Pruebas / Instrumentos</button>
-      </div>
-
-      <!-- Chat en vivo guardado -->
-      <div id="vista-chat" style="display:flex; flex-direction:column; gap:10px; flex:1;">
-        <div id="chat-mensajes" class="chat-box"></div>
-        <form id="form-chat" class="row" onsubmit="enviarMensaje(event)">
-          <input id="input-mensaje" type="text" placeholder="Escribe un mensaje (queda registrado para apuntes)..." required />
-          <button class="primary" type="submit">Enviar</button>
-        </form>
-      </div>
-
-      <!-- Módulo de pruebas: pegar para que llene el consultante O editar en vivo el psicólogo -->
-      <div id="vista-pruebas" style="display:none; flex-direction:column; gap:12px; flex:1; overflow-y:auto;">
-        <div id="panel-psicologo" class="box-soft" style="display:none;">
-          <strong>Preparar o suministrar instrumento en vivo</strong>
-
-          <div>
-            <label for="modo-instrumento">Modo de uso</label>
-            <select id="modo-instrumento" onchange="alternarModoPsicologo()">
-              <option value="autoaplicable">Pegar preguntas / ítems para que llene el consultante</option>
-              <option value="editable_profesional">Editar / diligenciar directamente el profesional (visible al consultante)</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="titulo-instrumento">Título del instrumento o registro</label>
-            <input id="titulo-instrumento" type="text" placeholder="Ej. Escala / cuestionario / registro de sesión" />
-          </div>
-
-          <!-- Modo 1: Pegar preguntas/ítems (una por línea) -->
-          <div id="bloque-pegar-items">
-            <label for="texto-items">Pega aquí las preguntas o ítems (una por línea)</label>
-            <textarea id="texto-items" rows="4" placeholder="Pega aquí las preguntas o ítems que el consultante debe responder..."></textarea>
-            <button class="primary" style="margin-top:8px;" type="button" onclick="enviarInstrumentoAutoaplicable()">
-              Enviar al consultante para llenar
-            </button>
-          </div>
-
-          <!-- Modo 2: Diligenciado/editado en vivo por el profesional -->
-          <div id="bloque-editar-profesional" style="display:none;">
-            <label for="texto-editable-prof">Contenido / diligenciamiento del profesional (se sincroniza en vivo)</label>
-            <textarea id="texto-editable-prof" rows="5" placeholder="Escribe o pega aquí lo que irás completando o mostrando al consultante..." oninput="sincronizarEdicionProfesional()"></textarea>
-            <button class="secondary" style="margin-top:8px;" type="button" onclick="crearODestacarRegistroEditable()">
-              Activar / guardar registro visible al consultante
-            </button>
-          </div>
+    <!-- Estado de carga / error -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div id="sala-loading" class="bg-white rounded-3xl border border-[#E3F3EE] p-8 text-center shadow-sm space-y-3 max-w-lg mx-auto my-12">
+            <img src="assets/isotipo.png" alt="Isotipo Serena Mente" class="w-12 h-12 object-contain mx-auto animate-pulse" onerror="this.style.display='none'">
+            <h1 class="text-lg font-bold text-[#0B2442]">Preparando tu sala de consulta...</h1>
+            <p class="text-xs text-[#0B2442]/70">Verificando credenciales de acceso y conexión segura punto a punto.</p>
         </div>
 
-        <!-- Instrumento activo -->
-        <div id="instrumento-activo" class="box-soft">
-          <span style="font-size:13px; color:var(--muted);">No hay instrumentos activos en esta sesión todavía.</span>
+        <div id="sala-error" class="hidden bg-amber-50 rounded-3xl border border-amber-200 p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto my-12">
+            <h1 class="text-lg font-bold text-amber-900">No fue posible ingresar a la sala</h1>
+            <p id="sala-error-msg" class="text-sm text-amber-800 leading-relaxed">
+                Verifica que hayas accedido desde tu portal con tus datos registrados.
+            </p>
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+                <a href="portal-consultante.html" class="brand-btn-primary text-white font-semibold px-5 py-2.5 rounded-xl text-xs shadow-sm transition">
+                    Ir al Portal del Consultante
+                </a>
+                <a href="portal-profesional-v2.html" class="bg-white text-[#0B2442] border border-[#E3F3EE] font-semibold px-5 py-2.5 rounded-xl text-xs transition">
+                    Ir al Portal Profesional
+                </a>
+            </div>
         </div>
 
-        <!-- Historial -->
-        <div id="historial-instrumentos" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-    </aside>
-  </main>
+        <!-- Workspace principal de la sesión -->
+        <div id="sala-workspace" class="hidden space-y-4">
+            <!-- Barra de información de la sesión -->
+            <div class="bg-white rounded-2xl border border-[#E3F3EE] px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+                    <span><strong class="text-[#0B2442]">Caso:</strong> <span id="info-codigo" class="font-semibold text-[#00838F]">--</span></span>
+                    <span><strong class="text-[#0B2442]">Consultante:</strong> <span id="info-consultante">--</span></span>
+                    <span><strong class="text-[#0B2442]">Profesional:</strong> <span id="info-profesional">--</span></span>
+                    <span><strong class="text-[#0B2442]">Horario:</strong> <span id="info-horario">--</span></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#009A84] bg-[#E3F3EE] px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-[#009A84]"></span>
+                        WebRTC P2P Cifrado · Sin límite de tiempo
+                    </span>
+                </div>
+            </div>
 
-  <script>
-    const SUPABASE_URL = 'https://wrtqrefgcbaywmufgvia.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            <!-- Grid Videollamada + Chat / Pruebas -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-    const params = new URLSearchParams(window.location.search);
-    let historiaId = params.get('historia_id');
+                <!-- Columna Izquierda: Videollamada VDO.Ninja (7/12) -->
+                <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[440px] lg:min-h-[600px]">
+                    <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between text-xs text-white/85">
+                        <span class="font-semibold">Videollamada en vivo</span>
+                        <span id="estado-sala-video" class="text-[11px] text-[#E3F3EE]/80">Conectando cámara y micrófono...</span>
+                    </div>
+                    <div id="video-container" class="relative flex-1 w-full bg-[#07182d] min-h-[390px]"></div>
+                </section>
 
-    let sesionActiva = null; // { rol: 'psicologo' | 'consultante', user, caso, codigoCaso, email }
-    let instrumentoActual = null;
-    let registroEditableId = null;
+                <!-- Columna Derecha: Chat en vivo + Instrumentos Clínicos (5/12) -->
+                <section class="lg:col-span-5 bg-white rounded-3xl border border-[#E3F3EE] shadow-sm flex flex-col min-h-[480px] lg:min-h-[600px] overflow-hidden">
+                    <!-- Pestañas -->
+                    <div class="flex border-b border-[#E3F3EE] bg-[#F4F9F7] p-1.5 gap-1.5">
+                        <button
+                            type="button"
+                            id="tab-btn-chat"
+                            onclick="cambiarTabLateral('chat')"
+                            class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition"
+                        >
+                            Chat de sesión
+                        </button>
+                        <button
+                            type="button"
+                            id="tab-btn-pruebas"
+                            onclick="cambiarTabLateral('pruebas')"
+                            class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative"
+                        >
+                            Instrumentos / Pruebas
+                            <span id="badge-prueba-pendiente" class="hidden ml-1.5 inline-block w-2 h-2 rounded-full bg-[#009A84]"></span>
+                        </button>
+                    </div>
 
-    function cambiarTab(tab) {
-      document.getElementById('tab-chat').classList.toggle('active', tab === 'chat');
-      document.getElementById('tab-pruebas').classList.toggle('active', tab === 'pruebas');
-      document.getElementById('vista-chat').style.display = tab === 'chat' ? 'flex' : 'none';
-      document.getElementById('vista-pruebas').style.display = tab === 'pruebas' ? 'flex' : 'none';
-    }
+                    <!-- Panel Chat -->
+                    <div id="panel-lateral-chat" class="flex-1 flex flex-col min-h-0">
+                        <div id="chat-mensajes" class="flex-1 p-4 space-y-3 overflow-y-auto chat-scroll bg-[#F4F9F7]/50 max-h-[430px]">
+                            <p class="text-xs text-center text-[#0B2442]/50 py-6">
+                                Inicio del chat seguro de la sesión. Los mensajes quedan registrados en el historial de la cita.
+                            </p>
+                        </div>
 
-    function alternarModoPsicologo() {
-      const modo = document.getElementById('modo-instrumento').value;
-      document.getElementById('bloque-pegar-items').style.display = modo === 'autoaplicable' ? 'block' : 'none';
-      document.getElementById('bloque-editar-profesional').style.display = modo === 'editable_profesional' ? 'block' : 'none';
-    }
+                        <form onsubmit="enviarMensajeChat(event)" class="p-3 bg-white border-t border-[#E3F3EE] flex items-center gap-2">
+                            <input
+                                type="text"
+                                id="chat-input"
+                                placeholder="Escribe un mensaje en la sesión..."
+                                autocomplete="off"
+                                class="flex-1 bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                            >
+                            <button
+                                type="submit"
+                                id="btn-enviar-chat"
+                                class="brand-btn-primary text-white font-semibold px-4 py-2.5 rounded-xl text-xs shadow-sm transition shrink-0"
+                            >
+                                Enviar
+                            </button>
+                        </form>
+                    </div>
 
-    function iniciarJitsi(roomName, displayName) {
-      new JitsiMeetExternalAPI('meet.jit.si', {
-        roomName,
-        parentNode: document.getElementById('jitsi-container'),
-        userInfo: { displayName },
-        configOverwrite: {
-          prejoinPageEnabled: false,
-          startWithAudioMuted: false,
-          startWithVideoMuted: false
-        }
-      });
-    }
+                    <!-- Panel Instrumentos / Pruebas -->
+                    <div id="panel-lateral-pruebas" class="hidden flex-1 flex flex-col p-4 overflow-y-auto chat-scroll space-y-4">
+                        <!-- Vista Psicólogo: Asignar prueba -->
+                        <div id="pruebas-vista-psicologo" class="hidden space-y-4">
+                            <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                                <p class="text-xs font-bold text-[#0B2442]">Enviar cuestionario al consultante en vivo</p>
+                                <p class="text-[11px] text-[#0B2442]/70">
+                                    Al enviarlo, se abrirá automáticamente en la pantalla del consultante y recibirás su puntuación al instante.
+                                </p>
+                                <select id="select-instrumento" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]">
+                                    <option value="PHQ9">PHQ-9 — Cuestionario sobre la Salud del Paciente (Depresión)</option>
+                                    <option value="GAD7">GAD-7 — Escala del Trastorno de Ansiedad Generalizada</option>
+                                    <option value="PSS10">PSS-10 — Escala de Estrés Percibido (versión breve 4 ítems)</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    onclick="enviarInstrumentoAConsultante()"
+                                    class="w-full brand-btn-primary text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-sm transition"
+                                >
+                                    Activar instrumento en sala
+                                </button>
+                            </div>
 
-    async function cargarMensajes() {
-      const { data, error } = await sb
-        .from('mensajes_sesion')
-        .select('*')
-        .eq('historia_id', historiaId)
-        .order('creado_en', { ascending: true });
+                            <div class="space-y-2">
+                                <p class="text-xs font-bold text-[#0B2442]">Resultados recibidos en esta sesión</p>
+                                <div id="lista-resultados-pruebas" class="space-y-2 text-xs text-[#0B2442]/75">
+                                    <p class="text-[11px] text-[#0B2442]/55 bg-[#F4F9F7] p-3 rounded-xl border border-[#E3F3EE]">
+                                        Aún no se han completado instrumentos en esta sesión.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
 
-      if (error) return console.error('Error cargando mensajes:', error);
-      const box = document.getElementById('chat-mensajes');
-      box.innerHTML = '';
-      (data || []).forEach(pintarMensaje);
-    }
+                        <!-- Vista Consultante: Responder prueba -->
+                        <div id="pruebas-vista-consultante" class="hidden space-y-4">
+                            <div id="contenedor-prueba-activa" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 text-xs text-[#0B2442]/75">
+                                Tu psicólogo/a aún no ha activado ningún cuestionario durante esta sesión. Cuando te envíe uno, aparecerá aquí automáticamente.
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-    function pintarMensaje(m) {
-      const box = document.getElementById('chat-mensajes');
-      const div = document.createElement('div');
-      div.className = 'msg';
-      const hora = new Date(m.creado_en).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-      div.innerHTML = `<div class="meta"><strong>${m.remitente_rol === 'psicologo' ? 'Profesional' : 'Consultante'}</strong> · ${hora}</div><div>${escapeHtml(m.contenido)}</div>`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function enviarMensaje(e) {
-      e.preventDefault();
-      const input = document.getElementById('input-mensaje');
-      const texto = input.value.trim();
-      if (!texto || !sesionActiva) return;
-
-      const { error } = await sb.from('mensajes_sesion').insert({
-        historia_id: historiaId,
-        remitente_rol: sesionActiva.rol,
-        remitente_email: sesionActiva.email,
-        contenido: texto
-      });
-
-      if (error) return alert('No se pudo enviar el mensaje: ' + error.message);
-      input.value = '';
-    }
-
-    async function enviarInstrumentoAutoaplicable() {
-      if (sesionActiva?.rol !== 'psicologo') return;
-      const titulo = document.getElementById('titulo-instrumento').value.trim() || 'Instrumento aplicado en sesión';
-      const lineas = document.getElementById('texto-items').value
-        .split('\n')
-        .map(l => l.trim())
-        .filter(Boolean);
-
-      if (!lineas.length) return alert('Pega o escribe al menos una pregunta o ítem.');
-
-      const preguntas = lineas.map((texto, idx) => ({
-        id: `item_${idx + 1}`,
-        texto
-      }));
-
-      const { error } = await sb.from('aplicaciones_pruebas').insert({
-        historia_id: historiaId,
-        psicologo_id: sesionActiva.user.id,
-        area_enfoque: 'autoaplicable',
-        titulo_prueba: titulo,
-        preguntas_json: preguntas,
-        respuestas_json: { modo: 'autoaplicable', respuestas: {} },
-        estado: 'enviada'
-      });
-
-      if (error) return alert('Error al enviar instrumento: ' + error.message);
-      document.getElementById('texto-items').value = '';
-      document.getElementById('titulo-instrumento').value = '';
-    }
-
-    async function crearODestacarRegistroEditable() {
-      if (sesionActiva?.rol !== 'psicologo') return;
-      const titulo = document.getElementById('titulo-instrumento').value.trim() || 'Registro diligenciado por el profesional';
-      const contenido = document.getElementById('texto-editable-prof').value;
-
-      if (!registroEditableId) {
-        const { data, error } = await sb.from('aplicaciones_pruebas').insert({
-          historia_id: historiaId,
-          psicologo_id: sesionActiva.user.id,
-          area_enfoque: 'editable_profesional',
-          titulo_prueba: titulo,
-          preguntas_json: [],
-          respuestas_json: { modo: 'editable_profesional', contenido },
-          estado: 'enviada'
-        }).select('id').single();
-
-        if (error) return alert('No se pudo crear el registro: ' + error.message);
-        registroEditableId = data.id;
-      } else {
-        await sincronizarEdicionProfesional(titulo);
-      }
-    }
-
-    async function sincronizarEdicionProfesional(tituloForzado = null) {
-      if (sesionActiva?.rol !== 'psicologo' || !registroEditableId) return;
-      const contenido = document.getElementById('texto-editable-prof').value;
-      const titulo = tituloForzado || document.getElementById('titulo-instrumento').value.trim() || 'Registro diligenciado por el profesional';
-
-      await sb.from('aplicaciones_pruebas')
-        .update({
-          titulo_prueba: titulo,
-          respuestas_json: { modo: 'editable_profesional', contenido }
-        })
-        .eq('id', registroEditableId);
-    }
-
-    async function cargarInstrumentos() {
-      const { data, error } = await sb
-        .from('aplicaciones_pruebas')
-        .select('*')
-        .eq('historia_id', historiaId)
-        .order('creado_en', { ascending: false });
-
-      if (error) return console.error('Error cargando instrumentos:', error);
-      const lista = data || [];
-      instrumentoActual = lista.find(p => p.estado === 'enviada') || lista[0] || null;
-      renderInstrumentoActivo();
-      renderHistorial(lista);
-    }
-
-    function renderInstrumentoActivo() {
-      const cont = document.getElementById('instrumento-activo');
-      if (!instrumentoActual) {
-        cont.innerHTML = '<span style="font-size:13px; color:var(--muted);">No hay instrumentos activos en esta sesión todavía.</span>';
-        return;
-      }
-
-      const modo = instrumentoActual.respuestas_json?.modo || 'autoaplicable';
-
-      if (modo === 'editable_profesional') {
-        const textoProf = instrumentoActual.respuestas_json?.contenido || '';
-        if (sesionActiva?.rol === 'psicologo') {
-          registroEditableId = instrumentoActual.id;
-        }
-        cont.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${escapeHtml(instrumentoActual.titulo_prueba)}</strong>
-            <span class="badge">Diligenciado por profesional</span>
-          </div>
-          <div class="item-card" style="white-space:pre-wrap; font-size:13px;">${escapeHtml(textoProf || 'Sin contenido aún.')}</div>
-        `;
-        return;
-      }
-
-      const preguntas = Array.isArray(instrumentoActual.preguntas_json) ? instrumentoActual.preguntas_json : [];
-      const respuestasPrevias = instrumentoActual.respuestas_json?.respuestas || {};
-      const puedeResponder = sesionActiva?.rol === 'consultante' && instrumentoActual.estado === 'enviada';
-
-      let html = `
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong>${escapeHtml(instrumentoActual.titulo_prueba)}</strong>
-          <span class="badge">${instrumentoActual.estado === 'completada' ? 'Completado' : 'Activo'}</span>
+            </div>
         </div>
-      `;
+    </main>
 
-      preguntas.forEach(q => {
-        const val = respuestasPrevias[q.id] ?? '';
-        html += `<div class="item-card"><div style="font-size:13px; margin-bottom:6px;">${escapeHtml(q.texto)}</div>`;
-        if (puedeResponder) {
-          html += `<textarea rows="2" data-qid="${q.id}" placeholder="Escribe tu respuesta...">${escapeHtml(String(val))}</textarea>`;
-        } else {
-          html += `<div style="font-size:13px; color:var(--primary); font-weight:600;">${val !== '' ? escapeHtml(String(val)) : 'Pendiente de respuesta'}</div>`;
-        }
-        html += `</div>`;
-      });
+    <script>
+        const SUPABASE_URL = 'https://wrtqrefgcbaywmufgvia.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      if (puedeResponder) {
-        html += `<button class="primary" type="button" onclick="enviarRespuestasConsultante('${instrumentoActual.id}')">Enviar respuestas</button>`;
-      }
+        const state = {
+            historiaId: null,
+            codigoCaso: '',
+            emailConsultante: '',
+            rol: 'consultante', // 'psicologo' | 'consultante'
+            nombreUsuario: 'Participante',
+            cita: null,
+            mensajesIds: new Set(),
+            pollInterval: null,
+            pruebaActiva: null
+        };
 
-      cont.innerHTML = html;
-    }
+        const INSTRUMENTOS = {
+            PHQ9: {
+                titulo: 'PHQ-9 (Estado de ánimo últimas 2 semanas)',
+                instruccion: 'Durante las últimas 2 semanas, ¿con qué frecuencia le han molestado los siguientes problemas?',
+                opciones: [
+                    { label: 'Nunca (0)', valor: 0 },
+                    { label: 'Varios días (1)', valor: 1 },
+                    { label: 'Más de la mitad de los días (2)', valor: 2 },
+                    { label: 'Casi todos los días (3)', valor: 3 }
+                ],
+                preguntas: [
+                    'Poco interés o placer en hacer cosas.',
+                    'Se ha sentido decaído(a), deprimido(a) o sin esperanzas.',
+                    'Ha tenido dificultad para quedarse o permanecer dormido(a), o ha dormido demasiado.',
+                    'Se ha sentido cansado(a) o con poca energía.',
+                    'Sin apetito o ha comido en exceso.',
+                    'Se ha sentido mal con usted mismo(a) o que es un fracaso.',
+                    'Ha tenido dificultad para concentrarse en cosas como leer o ver televisión.',
+                    'Se ha movido o hablado tan lento que otras personas podrían haberlo notado, o lo contrario (muy inquieto).',
+                    'Pensamientos de que estaría mejor muerto(a) o de lastimarse de alguna manera.'
+                ]
+            },
+            GAD7: {
+                titulo: 'GAD-7 (Ansiedad últimas 2 semanas)',
+                instruccion: 'Durante las últimas 2 semanas, ¿con qué frecuencia le han molestado los siguientes problemas?',
+                opciones: [
+                    { label: 'Nunca (0)', valor: 0 },
+                    { label: 'Varios días (1)', valor: 1 },
+                    { label: 'Más de la mitad de los días (2)', valor: 2 },
+                    { label: 'Casi todos los días (3)', valor: 3 }
+                ],
+                preguntas: [
+                    'Sentirse nervioso(a), intranquilo(a) o con los nervios de punta.',
+                    'No poder dejar de preocuparse o no poder controlar la preocupación.',
+                    'Preocuparse demasiado por diferentes cosas.',
+                    'Dificultad para relajarse.',
+                    'Estar tan inquieto(a) que es difícil permanecer sentado(a) tranquilamente.',
+                    'Molestarse o ponerse irritable fácilmente.',
+                    'Sentir miedo como si algo terrible pudiera pasar.'
+                ]
+            },
+            PSS10: {
+                titulo: 'Escala Breve de Estrés Percibido (PSS-4)',
+                instruccion: 'En el último mes, ¿con qué frecuencia ha experimentado lo siguiente?',
+                opciones: [
+                    { label: 'Nunca (0)', valor: 0 },
+                    { label: 'Casi nunca (1)', valor: 1 },
+                    { label: 'De vez en cuando (2)', valor: 2 },
+                    { label: 'A menudo (3)', valor: 3 },
+                    { label: 'Muy a menudo (4)', valor: 4 }
+                ],
+                preguntas: [
+                    '¿Con qué frecuencia ha sentido que no podía controlar las cosas importantes de su vida?',
+                    '¿Con qué frecuencia se ha sentido seguro(a) sobre su capacidad para manejar sus problemas personales? (Inverso)',
+                    '¿Con qué frecuencia ha sentido que las cosas le iban bien? (Inverso)',
+                    '¿Con qué frecuencia ha sentido que las dificultades se acumulaban tanto que no podía superarlas?'
+                ]
+            }
+        };
 
-    async function enviarRespuestasConsultante(id) {
-      const respuestas = {};
-      document.querySelectorAll('#instrumento-activo [data-qid]').forEach(el => {
-        respuestas[el.getAttribute('data-qid')] = el.value.trim();
-      });
-
-      const { error } = await sb.from('aplicaciones_pruebas')
-        .update({
-          respuestas_json: { modo: 'autoaplicable', respuestas },
-          estado: 'completada',
-          completado_en: new Date().toISOString()
-        })
-        .eq('id', id);
-
-      if (error) return alert('No se pudieron enviar las respuestas: ' + error.message);
-      alert('Respuestas enviadas.');
-    }
-
-    function renderHistorial(lista) {
-      const hist = document.getElementById('historial-instrumentos');
-      const completados = lista.filter(p => p.estado === 'completada');
-      if (!completados.length) {
-        hist.innerHTML = '';
-        return;
-      }
-      hist.innerHTML = '<strong style="font-size:12px; color:var(--muted);">Completados en sesión</strong>' +
-        completados.map(p => `
-          <div class="item-card">
-            <strong>${escapeHtml(p.titulo_prueba)}</strong>
-            <pre style="white-space:pre-wrap; font-size:12px; margin:6px 0 0;">${escapeHtml(JSON.stringify(p.respuestas_json?.respuestas || p.respuestas_json, null, 2))}</pre>
-          </div>
-        `).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    async function montarSala(datos) {
-      sesionActiva = datos;
-      document.getElementById('gate-consultante').style.display = 'none';
-      document.getElementById('sala-principal').style.display = 'grid';
-
-      document.getElementById('badge-rol').textContent = datos.rol === 'psicologo' ? 'Profesional' : 'Consultante';
-      document.getElementById('info-caso').textContent =
-        `Caso ${datos.caso.codigo_caso} · ${datos.caso.fecha_sesion} · ${datos.caso.hora_sesion}`;
-
-      if (datos.rol === 'psicologo') {
-        document.getElementById('panel-psicologo').style.display = 'flex';
-      }
-
-      const roomCode = `SerenaMente-${historiaId.replace(/-/g, '').slice(0, 18)}`;
-      iniciarJitsi(roomCode, datos.rol === 'psicologo' ? 'Profesional' : 'Consultante');
-
-      await cargarMensajes();
-      await cargarInstrumentos();
-
-      sb.channel('sesion-' + historiaId)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes_sesion', filter: `historia_id=eq.${historiaId}` }, payload => {
-          pintarMensaje(payload.new);
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'aplicaciones_pruebas', filter: `historia_id=eq.${historiaId}` }, () => {
-          cargarInstrumentos();
-          if (datos.rol === 'consultante') cambiarTab('pruebas');
-        })
-        .subscribe();
-    }
-
-    async function validarIngresoConsultante() {
-      const email = document.getElementById('gate-email').value.trim().toLowerCase();
-      const codigo = document.getElementById('gate-codigo').value.trim().toUpperCase();
-      const errEl = document.getElementById('gate-error');
-      errEl.textContent = '';
-
-      if (!email || !codigo) {
-        errEl.textContent = 'Completa tu correo y número de caso.';
-        return;
-      }
-
-      if (!historiaId) {
-        const { data: citaData } = await sb.rpc('consultar_cita_consultante', {
-          p_email: email,
-          p_codigo_caso: codigo
-        });
-        if (citaData && citaData.length > 0 && citaData[0].id) {
-          historiaId = String(citaData[0].id);
-        }
-      }
-
-      if (!historiaId) {
-        errEl.textContent = 'No se encontró una sesión activa que coincida con ese correo y número de caso.';
-        return;
-      }
-
-      const { data, error } = await sb.rpc('obtener_contexto_sesion_consultante', {
-        p_historia_id: historiaId,
-        p_codigo_caso: codigo,
-        p_cliente_email: email
-      });
-
-      if (error || !data || !data.length) {
-        errEl.textContent = 'No se encontró una sesión activa que coincida con ese correo y número de caso.';
-        return;
-      }
-
-      await montarSala({
-        rol: 'consultante',
-        user: null,
-        caso: data[0],
-        codigoCaso: codigo,
-        email
-      });
-    }
-
-    async function init() {
-      const qEmail = params.get('email');
-      const qCodigo = params.get('codigo_caso') || params.get('ref');
-
-      const { data: { user } } = await sb.auth.getUser();
-      if (user) {
-        let query = sb
-          .from('historias_clinicas')
-          .select('id, codigo_caso, fecha_sesion, hora_sesion, tipo_caso, psicologo_id, cliente_email');
-
-        if (historiaId) {
-          query = query.eq('id', historiaId);
-        } else if (qCodigo) {
-          query = query.eq('codigo_caso', qCodigo.trim().toUpperCase());
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        const { data: hc } = (historiaId || qCodigo) ? await query.maybeSingle() : { data: null };
-
-        if (hc) {
-          historiaId = String(hc.id);
-          await montarSala({
-            rol: 'psicologo',
-            user,
-            caso: hc,
-            codigoCaso: hc.codigo_caso,
-            email: user.email
-          });
-          return;
+        function mostrarErrorSala(mensaje) {
+            document.getElementById('sala-loading').classList.add('hidden');
+            document.getElementById('sala-workspace').classList.add('hidden');
+            document.getElementById('sala-error-msg').textContent = mensaje;
+            document.getElementById('sala-error').classList.remove('hidden');
         }
-      }
 
-      if (!historiaId && !qCodigo) {
-        document.getElementById('info-caso').textContent = 'Falta el identificador de sesión en la URL.';
-        return;
-      }
+        function generarClaveSalaVdo(cita) {
+            const base = `${cita.id || ''}_${cita.codigo_caso || ''}_SerenaMente2026`;
+            let hash = 0;
+            for (let i = 0; i < base.length; i++) {
+                hash = ((hash << 5) - hash) + base.charCodeAt(i);
+                hash |= 0;
+            }
+            const cleanCode = String(cita.codigo_caso || 'SALA').replace(/[^a-zA-Z0-9]/g, '');
+            const roomName = `SerenaMente_${cleanCode}_${String(cita.id || '0').replace(/[^a-zA-Z0-9]/g, '')}`;
+            const roomPass = `SM${Math.abs(hash).toString(36).toUpperCase()}`;
+            return { roomName, roomPass };
+        }
 
-      // Si no hay sesión de profesional o es consultante, mostrar acceso por correo + código de caso
-      if (qEmail) document.getElementById('gate-email').value = qEmail;
-      if (qCodigo) document.getElementById('gate-codigo').value = qCodigo;
+        function iniciarVideollamadaVdoNinja() {
+            const container = document.getElementById('video-container');
+            const statusEl = document.getElementById('estado-sala-video');
+            if (!container || !state.cita) return;
 
-      document.getElementById('info-caso').textContent = 'Ingresa tu correo y número de caso';
-      document.getElementById('gate-consultante').style.display = 'flex';
-      if (qEmail && qCodigo) {
-        await validarIngresoConsultante();
-      }
-    }
+            const { roomName, roomPass } = generarClaveSalaVdo(state.cita);
+            const displayLabel = (state.nombreUsuario || 'Participante').slice(0, 32);
 
-    init();
-  </script>
+            const vdoUrl = new URL('https://vdo.ninja/');
+            vdoUrl.searchParams.set('room', roomName);
+            vdoUrl.searchParams.set('password', roomPass);
+            vdoUrl.searchParams.set('label', displayLabel);
+            vdoUrl.searchParams.set('autostart', '1');
+            vdoUrl.searchParams.set('cleanoutput', '1');
+            vdoUrl.searchParams.set('screenshare', '1');
+            vdoUrl.searchParams.set('noheader', '1');
+
+            container.innerHTML = `
+                <iframe
+                    id="vdo-ninja-frame"
+                    src="${escapeHtml(vdoUrl.toString())}"
+                    allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
+                    allowfullscreen
+                    class="w-full h-full min-h-[420px] lg:min-h-[555px] border-0 block"
+                    title="Sala de videollamada Serena Mente"
+                ></iframe>
+            `;
+
+            if (statusEl) {
+                statusEl.textContent = `Sala privada activa (${roomName})`;
+            }
+        }
+
+        function reiniciarVideollamada() {
+            iniciarVideollamadaVdoNinja();
+        }
+
+        function cambiarTabLateral(tab) {
+            const btnChat = document.getElementById('tab-btn-chat');
+            const btnPruebas = document.getElementById('tab-btn-pruebas');
+            const panelChat = document.getElementById('panel-lateral-chat');
+            const panelPruebas = document.getElementById('panel-lateral-pruebas');
+
+            if (tab === 'chat') {
+                btnChat.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition';
+                btnPruebas.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative';
+                panelChat.classList.remove('hidden');
+                panelPruebas.classList.add('hidden');
+            } else {
+                btnPruebas.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition relative';
+                btnChat.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition';
+                panelPruebas.classList.remove('hidden');
+                panelChat.classList.add('hidden');
+                document.getElementById('badge-prueba-pendiente')?.classList.add('hidden');
+            }
+        }
+
+        function renderMensajeEnChat(msg) {
+            const key = msg.id || `${msg.created_at}_${msg.autor}_${msg.mensaje}`;
+            if (state.mensajesIds.has(key)) return;
+            state.mensajesIds.add(key);
+
+            const texto = String(msg.mensaje || '');
+            // Interceptar eventos internos de instrumentos psicológicos
+            if (texto.startsWith('[INSTRUMENTO_ACTIVO]:')) {
+                const instKey = texto.replace('[INSTRUMENTO_ACTIVO]:', '').trim();
+                if (state.rol === 'consultante' && INSTRUMENTOS[instKey]) {
+                    mostrarFormularioPruebaConsultante(instKey);
+                }
+                return;
+            }
+
+            if (texto.startsWith('[RESULTADO_INSTRUMENTO]:')) {
+                const payloadRaw = texto.replace('[RESULTADO_INSTRUMENTO]:', '').trim();
+                if (state.rol === 'psicologo') {
+                    agregarResultadoListaPsicologo(payloadRaw, msg.created_at);
+                }
+                return;
+            }
+
+            const box = document.getElementById('chat-mensajes');
+            if (!box) return;
+
+            const esMio = (state.rol === 'psicologo' && msg.rol === 'psicologo') ||
+                          (state.rol === 'consultante' && msg.rol === 'consultante');
+
+            const hora = msg.created_at
+                ? new Date(msg.created_at).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+                : '';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex flex-col ${esMio ? 'items-end' : 'items-start'}`;
+            wrapper.innerHTML = `
+                <span class="text-[10px] font-semibold text-[#0B2442]/55 mb-0.5 px-1">
+                    ${escapeHtml(msg.autor || (msg.rol === 'psicologo' ? 'Psicólogo/a' : 'Consultante'))} · ${escapeHtml(hora)}
+                </span>
+                <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-sm ${
+                    esMio
+                        ? 'bg-[#00838F] text-white rounded-br-sm'
+                        : 'bg-white text-[#0B2442] border border-[#E3F3EE] rounded-bl-sm'
+                }">
+                    ${escapeHtml(texto)}
+                </div>
+            `;
+            box.appendChild(wrapper);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function cargarMensajesSala() {
+            if (!state.historiaId) return;
+
+            const { data, error } = await supabaseClient
+                .from('mensajes_sesion')
+                .select('*')
+                .eq('historia_id', state.historiaId)
+                .order('created_at', { ascending: true });
+
+            if (!error && Array.isArray(data)) {
+                data.forEach(renderMensajeEnChat);
+            }
+        }
+
+        async function enviarTextoASala(textoPlano) {
+            if (!textoPlano || !state.historiaId) return false;
+
+            const payload = {
+                historia_id: state.historiaId,
+                codigo_caso: state.codigoCaso,
+                rol: state.rol,
+                autor: state.nombreUsuario,
+                mensaje: textoPlano
+            };
+
+            const { data, error } = await supabaseClient
+                .from('mensajes_sesion')
+                .insert(payload)
+                .select()
+                .single();
+
+            if (error) {
+                console.warn('Error enviando mensaje a mensajes_sesion:', error.message);
+                renderMensajeEnChat({
+                    ...payload,
+                    created_at: new Date().toISOString()
+                });
+                return false;
+            }
+
+            if (data) {
+                renderMensajeEnChat(data);
+            }
+            return true;
+        }
+
+        async function enviarMensajeChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const texto = (input?.value || '').trim();
+            if (!texto) return;
+
+            input.value = '';
+            await enviarTextoASala(texto);
+        }
+
+        async function enviarInstrumentoAConsultante() {
+            const select = document.getElementById('select-instrumento');
+            const instKey = select?.value;
+            if (!instKey || !INSTRUMENTOS[instKey]) return;
+
+            await enviarTextoASala(`[INSTRUMENTO_ACTIVO]:${instKey}`);
+            await enviarTextoASala(`He activado el cuestionario "${INSTRUMENTOS[instKey].titulo}" en la pestaña "Instrumentos / Pruebas".`);
+        }
+
+        function mostrarFormularioPruebaConsultante(instKey) {
+            const inst = INSTRUMENTOS[instKey];
+            if (!inst) return;
+
+            state.pruebaActiva = instKey;
+            document.getElementById('badge-prueba-pendiente')?.classList.remove('hidden');
+
+            const contenedor = document.getElementById('contenedor-prueba-activa');
+            if (!contenedor) return;
+
+            const preguntasHtml = inst.preguntas.map((preg, idx) => `
+                <div class="bg-white border border-[#E3F3EE] rounded-xl p-3 space-y-2">
+                    <p class="font-semibold text-[#0B2442]">${idx + 1}. ${escapeHtml(preg)}</p>
+                    <select name="preg_${idx}" required class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-2.5 py-1.5 text-xs text-[#0B2442]">
+                        <option value="">Selecciona una opción...</option>
+                        ${inst.opciones.map(op => `<option value="${op.valor}">${escapeHtml(op.label)}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+
+            contenedor.innerHTML = `
+                <form onsubmit="enviarRespuestasPrueba(event, '${instKey}')" class="space-y-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#009A84]">Cuestionario asignado</span>
+                        <h3 class="text-sm font-bold text-[#0B2442]">${escapeHtml(inst.titulo)}</h3>
+                        <p class="text-[11px] text-[#0B2442]/70 mt-1">${escapeHtml(inst.instruccion)}</p>
+                    </div>
+                    <div class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                        ${preguntasHtml}
+                    </div>
+                    <button type="submit" class="w-full brand-btn-primary text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-sm transition">
+                        Enviar respuestas al profesional
+                    </button>
+                </form>
+            `;
+        }
+
+        async function enviarRespuestasPrueba(e, instKey) {
+            e.preventDefault();
+            const inst = INSTRUMENTOS[instKey];
+            if (!inst) return;
+
+            const form = e.target;
+            let total = 0;
+            const detalle = [];
+
+            for (let i = 0; i < inst.preguntas.length; i++) {
+                const val = parseInt(form.elements[`preg_${i}`].value, 10);
+                if (Number.isNaN(val)) return;
+                total += val;
+                detalle.push(`P${i + 1}:${val}`);
+            }
+
+            const resumen = `${inst.titulo} | Puntaje total: ${total} (${detalle.join(', ')})`;
+            await enviarTextoASala(`[RESULTADO_INSTRUMENTO]:${resumen}`);
+            await enviarTextoASala(`He completado el cuestionario ${inst.titulo}.`);
+
+            const contenedor = document.getElementById('contenedor-prueba-activa');
+            if (contenedor) {
+                contenedor.innerHTML = `
+                    <div class="bg-[#E3F3EE] border border-[#009A84]/30 rounded-xl p-4 text-xs text-[#0B2442] font-medium">
+                        Tus respuestas de <strong>${escapeHtml(inst.titulo)}</strong> fueron enviadas correctamente a tu psicólogo/a.
+                    </div>
+                `;
+            }
+        }
+
+        function agregarResultadoListaPsicologo(resumen, fechaIso) {
+            const lista = document.getElementById('lista-resultados-pruebas');
+            if (!lista) return;
+
+            if (lista.querySelector('p')) {
+                lista.innerHTML = '';
+            }
+
+            const hora = fechaIso
+                ? new Date(fechaIso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+                : '';
+
+            const card = document.createElement('div');
+            card.className = 'bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-xl p-3 space-y-1';
+            card.innerHTML = `
+                <div class="flex items-center justify-between text-[10px] font-bold text-[#00838F]">
+                    <span>RESULTADO RECIBIDO</span>
+                    <span>${escapeHtml(hora)}</span>
+                </div>
+                <p class="text-xs font-semibold text-[#0B2442]">${escapeHtml(resumen)}</p>
+            `;
+            lista.prepend(card);
+        }
+
+        async function inicializarSala() {
+            const params = new URLSearchParams(window.location.search);
+            const historiaId = (params.get('historia_id') || '').trim();
+            const rolParam = (params.get('rol') || '').trim().toLowerCase();
+            const codigoParam = (params.get('codigo_caso') || '').trim().toUpperCase();
+            const emailParam = (params.get('email') || '').trim().toLowerCase();
+
+            if (!historiaId) {
+                mostrarErrorSala('Falta el identificador de la sesión. Ingresa nuevamente desde tu portal.');
+                return;
+            }
+
+            state.historiaId = historiaId;
+
+            // Verificar si hay sesión autenticada de psicólogo en Supabase
+            const { data: authData } = await supabaseClient.auth.getSession();
+            const userSession = authData?.session?.user || null;
+
+            if (rolParam === 'psicologo' && userSession) {
+                state.rol = 'psicologo';
+                const { data: citaData, error: citaErr } = await supabaseClient
+                    .from('historias_clinicas')
+                    .select('*')
+                    .eq('id', historiaId)
+                    .single();
+
+                if (citaErr || !citaData) {
+                    mostrarErrorSala('No se encontró la historia clínica o no tienes permisos para abrir esta sala.');
+                    return;
+                }
+
+                state.cita = citaData;
+                state.codigoCaso = (citaData.codigo_caso || codigoParam || `HC-${historiaId}`).toUpperCase();
+                state.nombreUsuario = citaData.psicologo_nombre || userSession.email || 'Psicólogo/a';
+
+                document.getElementById('btn-volver-portal').href = 'portal-profesional-v2.html';
+                document.getElementById('badge-rol-header').textContent = 'Sala Profesional · Serena Mente';
+                document.getElementById('pruebas-vista-psicologo').classList.remove('hidden');
+            } else {
+                // Acceso como consultante mediante RPC segura
+                state.rol = 'consultante';
+                if (!emailParam || !codigoParam) {
+                    mostrarErrorSala('Para ingresar como consultante debes hacerlo desde el botón "Entrar a mi consulta" en el Portal del Consultante.');
+                    return;
+                }
+
+                const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('consultar_cita_consultante', {
+                    p_email: emailParam,
+                    p_codigo_caso: codigoParam
+                });
+
+                if (rpcErr || !rpcData || rpcData.length === 0) {
+                    mostrarErrorSala('No pudimos validar tu cita con el correo y código proporcionados.');
+                    return;
+                }
+
+                const citaEncontrada = rpcData.find(c => String(c.id) === String(historiaId)) || rpcData[0];
+                state.cita = citaEncontrada;
+                state.codigoCaso = (citaEncontrada.codigo_caso || codigoParam).toUpperCase();
+                state.emailConsultante = emailParam;
+                state.nombreUsuario = citaEncontrada.cliente_nombre || emailParam.split('@')[0] || 'Consultante';
+
+                document.getElementById('btn-volver-portal').href = 'portal-consultante.html';
+                document.getElementById('badge-rol-header').textContent = 'Sala del Consultante · Serena Mente';
+                document.getElementById('pruebas-vista-consultante').classList.remove('hidden');
+            }
+
+            // Rellenar cabecera e info de sala
+            document.getElementById('badge-codigo-header').textContent = state.codigoCaso;
+            document.getElementById('info-codigo').textContent = state.codigoCaso;
+            document.getElementById('info-consultante').textContent = state.cita.cliente_nombre || state.emailConsultante || 'Consultante';
+            document.getElementById('info-profesional').textContent = state.cita.psicologo_nombre || 'Profesional asignado';
+            document.getElementById('info-horario').textContent = `${state.cita.fecha_sesion || 'Hoy'} ${state.cita.hora_sesion ? '· ' + state.cita.hora_sesion : ''}`;
+
+            document.getElementById('sala-loading').classList.add('hidden');
+            document.getElementById('sala-workspace').classList.remove('hidden');
+            document.getElementById('btn-recargar-video').classList.remove('hidden');
+
+            iniciarVideollamadaVdoNinja();
+            await cargarMensajesSala();
+
+            if (state.pollInterval) clearInterval(state.pollInterval);
+            state.pollInterval = setInterval(cargarMensajesSala, 3500);
+        }
+
+        window.addEventListener('DOMContentLoaded', inicializarSala);
+    </script>
 </body>
 </html>

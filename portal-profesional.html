@@ -172,45 +172,44 @@
 
             <!-- PESTAÑA 2: AGENDA Y DISPONIBILIDAD -->
             <div id="pro-tab-agenda" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
-                <!-- NUEVO BLOQUE: CANTIDAD ESPECÍFICA DE VIERNES A TRABAJAR HACIA EL FUTURO -->
+                <!-- BLOQUE DE BLOQUEO DE VIERNES ESPECÍFICOS -->
                 <div class="bg-[#F4F9F7] border border-[#00838F]/25 rounded-2xl p-4 sm:p-5 space-y-4">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Programación de viernes futuros</p>
-                            <h2 class="text-base sm:text-lg font-extrabold text-[#0B2442]">Cantidad de viernes que vas a trabajar</h2>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Bloqueo puntual de viernes</p>
+                            <h2 class="text-base sm:text-lg font-extrabold text-[#0B2442]">Viernes bloqueados específicamente</h2>
                             <p class="text-xs text-[#0B2442]/70">
-                                Indica cuántos viernes hacia el futuro estarán habilitados para atención. Cualquier viernes posterior al límite elegido quedará bloqueado al agendar.
+                                Marca los viernes exactos que deseas <strong>bloquear</strong> (haciendo clic en los próximos viernes o agregando una fecha de viernes específica). Los viernes no marcados permanecen habilitados.
                             </p>
                         </div>
-                        <span id="friday-limit-summary-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-white text-[#00838F] border border-[#E3F3EE] self-start lg:self-auto">
-                            Sin límite / Todos los viernes
+                        <span id="friday-blocked-summary-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-white text-[#00838F] border border-[#E3F3EE] self-start lg:self-auto">
+                            0 viernes bloqueados
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                         <div>
-                            <label for="friday-count-input" class="block text-xs font-semibold text-[#0B2442] mb-1">Cantidad de viernes a trabajar</label>
-                            <input id="friday-count-input" type="number" min="0" max="24" step="1" value="4" oninput="renderFridayHorizonPreview()" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#0B2442] focus:outline-none focus:border-[#00838F]">
-                            <p class="text-[10px] text-[#0B2442]/60 mt-1">Usa <strong>0</strong> para no habilitar viernes futuros o <strong>1–24</strong> para fijar el número exacto.</p>
+                            <label for="friday-specific-date" class="block text-xs font-semibold text-[#0B2442] mb-1">Agregar viernes específico</label>
+                            <input id="friday-specific-date" type="date" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:border-[#00838F]">
                         </div>
-                        <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="setFridayPreset(1)" class="bg-white hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition">
-                                1 viernes
+                        <div>
+                            <label for="friday-block-reason" class="block text-xs font-semibold text-[#0B2442] mb-1">Motivo / observación</label>
+                            <input id="friday-block-reason" type="text" placeholder="Ej. Cierre / jornada externa" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="agregarViernesBloqueadoManual()" class="bg-[#0B2442] hover:bg-[#00838F] text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition w-full">
+                                + Bloquear fecha
                             </button>
-                            <button type="button" onclick="setFridayPreset(2)" class="bg-white hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition">
-                                2 viernes
-                            </button>
-                            <button type="button" onclick="setFridayPreset(4)" class="bg-white hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-2 rounded-xl text-xs transition">
-                                4 viernes
-                            </button>
-                            <button type="button" onclick="guardarCantidadViernesTrabajo()" id="btn-guardar-viernes" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm ml-auto">
-                                Guardar cantidad de viernes
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="guardarViernesBloqueados()" id="btn-guardar-viernes" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm w-full sm:w-auto">
+                                Guardar viernes bloqueados
                             </button>
                         </div>
                     </div>
 
-                    <div id="friday-horizon-preview" class="space-y-1.5">
-                        <p class="text-xs text-[#0B2442]/65">Calculando próximos viernes...</p>
+                    <div id="friday-blocked-selector-panel" class="space-y-3">
+                        <p class="text-xs text-[#0B2442]/65">Cargando viernes...</p>
                     </div>
                 </div>
 
@@ -934,7 +933,7 @@
         const SESSION_PLATFORM_URL = 'sesion.html';
         const DEFAULT_MIN_MINUTES = 8 * 60;  // 08:00
         const DEFAULT_MAX_MINUTES = 18 * 60; // 18:00
-        const FRIDAY_STORAGE_PREFIX = 'serena_viernes_habilitados_';
+        const BLOCKED_FRIDAYS_STORAGE_PREFIX = 'serena_viernes_bloqueados_';
 
         const DIAS_SEMANA_LABELS = {
             0: 'Domingo',
@@ -972,6 +971,9 @@
         let auditLogRows = [];
         let latestFinancialRows = [];
 
+        // Lista de viernes bloqueados puntualmente: [{ fecha: 'YYYY-MM-DD', motivo: '...' }]
+        let blockedFridaysList = [];
+
         function escapeHtml(value) {
             return String(value ?? '')
                 .replace(/&/g, '&amp;')
@@ -988,6 +990,13 @@
             return `${y}-${m}-${d}`;
         }
 
+        function isFridayIsoDate(isoDate) {
+            const parts = String(isoDate || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
+            const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            return dt.getDay() === 5;
+        }
+
         function formatSpanishDateLabel(isoDate) {
             const parts = String(isoDate || '').split('-').map(Number);
             if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate || '';
@@ -1000,10 +1009,8 @@
             });
         }
 
-        function getUpcomingFridaysIso(count, includeTodayIfFriday = true) {
-            const safeCount = Math.max(0, Math.min(24, Number(count) || 0));
-            if (safeCount === 0) return [];
-
+        function getUpcomingFridaysIso(count = 8, includeTodayIfFriday = true) {
+            const safeCount = Math.max(1, Math.min(24, Number(count) || 8));
             const now = new Date();
             const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
             const day = cursor.getDay();
@@ -1028,140 +1035,205 @@
             return psiId || uid || email || 'default';
         }
 
-        function getFridayConfigKeyForSupabase() {
-            const scope = getFridayScopeKey();
-            return `viernes_habilitados_${scope}`;
+        function getBlockedFridaysConfigKey() {
+            return `viernes_bloqueados_${getFridayScopeKey()}`;
         }
 
-        function loadFridayRuleFromStorage() {
-            const scope = getFridayScopeKey();
-            try {
-                const raw = localStorage.getItem(`${FRIDAY_STORAGE_PREFIX}${scope}`);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                if (typeof parsed?.fridayCount === 'number') {
-                    return {
-                        fridayCount: Math.max(0, Math.min(24, Math.round(parsed.fridayCount))),
-                        enabledFridays: Array.isArray(parsed.enabledFridays) ? parsed.enabledFridays : []
-                    };
+        function normalizeBlockedFridayEntries(rawEntries) {
+            if (!Array.isArray(rawEntries)) return [];
+            const map = new Map();
+            rawEntries.forEach((item) => {
+                if (typeof item === 'string') {
+                    const fecha = item.trim();
+                    if (fecha && isFridayIsoDate(fecha)) {
+                        map.set(fecha, { fecha, motivo: map.get(fecha)?.motivo || '' });
+                    }
+                } else if (item && typeof item === 'object') {
+                    const fecha = String(item.fecha || '').trim();
+                    if (fecha && isFridayIsoDate(fecha)) {
+                        map.set(fecha, {
+                            fecha,
+                            motivo: String(item.motivo || '').trim()
+                        });
+                    }
                 }
-            } catch (_) {}
-            return null;
+            });
+            return Array.from(map.values()).sort((a, b) => a.fecha.localeCompare(b.fecha));
         }
 
-        function saveFridayRuleToStorage(fridayCount, enabledFridays) {
+        function loadBlockedFridaysFromStorage() {
             const scope = getFridayScopeKey();
             try {
-                localStorage.setItem(`${FRIDAY_STORAGE_PREFIX}${scope}`, JSON.stringify({
-                    fridayCount,
-                    enabledFridays,
+                const raw = localStorage.getItem(`${BLOCKED_FRIDAYS_STORAGE_PREFIX}${scope}`);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return normalizeBlockedFridayEntries(parsed?.blockedFridays);
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveBlockedFridaysToStorage(entries) {
+            const scope = getFridayScopeKey();
+            try {
+                localStorage.setItem(`${BLOCKED_FRIDAYS_STORAGE_PREFIX}${scope}`, JSON.stringify({
+                    blockedFridays: entries,
                     updatedAt: new Date().toISOString()
                 }));
             } catch (_) {}
         }
 
-        function syncFridayUiFromState() {
-            const inputEl = document.getElementById('friday-count-input');
-            if (!inputEl) return;
-
-            const cfgKey = getFridayConfigKeyForSupabase();
-            let rule = null;
+        function syncBlockedFridaysState() {
+            const cfgKey = getBlockedFridaysConfigKey();
+            let loaded = [];
 
             if (platformConfigMap && platformConfigMap[cfgKey]) {
                 try {
                     const parsed = JSON.parse(platformConfigMap[cfgKey]);
-                    if (typeof parsed?.fridayCount === 'number') {
-                        rule = {
-                            fridayCount: Math.max(0, Math.min(24, Math.round(parsed.fridayCount))),
-                            enabledFridays: Array.isArray(parsed.enabledFridays) ? parsed.enabledFridays : []
-                        };
-                    }
+                    loaded = normalizeBlockedFridayEntries(parsed?.blockedFridays);
                 } catch (_) {}
             }
 
-            if (!rule) {
-                rule = loadFridayRuleFromStorage();
+            if (!loaded.length) {
+                const localLoaded = loadBlockedFridaysFromStorage();
+                if (localLoaded.length) {
+                    loaded = localLoaded;
+                }
             }
 
-            if (rule) {
-                inputEl.value = String(rule.fridayCount);
-            }
-            renderFridayHorizonPreview();
+            blockedFridaysList = loaded;
+            renderBlockedFridaysPanel();
         }
 
-        function setFridayPreset(num) {
-            const inputEl = document.getElementById('friday-count-input');
-            if (!inputEl) return;
-            inputEl.value = String(Math.max(0, Math.min(24, Number(num) || 0)));
-            renderFridayHorizonPreview();
+        function isFridayBlocked(isoDate) {
+            return blockedFridaysList.some((item) => item.fecha === isoDate);
         }
 
-        function renderFridayHorizonPreview() {
-            const inputEl = document.getElementById('friday-count-input');
-            const previewEl = document.getElementById('friday-horizon-preview');
-            const badgeEl = document.getElementById('friday-limit-summary-badge');
-            if (!inputEl || !previewEl) return;
-
-            const rawVal = inputEl.value;
-            const count = rawVal === '' ? 0 : Math.max(0, Math.min(24, Math.round(Number(rawVal) || 0)));
-            const enabledFridays = getUpcomingFridaysIso(count, true);
-            const nextBlockedFridays = getUpcomingFridaysIso(count + 2, true).slice(count);
-
-            if (badgeEl) {
-                badgeEl.textContent = count === 0
-                    ? '0 viernes habilitados (viernes bloqueados)'
-                    : `${count} ${count === 1 ? 'viernes habilitado' : 'viernes habilitados'}`;
+        function toggleFridayBlocked(isoDate, motivo = '') {
+            if (!isFridayIsoDate(isoDate)) {
+                showProToast('La fecha seleccionada no corresponde a un viernes.', true);
+                return;
             }
+            if (isFridayBlocked(isoDate)) {
+                blockedFridaysList = blockedFridaysList.filter((item) => item.fecha !== isoDate);
+            } else {
+                blockedFridaysList = normalizeBlockedFridayEntries([
+                    ...blockedFridaysList,
+                    { fecha: isoDate, motivo: motivo || 'Bloqueado desde portal profesional' }
+                ]);
+            }
+            renderBlockedFridaysPanel();
+        }
 
-            if (count === 0) {
-                previewEl.innerHTML = `
-                    <div class="bg-white border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
-                        Se configuraron <strong>0 viernes</strong> hacia el futuro. Los próximos viernes aparecerán bloqueados para agendar.
-                    </div>
-                `;
+        function agregarViernesBloqueadoManual() {
+            const dateInput = document.getElementById('friday-specific-date');
+            const reasonInput = document.getElementById('friday-block-reason');
+            const isoDate = String(dateInput?.value || '').trim();
+            const motivo = String(reasonInput?.value || '').trim();
+
+            if (!isoDate) {
+                showProToast('Selecciona una fecha de viernes para bloquear.', true);
+                return;
+            }
+            if (!isFridayIsoDate(isoDate)) {
+                showProToast('Solo puedes seleccionar fechas que sean viernes.', true);
                 return;
             }
 
-            const enabledChips = enabledFridays.map((iso, idx) => `
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#E3F3EE] text-[#0B2442] border border-[#009A84]/30">
-                    <span>#${idx + 1}</span>
-                    <span>${escapeHtml(formatSpanishDateLabel(iso))}</span>
-                </span>
-            `).join('');
+            if (isFridayBlocked(isoDate)) {
+                if (motivo) {
+                    blockedFridaysList = blockedFridaysList.map((item) =>
+                        item.fecha === isoDate ? { ...item, motivo } : item
+                    );
+                }
+            } else {
+                blockedFridaysList = normalizeBlockedFridayEntries([
+                    ...blockedFridaysList,
+                    { fecha: isoDate, motivo }
+                ]);
+            }
 
-            const blockedChips = nextBlockedFridays.map((iso) => `
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-[#0B2442]/55 line-through border border-[#E3F3EE]">
-                    ${escapeHtml(formatSpanishDateLabel(iso))}
-                </span>
-            `).join('');
+            if (reasonInput) reasonInput.value = '';
+            renderBlockedFridaysPanel();
+        }
 
-            previewEl.innerHTML = `
-                <div class="bg-white border border-[#E3F3EE] rounded-xl p-3 space-y-2">
-                    <p class="text-[11px] font-bold uppercase text-[#009A84]">Viernes habilitados (${count})</p>
-                    <div class="flex flex-wrap gap-1.5">${enabledChips}</div>
-                    ${blockedChips ? `
-                        <p class="text-[11px] font-bold uppercase text-[#0B2442]/50 pt-1">Viernes posteriores bloqueados al agendar</p>
-                        <div class="flex flex-wrap gap-1.5">${blockedChips}</div>
-                    ` : ''}
+        function quitarViernesBloqueado(isoDate) {
+            blockedFridaysList = blockedFridaysList.filter((item) => item.fecha !== isoDate);
+            renderBlockedFridaysPanel();
+        }
+
+        function renderBlockedFridaysPanel() {
+            const panelEl = document.getElementById('friday-blocked-selector-panel');
+            const badgeEl = document.getElementById('friday-blocked-summary-badge');
+            const dateInput = document.getElementById('friday-specific-date');
+            if (!panelEl) return;
+
+            const upcomingFridays = getUpcomingFridaysIso(8, true);
+            if (dateInput && !dateInput.value && upcomingFridays.length > 0) {
+                dateInput.value = upcomingFridays[0];
+            }
+
+            const count = blockedFridaysList.length;
+            if (badgeEl) {
+                badgeEl.textContent = count === 0
+                    ? '0 viernes bloqueados'
+                    : `${count} ${count === 1 ? 'viernes bloqueado' : 'viernes bloqueados'}`;
+            }
+
+            const chipsHtml = upcomingFridays.map((iso, idx) => {
+                const blocked = isFridayBlocked(iso);
+                return `
+                    <button type="button" onclick="toggleFridayBlocked('${escapeHtml(iso)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                        blocked
+                            ? 'bg-red-50 text-red-800 border-red-300 line-through'
+                            : 'bg-white text-[#0B2442] border-[#E3F3EE] hover:border-[#00838F]'
+                    }">
+                        <span class="text-[10px] font-bold opacity-70">#${idx + 1}</span>
+                        <span>${escapeHtml(formatSpanishDateLabel(iso))}</span>
+                        <span class="text-[10px] font-bold no-underline px-1.5 py-0.5 rounded-full ${
+                            blocked ? 'bg-red-200/80 text-red-900' : 'bg-[#E3F3EE] text-[#009A84]'
+                        }">${blocked ? 'Bloqueado' : 'Libre'}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const blockedListHtml = blockedFridaysList.length
+                ? blockedFridaysList.map((item) => `
+                    <div class="bg-white border border-red-200 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-extrabold text-red-800">${escapeHtml(formatSpanishDateLabel(item.fecha))}</span>
+                            <span class="text-[#0B2442]/60 font-mono">(${escapeHtml(item.fecha)})</span>
+                            ${item.motivo ? `<span class="text-[#0B2442]/75">· ${escapeHtml(item.motivo)}</span>` : ''}
+                        </div>
+                        <button type="button" onclick="quitarViernesBloqueado('${escapeHtml(item.fecha)}')" class="text-red-700 hover:underline font-semibold">
+                            Desbloquear
+                        </button>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-[#0B2442]/60">No hay viernes marcados como bloqueados en este momento.</p>';
+
+            panelEl.innerHTML = `
+                <div class="space-y-2">
+                    <p class="text-[11px] font-bold uppercase text-[#0B2442]/65">Próximos 8 viernes (haz clic para alternar entre Bloqueado y Libre)</p>
+                    <div class="flex flex-wrap gap-2">${chipsHtml}</div>
+                </div>
+                <div class="space-y-1.5 pt-2">
+                    <p class="text-[11px] font-bold uppercase text-red-800/80">Listado de viernes bloqueados (${count})</p>
+                    <div class="space-y-1.5">${blockedListHtml}</div>
                 </div>
             `;
         }
 
-        async function guardarCantidadViernesTrabajo() {
-            const inputEl = document.getElementById('friday-count-input');
+        async function guardarViernesBloqueados() {
             const btn = document.getElementById('btn-guardar-viernes');
-            if (!inputEl) return;
+            const normalized = normalizeBlockedFridayEntries(blockedFridaysList);
+            blockedFridaysList = normalized;
 
-            const count = Math.max(0, Math.min(24, Math.round(Number(inputEl.value) || 0)));
-            inputEl.value = String(count);
-            const enabledFridays = getUpcomingFridaysIso(count, true);
+            saveBlockedFridaysToStorage(normalized);
 
-            saveFridayRuleToStorage(count, enabledFridays);
-
-            const cfgKey = getFridayConfigKeyForSupabase();
+            const cfgKey = getBlockedFridaysConfigKey();
             const payloadValue = JSON.stringify({
-                fridayCount: count,
-                enabledFridays,
+                blockedFridays: normalized,
                 psychologistId: currentPsychologistRow?.id || null,
                 psychologistEmail: currentPsychologistRow?.email || proUser?.email || null,
                 updatedAt: new Date().toISOString()
@@ -1191,14 +1263,14 @@
 
             if (btn) {
                 btn.disabled = false;
-                btn.textContent = 'Guardar cantidad de viernes';
+                btn.textContent = 'Guardar viernes bloqueados';
             }
 
-            renderFridayHorizonPreview();
+            renderBlockedFridaysPanel();
             showProToast(
-                count === 0
-                    ? 'Configurado: 0 viernes habilitados hacia el futuro.'
-                    : `Configurado: ${count} ${count === 1 ? 'viernes habilitado' : 'viernes habilitados'} hacia el futuro.`
+                normalized.length === 0
+                    ? 'Viernes bloqueados actualizados: ninguno bloqueado.'
+                    : `Guardados ${normalized.length} ${normalized.length === 1 ? 'viernes bloqueado' : 'viernes bloqueados'}.`
             );
         }
 
@@ -1468,7 +1540,7 @@
             if (tabName === 'agenda') {
                 populateRecConsultantesSelect();
                 syncEndTimePreview();
-                syncFridayUiFromState();
+                syncBlockedFridaysState();
             } else if (tabName === 'sesion') {
                 populateEvolutionSelect();
                 renderEvolucionCaso();
@@ -1764,7 +1836,7 @@
                 return samePerfil || sameEmail;
             }) || null;
 
-            syncFridayUiFromState();
+            syncBlockedFridaysState();
 
             await cargarDisponibilidadSemanal(allPsychologists);
 
@@ -2297,7 +2369,7 @@
                 platformConfigMap[item.clave] = item.valor ?? '';
             });
             updateAllowedWindowBadge();
-            syncFridayUiFromState();
+            syncBlockedFridaysState();
 
             document.getElementById('cfg-tarifa').value = platformConfigMap.tarifa_consulta || '';
             document.getElementById('cfg-horario').value = platformConfigMap.horario_atencion || '';
@@ -3953,7 +4025,7 @@
 
         (async function initPro() {
             syncAuthUiState(false);
-            renderFridayHorizonPreview();
+            renderBlockedFridaysPanel();
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (session && session.user) {
                 proUser = session.user;

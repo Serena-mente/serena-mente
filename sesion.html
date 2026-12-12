@@ -92,6 +92,14 @@
                 >
                     Cámara: Activa
                 </button>
+                <button
+                    id="btn-finalizar-sesion"
+                    type="button"
+                    onclick="finalizarYGuardarEnHistoria()"
+                    class="hidden brand-btn-primary font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs shadow-sm transition whitespace-nowrap"
+                >
+                    Finalizar y guardar en HC
+                </button>
                 <a
                     id="btn-volver-portal"
                     href="portal-profesional.html"
@@ -137,6 +145,7 @@
                     <span><strong class="text-[#0B2442]">Profesional:</strong> <span id="info-profesional">--</span></span>
                     <span><strong class="text-[#0B2442]">Horario:</strong> <span id="info-horario">--</span></span>
                 </div>
+                <span id="estado-guardado-hc" class="hidden text-[11px] font-semibold text-[#009A84]"></span>
             </div>
 
             <!-- Grid Videollamada + Chat / Pruebas -->
@@ -147,13 +156,8 @@
                         <span class="font-semibold">Videollamada en vivo</span>
                     </div>
                     <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
-                        <!-- Plano principal: otra persona -->
                         <div id="video-remoto-container" class="w-full h-full"></div>
-
-                        <!-- Emisor de cámara/micrófono hacia la sala -->
                         <div id="video-publisher-hidden" class="w-px h-px opacity-0 pointer-events-none overflow-hidden absolute top-0 left-0"></div>
-
-                        <!-- Miniatura local nativa: solo tu propia cámara -->
                         <div
                             id="video-local-box"
                             class="absolute bottom-3 right-3 z-20 w-28 sm:w-36 aspect-video rounded-2xl bg-[#0B2442] border border-white/25 shadow-xl overflow-hidden"
@@ -191,12 +195,13 @@
                         </button>
                     </div>
 
+                    <!-- Panel Chat -->
                     <div id="panel-lateral-chat" class="flex-1 flex flex-col min-h-0">
                         <div id="chat-aviso-db" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800"></div>
 
                         <div id="chat-mensajes" class="flex-1 p-4 space-y-3 overflow-y-auto chat-scroll bg-[#F4F9F7]/50 max-h-[430px]">
                             <p id="chat-empty-msg" class="text-xs text-center text-[#0B2442]/50 py-6">
-                                Inicio del chat seguro de la sesión. Los mensajes quedan registrados en el historial de la cita.
+                                Inicio del chat seguro de la sesión. Los mensajes quedan registrados en la historia clínica.
                             </p>
                         </div>
 
@@ -218,12 +223,23 @@
                         </form>
                     </div>
 
+                    <!-- Panel Instrumentos / Pruebas -->
                     <div id="panel-lateral-pruebas" class="hidden flex-1 flex flex-col p-4 overflow-y-auto chat-scroll space-y-4">
                         <div id="pruebas-vista-psicologo" class="hidden space-y-4">
+                            <!-- Selector y activación -->
                             <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                                <p class="text-xs font-bold text-[#0B2442]">Enviar cuestionario al consultante en vivo</p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-bold text-[#0B2442]">Enviar cuestionario al consultante en vivo</p>
+                                    <button
+                                        type="button"
+                                        onclick="toggleFormNuevoInstrumento()"
+                                        class="text-[11px] font-bold text-[#00838F] hover:underline"
+                                    >
+                                        + Crear instrumento
+                                    </button>
+                                </div>
                                 <p class="text-[11px] text-[#0B2442]/70">
-                                    Al enviarlo, se abrirá automáticamente en la pantalla del consultante y recibirás su puntuación al instante.
+                                    Al enviarlo, se abrirá en la pantalla del consultante y los resultados quedarán archivados en esta historia clínica.
                                 </p>
                                 <select id="select-instrumento" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]">
                                     <option value="PHQ9">PHQ-9 — Cuestionario sobre la Salud del Paciente (Depresión)</option>
@@ -239,13 +255,80 @@
                                 </button>
                             </div>
 
+                            <!-- Constructor de nuevo instrumento personalizado -->
+                            <form id="form-nuevo-instrumento" onsubmit="guardarNuevoInstrumento(event)" class="hidden bg-white border border-[#00838F]/30 rounded-2xl p-4 space-y-3 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-bold text-[#0B2442]">Nuevo instrumento clínico</p>
+                                    <button type="button" onclick="toggleFormNuevoInstrumento(false)" class="text-[11px] text-[#0B2442]/60 hover:text-[#0B2442]">
+                                        Cerrar
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">Nombre del instrumento *</label>
+                                    <input
+                                        type="text"
+                                        id="nuevo-inst-titulo"
+                                        required
+                                        placeholder="Ej: Escala de Autoeficacia / Inventario de Sueño"
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">Instrucción para el consultante *</label>
+                                    <input
+                                        type="text"
+                                        id="nuevo-inst-instruccion"
+                                        required
+                                        placeholder="Ej: Indica con qué frecuencia te ocurre cada situación:"
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">
+                                        Opciones de respuesta (una por línea: Texto=Puntaje) *
+                                    </label>
+                                    <textarea
+                                        id="nuevo-inst-opciones"
+                                        rows="4"
+                                        required
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    >Nunca (0)=0
+A veces (1)=1
+Frecuentemente (2)=2
+Siempre (3)=3</textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">
+                                        Preguntas / Ítems (una pregunta por línea) *
+                                    </label>
+                                    <textarea
+                                        id="nuevo-inst-preguntas"
+                                        rows="4"
+                                        required
+                                        placeholder="Escribe aquí cada ítem en una línea separada..."
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    ></textarea>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="w-full brand-btn-primary text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-sm transition"
+                                >
+                                    Guardar instrumento en mi biblioteca
+                                </button>
+                            </form>
+
                             <div id="estado-instrumento-psicologo" class="hidden bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-2xl p-3.5 space-y-1">
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#00838F]">Instrumento activo en esta sesión</p>
                                 <p id="texto-instrumento-activo-psicologo" class="text-xs font-semibold text-[#0B2442]"></p>
                             </div>
 
                             <div class="space-y-2">
-                                <p class="text-xs font-bold text-[#0B2442]">Resultados recibidos en esta sesión</p>
+                                <p class="text-xs font-bold text-[#0B2442]">Resultados guardados en esta historia clínica</p>
                                 <div id="lista-resultados-pruebas" class="space-y-2 text-xs text-[#0B2442]/75">
                                     <p class="text-[11px] text-[#0B2442]/55 bg-[#F4F9F7] p-3 rounded-xl border border-[#E3F3EE]">
                                         Aún no se han completado instrumentos en esta sesión.
@@ -275,12 +358,15 @@
             codigoCaso: '',
             emailConsultante: '',
             emailUsuario: '',
+            userId: null,
             rol: 'consultante',
             nombreUsuario: 'Participante',
             nombreProfesionalSala: 'Profesional',
             nombreConsultanteSala: 'Consultante',
             cita: null,
             mensajesIds: new Set(),
+            historialChat: [],
+            resultadosPruebas: [],
             pollInterval: null,
             realtimeChannel: null,
             pruebaActiva: null,
@@ -501,6 +587,112 @@
             actualizarBotonCam();
         }
 
+        function toggleFormNuevoInstrumento(forzar) {
+            const form = document.getElementById('form-nuevo-instrumento');
+            if (!form) return;
+            if (typeof forzar === 'boolean') {
+                form.classList.toggle('hidden', !forzar);
+            } else {
+                form.classList.toggle('hidden');
+            }
+        }
+
+        async function cargarInstrumentosPersonalizados() {
+            const { data, error } = await supabaseClient
+                .from('instrumentos_clinicos')
+                .select('id, titulo, instruccion, opciones, preguntas')
+                .order('creado_en', { ascending: false });
+
+            if (error || !Array.isArray(data)) return;
+
+            const select = document.getElementById('select-instrumento');
+            data.forEach(item => {
+                const key = `CUSTOM_${item.id}`;
+                INSTRUMENTOS[key] = {
+                    titulo: item.titulo,
+                    instruccion: item.instruccion,
+                    opciones: Array.isArray(item.opciones) ? item.opciones : [],
+                    preguntas: Array.isArray(item.preguntas) ? item.preguntas : []
+                };
+
+                if (select && !select.querySelector(`option[value="${key}"]`)) {
+                    const opt = document.createElement('option');
+                    opt.value = key;
+                    opt.textContent = `${item.titulo} (Personalizado · ${INSTRUMENTOS[key].preguntas.length} ítems)`;
+                    select.prepend(opt);
+                }
+            });
+        }
+
+        async function guardarNuevoInstrumento(event) {
+            event.preventDefault();
+            if (state.rol !== 'psicologo') return;
+
+            const titulo = (document.getElementById('nuevo-inst-titulo')?.value || '').trim();
+            const instruccion = (document.getElementById('nuevo-inst-instruccion')?.value || '').trim();
+            const opcionesRaw = (document.getElementById('nuevo-inst-opciones')?.value || '').trim();
+            const preguntasRaw = (document.getElementById('nuevo-inst-preguntas')?.value || '').trim();
+
+            const opciones = opcionesRaw
+                .split('\n')
+                .map(linea => linea.trim())
+                .filter(Boolean)
+                .map((linea, idx) => {
+                    const partes = linea.split('=');
+                    const label = (partes[0] || '').trim();
+                    const valor = partes.length > 1 && !Number.isNaN(Number(partes[1])) ? Number(partes[1]) : idx;
+                    return { label, valor };
+                });
+
+            const preguntas = preguntasRaw
+                .split('\n')
+                .map(linea => linea.trim())
+                .filter(Boolean);
+
+            if (!titulo || !instruccion || opciones.length === 0 || preguntas.length === 0) {
+                mostrarAvisoChat('Completa el título, la instrucción, al menos una opción y al menos una pregunta.');
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from('instrumentos_clinicos')
+                .insert({
+                    psicologo_id: state.userId,
+                    titulo,
+                    instruccion,
+                    opciones,
+                    preguntas
+                })
+                .select('id, titulo, instruccion, opciones, preguntas')
+                .single();
+
+            if (error || !data) {
+                mostrarAvisoChat(`No se pudo guardar el instrumento (${error?.message || 'error'}).`);
+                return;
+            }
+
+            const key = `CUSTOM_${data.id}`;
+            INSTRUMENTOS[key] = {
+                titulo: data.titulo,
+                instruccion: data.instruccion,
+                opciones: data.opciones,
+                preguntas: data.preguntas
+            };
+
+            const select = document.getElementById('select-instrumento');
+            if (select) {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = `${data.titulo} (Personalizado · ${data.preguntas.length} ítems)`;
+                select.prepend(opt);
+                select.value = key;
+            }
+
+            document.getElementById('nuevo-inst-titulo').value = '';
+            document.getElementById('nuevo-inst-preguntas').value = '';
+            toggleFormNuevoInstrumento(false);
+        }
+
         function cambiarTabLateral(tab) {
             const btnChat = document.getElementById('tab-btn-chat');
             const btnPruebas = document.getElementById('tab-btn-pruebas');
@@ -543,7 +735,7 @@
             return state.nombreConsultanteSala || msg?.remitente_email || 'Consultante';
         }
 
-        function renderMensajeEnChat(msg) {
+        async function renderMensajeEnChat(msg) {
             const fechaRaw = extraerFechaMensaje(msg);
             const rolMsg = msg?.remitente_rol || msg?.rol || '';
             const texto = String(msg?.contenido ?? msg?.mensaje ?? '');
@@ -553,6 +745,9 @@
 
             if (texto.startsWith('[INSTRUMENTO_ACTIVO]:')) {
                 const instKey = texto.replace('[INSTRUMENTO_ACTIVO]:', '').trim();
+                if (!INSTRUMENTOS[instKey] && instKey.startsWith('CUSTOM_')) {
+                    await cargarInstrumentosPersonalizados();
+                }
                 if (INSTRUMENTOS[instKey]) {
                     if (state.rol === 'consultante') {
                         mostrarFormularioPruebaConsultante(instKey);
@@ -565,11 +760,24 @@
 
             if (texto.startsWith('[RESULTADO_INSTRUMENTO]:')) {
                 const payloadRaw = texto.replace('[RESULTADO_INSTRUMENTO]:', '').trim();
+                state.resultadosPruebas.push({
+                    fecha: fechaRaw || new Date().toISOString(),
+                    detalle: payloadRaw
+                });
                 if (state.rol === 'psicologo') {
                     agregarResultadoListaPsicologo(payloadRaw, fechaRaw);
                 }
                 return;
             }
+
+            state.historialChat.push({
+                id: msg.id || null,
+                rol: rolMsg,
+                autor: obtenerNombreRemitente(msg),
+                email: msg?.remitente_email || '',
+                contenido: texto,
+                fecha: fechaRaw || new Date().toISOString()
+            });
 
             const box = document.getElementById('chat-mensajes');
             if (!box) return;
@@ -618,7 +826,9 @@
             mostrarAvisoChat('');
 
             if (Array.isArray(data)) {
-                data.forEach(renderMensajeEnChat);
+                for (const item of data) {
+                    await renderMensajeEnChat(item);
+                }
             }
         }
 
@@ -639,11 +849,11 @@
                         schema: 'public',
                         table: 'mensajes_sesion'
                     },
-                    (payload) => {
+                    async (payload) => {
                         const nuevo = payload?.new;
                         if (!nuevo) return;
                         if (String(nuevo.historia_id) === String(state.historiaId)) {
-                            renderMensajeEnChat(nuevo);
+                            await renderMensajeEnChat(nuevo);
                         }
                     }
                 )
@@ -668,12 +878,12 @@
 
             if (error) {
                 mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}).`);
-                renderMensajeEnChat(payloadDb);
+                await renderMensajeEnChat(payloadDb);
                 return false;
             }
 
             mostrarAvisoChat('');
-            renderMensajeEnChat(data || payloadDb);
+            await renderMensajeEnChat(data || payloadDb);
             await cargarMensajesSala();
             return true;
         }
@@ -745,21 +955,23 @@
             const detalle = [];
 
             for (let i = 0; i < inst.preguntas.length; i++) {
-                const val = parseInt(form.elements[`preg_${i}`].value, 10);
+                const selectEl = form.elements[`preg_${i}`];
+                const val = parseInt(selectEl.value, 10);
                 if (Number.isNaN(val)) return;
+                const opcionTexto = selectEl.options[selectEl.selectedIndex]?.text || val;
                 total += val;
-                detalle.push(`P${i + 1}:${val}`);
+                detalle.push(`P${i + 1} (${inst.preguntas[i]}): ${opcionTexto}`);
             }
 
-            const resumen = `${inst.titulo} | Puntaje total: ${total} (${detalle.join(', ')})`;
+            const resumen = `${inst.titulo} | Puntaje total: ${total} || ${detalle.join(' ; ')}`;
             await enviarTextoASala(`[RESULTADO_INSTRUMENTO]:${resumen}`);
-            await enviarTextoASala(`He completado el cuestionario ${inst.titulo}.`);
+            await enviarTextoASala(`He completado el cuestionario ${inst.titulo} (Puntaje total: ${total}).`);
 
             const contenedor = document.getElementById('contenedor-prueba-activa');
             if (contenedor) {
                 contenedor.innerHTML = `
                     <div class="bg-[#E3F3EE] border border-[#009A84]/30 rounded-xl p-4 text-xs text-[#0B2442] font-medium">
-                        Tus respuestas de <strong>${escapeHtml(inst.titulo)}</strong> fueron enviadas correctamente a tu psicólogo/a.
+                        Tus respuestas de <strong>${escapeHtml(inst.titulo)}</strong> fueron enviadas y guardadas en tu historia clínica.
                     </div>
                 `;
             }
@@ -777,16 +989,63 @@
                 ? new Date(fechaIso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
                 : new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 
+            const [cabecera, itemsRaw] = resumen.split('||');
+            const itemsLista = itemsRaw
+                ? itemsRaw.split(';').map(x => `<li class="text-[11px] text-[#0B2442]/80">• ${escapeHtml(x.trim())}</li>`).join('')
+                : '';
+
             const card = document.createElement('div');
-            card.className = 'bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-xl p-3 space-y-1';
+            card.className = 'bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-xl p-3 space-y-1.5';
             card.innerHTML = `
                 <div class="flex items-center justify-between text-[10px] font-bold text-[#00838F]">
-                    <span>RESULTADO RECIBIDO</span>
+                    <span>RESULTADO ARCHIVADO EN HC</span>
                     <span>${escapeHtml(hora)}</span>
                 </div>
-                <p class="text-xs font-semibold text-[#0B2442]">${escapeHtml(resumen)}</p>
+                <p class="text-xs font-semibold text-[#0B2442]">${escapeHtml((cabecera || resumen).trim())}</p>
+                ${itemsLista ? `<ul class="space-y-1 pt-1 border-t border-[#009A84]/20">${itemsLista}</ul>` : ''}
             `;
             lista.prepend(card);
+        }
+
+        async function finalizarYGuardarEnHistoria() {
+            if (state.rol !== 'psicologo' || !state.historiaId) return;
+
+            const btn = document.getElementById('btn-finalizar-sesion');
+            const estadoEl = document.getElementById('estado-guardado-hc');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Guardando en HC...';
+            }
+
+            await cargarMensajesSala();
+
+            const consolidado = {
+                fecha_cierre: new Date().toISOString(),
+                codigo_caso: state.codigoCaso,
+                total_mensajes: state.historialChat.length,
+                mensajes: state.historialChat,
+                instrumentos_aplicados: state.resultadosPruebas
+            };
+
+            const { error } = await supabaseClient
+                .from('historias_clinicas')
+                .update({ registro_sesion: consolidado })
+                .eq('id', state.historiaId);
+
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Finalizar y guardar en HC';
+            }
+
+            if (error) {
+                mostrarAvisoChat(`No se pudo consolidar en historias_clinicas (${error.message}). Verifica que la columna registro_sesion exista.`);
+                return;
+            }
+
+            if (estadoEl) {
+                estadoEl.textContent = `Sesión archivada en Historia Clínica (${state.historialChat.length} mensajes, ${state.resultadosPruebas.length} pruebas).`;
+                estadoEl.classList.remove('hidden');
+            }
         }
 
         async function obtenerUsuarioActivo() {
@@ -839,6 +1098,7 @@
 
             if (esAccesoProfesional) {
                 state.rol = 'psicologo';
+                state.userId = userSession?.id || null;
 
                 let query = supabaseClient.from('historias_clinicas').select('*');
                 if (historiaId) {
@@ -867,6 +1127,7 @@
                 document.getElementById('btn-volver-portal').href = 'portal-profesional.html';
                 document.getElementById('badge-rol-header').textContent = 'Sala Profesional · Serena Mente';
                 document.getElementById('pruebas-vista-psicologo').classList.remove('hidden');
+                document.getElementById('btn-finalizar-sesion').classList.remove('hidden');
             } else {
                 state.rol = 'consultante';
                 if (!emailParam || !codigoParam) {
@@ -913,6 +1174,7 @@
             document.getElementById('btn-toggle-mic').classList.remove('hidden');
             document.getElementById('btn-toggle-cam').classList.remove('hidden');
 
+            await cargarInstrumentosPersonalizados();
             iniciarVideollamadaVdoNinja();
             await cargarMensajesSala();
             suscribirTiempoRealMensajes();

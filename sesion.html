@@ -370,6 +370,7 @@ Siempre (3)=3</textarea>
             pollInterval: null,
             realtimeChannel: null,
             pruebaActiva: null,
+            aplicacionPruebaId: null,
             micActivo: true,
             camActiva: true,
             localPreviewStream: null
@@ -903,9 +904,32 @@ Siempre (3)=3</textarea>
             const instKey = select?.value;
             if (!instKey || !INSTRUMENTOS[instKey]) return;
 
+            const inst = INSTRUMENTOS[instKey];
+            const psicologoId = state.cita?.psicologo_id || state.userId || null;
+
+            if (state.historiaId && psicologoId) {
+                const { data: appData } = await supabaseClient
+                    .from('aplicaciones_pruebas')
+                    .insert({
+                        historia_id: state.historiaId,
+                        psicologo_id: psicologoId,
+                        area_enfoque: (state.cita?.tipo_caso || 'tcc').toLowerCase(),
+                        titulo_prueba: inst.titulo,
+                        preguntas_json: inst.preguntas,
+                        respuestas_json: {},
+                        estado: 'enviada'
+                    })
+                    .select('id')
+                    .maybeSingle();
+
+                if (appData?.id) {
+                    state.aplicacionPruebaId = appData.id;
+                }
+            }
+
             actualizarEstadoInstrumentoPsicologo(instKey);
             await enviarTextoASala(`[INSTRUMENTO_ACTIVO]:${instKey}`);
-            await enviarTextoASala(`He activado el cuestionario "${INSTRUMENTOS[instKey].titulo}" en la pestaña "Instrumentos / Pruebas".`);
+            await enviarTextoASala(`He activado el cuestionario "${inst.titulo}" en la pestaña "Instrumentos / Pruebas".`);
         }
 
         function mostrarFormularioPruebaConsultante(instKey) {
@@ -953,6 +977,7 @@ Siempre (3)=3</textarea>
             const form = e.target;
             let total = 0;
             const detalle = [];
+            const respuestasEstructuradas = {};
 
             for (let i = 0; i < inst.preguntas.length; i++) {
                 const selectEl = form.elements[`preg_${i}`];
@@ -961,6 +986,50 @@ Siempre (3)=3</textarea>
                 const opcionTexto = selectEl.options[selectEl.selectedIndex]?.text || val;
                 total += val;
                 detalle.push(`P${i + 1} (${inst.preguntas[i]}): ${opcionTexto}`);
+                respuestasEstructuradas[i] = opcionTexto;
+            }
+
+            const ahoraIso = new Date().toISOString();
+            const respuestasPayload = {
+                ...respuestasEstructuradas,
+                puntaje_total: total,
+                detalle
+            };
+
+            if (state.historiaId) {
+                const { data: pendiente } = await supabaseClient
+                    .from('aplicaciones_pruebas')
+                    .select('id')
+                    .eq('historia_id', state.historiaId)
+                    .eq('titulo_prueba', inst.titulo)
+                    .eq('estado', 'enviada')
+                    .order('creado_en', { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+                if (pendiente?.id) {
+                    await supabaseClient
+                        .from('aplicaciones_pruebas')
+                        .update({
+                            respuestas_json: respuestasPayload,
+                            estado: 'completada',
+                            completado_en: ahoraIso
+                        })
+                        .eq('id', pendiente.id);
+                } else if (state.cita?.psicologo_id) {
+                    await supabaseClient
+                        .from('aplicaciones_pruebas')
+                        .insert({
+                            historia_id: state.historiaId,
+                            psicologo_id: state.cita.psicologo_id,
+                            area_enfoque: (state.cita?.tipo_caso || 'tcc').toLowerCase(),
+                            titulo_prueba: inst.titulo,
+                            preguntas_json: inst.preguntas,
+                            respuestas_json: respuestasPayload,
+                            estado: 'completada',
+                            completado_en: ahoraIso
+                        });
+                }
             }
 
             const resumen = `${inst.titulo} | Puntaje total: ${total} || ${detalle.join(' ; ')}`;
@@ -1019,6 +1088,12 @@ Siempre (3)=3</textarea>
 
             await cargarMensajesSala();
 
+            const { data: pruebasPendientes } = await supabaseClient
+                .from('aplicaciones_pruebas')
+                .select('id, titulo_prueba')
+                .eq('historia_id', state.historiaId)
+                .eq('estado', 'enviada');
+
             const consolidado = {
                 fecha_cierre: new Date().toISOString(),
                 codigo_caso: state.codigoCaso,
@@ -1043,7 +1118,10 @@ Siempre (3)=3</textarea>
             }
 
             if (estadoEl) {
-                estadoEl.textContent = `Sesión archivada en Historia Clínica (${state.historialChat.length} mensajes, ${state.resultadosPruebas.length} pruebas).`;
+                const avisoPend = (pruebasPendientes && pruebasPendientes.length > 0)
+                    ? ` · Nota: ${pruebasPendientes.length} prueba(s) enviada(s) aún sin respuesta del consultante.`
+                    : '';
+                estadoEl.textContent = `Sesión archivada en Historia Clínica (${state.historialChat.length} mensajes, ${state.resultadosPruebas.length} pruebas respondidas)${avisoPend}`;
                 estadoEl.classList.remove('hidden');
             }
         }

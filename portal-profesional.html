@@ -50,6 +50,15 @@
         .brand-btn-primary:hover {
             background: linear-gradient(135deg, #0B2442 0%, #00838F 100%);
         }
+        .pro-surface {
+            background-color: #ffffff;
+            border: 1px solid #E3F3EE;
+            box-shadow: 0 8px 24px -12px rgba(11, 36, 66, 0.08);
+        }
+        .pro-subsurface {
+            background-color: #F4F9F7;
+            border: 1px solid #E3F3EE;
+        }
     </style>
 </head>
 <body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased">
@@ -62,13 +71,13 @@
                     <img src="assets/imagotipo.png" alt="Serena Mente" class="h-9 w-auto">
                     <span class="font-extrabold text-[#0B2442] text-sm sm:text-base tracking-tight">Serena Mente</span>
                 </a>
-                <span class="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">
+                <span class="hidden sm:inline-block text-xs font-semibold px-3 py-1 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">
                     Portal Profesional
                 </span>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <span id="pro-header-name" class="hidden text-xs sm:text-sm font-bold text-[#0B2442]/80 truncate max-w-[180px] sm:max-w-xs"></span>
+                <span id="pro-header-name" class="hidden text-xs sm:text-sm font-bold text-[#0B2442]/85 truncate max-w-[180px] sm:max-w-xs"></span>
                 <button id="btn-new-case-top" type="button" onclick="openCaseModal('')" class="hidden brand-btn-primary text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">
                     + Nueva cita / HC
                 </button>
@@ -81,7 +90,7 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <!-- INICIO DE SESIÓN -->
-        <section id="pro-auth-section" class="max-w-md mx-auto bg-white border border-[#E3F3EE] rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+        <section id="pro-auth-section" class="max-w-md mx-auto pro-surface rounded-3xl p-6 sm:p-8 space-y-5">
             <div class="space-y-1.5">
                 <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Acceso restringido</p>
                 <h1 class="text-2xl font-extrabold text-[#0B2442]">Portal del Profesional</h1>
@@ -105,44 +114,44 @@
 
         <!-- DASHBOARD -->
         <section id="pro-dashboard-section" class="hidden space-y-6">
-            <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
+            <div class="pro-surface rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <p id="pro-role-kicker" class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Espacio clínico profesional</p>
                     <h1 id="pro-welcome-title" class="text-2xl font-extrabold text-[#0B2442] mt-0.5">Hola, Profesional</h1>
-                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, registro de sesión e historia clínica, asignación y ocupación de citas (08:00 - 18:00), consentimientos y correos.</p>
+                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, registro de sesión, historia clínica, asignación y ocupación de citas.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="openEmailModal('', '', '')" class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="openEmailModal('', '', '')" class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-4 py-2 rounded-xl text-xs transition shadow-2xs">
                         Redactar correo
                     </button>
-                    <button type="button" onclick="cargarDatosProfesional()" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+                    <button type="button" onclick="cargarDatosProfesional()" class="bg-[#E3F3EE] hover:bg-[#d5ece5] text-[#0B2442] border border-[#009A84]/25 font-semibold px-4 py-2 rounded-xl text-xs transition">
                         Actualizar datos
                     </button>
                 </div>
             </div>
 
             <!-- NAVEGACIÓN DE PESTAÑAS -->
-            <div class="bg-white border border-[#E3F3EE] rounded-2xl p-2 flex flex-wrap gap-1.5 shadow-sm">
-                <button id="tab-btn-citas" type="button" onclick="switchProTab('citas')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold brand-btn-primary text-white transition">
+            <div class="pro-surface rounded-2xl p-2 flex flex-wrap gap-1.5">
+                <button id="tab-btn-citas" type="button" onclick="switchProTab('citas')" class="pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold brand-btn-primary text-white transition">
                     Citas e Historias Clínicas
                 </button>
-                <button id="tab-btn-agenda" type="button" onclick="switchProTab('agenda')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
+                <button id="tab-btn-agenda" type="button" onclick="switchProTab('agenda')" class="pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
                     Agenda y Disponibilidad
                 </button>
-                <button id="tab-btn-sesion" type="button" onclick="switchProTab('sesion')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
+                <button id="tab-btn-sesion" type="button" onclick="switchProTab('sesion')" class="pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
                     Registro de Sesión
                 </button>
-                <button id="tab-btn-consentimientos" type="button" onclick="switchProTab('consentimientos')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
+                <button id="tab-btn-consentimientos" type="button" onclick="switchProTab('consentimientos')" class="pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
                     Consentimientos Firmados
                 </button>
-                <button id="tab-btn-admin" type="button" onclick="switchProTab('admin')" class="hidden pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 border border-[#009A84]/25 transition">
+                <button id="tab-btn-admin" type="button" onclick="switchProTab('admin')" class="hidden pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] bg-[#E3F3EE] hover:bg-[#d5ece5] border border-[#009A84]/25 transition">
                     Administración
                 </button>
             </div>
 
             <!-- PESTAÑA 1: CITAS E HISTORIAS CLÍNICAS -->
-            <div id="pro-tab-citas" class="pro-tab-panel bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-5 shadow-sm">
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div id="pro-tab-citas" class="pro-tab-panel pro-surface rounded-3xl p-6 space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#E3F3EE] pb-4">
                     <div>
                         <h2 class="text-lg font-extrabold text-[#0B2442]">Citas y registros de historia clínica</h2>
                         <p class="text-xs text-[#0B2442]/65">Filtra por consultante, código, línea de orientación o estado de pago.</p>
@@ -171,15 +180,15 @@
             </div>
 
             <!-- PESTAÑA 2: AGENDA Y DISPONIBILIDAD -->
-            <div id="pro-tab-agenda" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
-                <!-- BLOQUE DE BLOQUEO DE DÍAS EN CUALQUIER DÍA DE LA SEMANA -->
-                <div class="bg-[#F4F9F7] border border-[#00838F]/25 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div id="pro-tab-agenda" class="pro-tab-panel hidden pro-surface rounded-3xl p-6 space-y-7">
+                <!-- BLOQUEO PUNTUAL EN CUALQUIER DÍA -->
+                <div class="pro-subsurface border border-[#00838F]/20 rounded-2xl p-4 sm:p-5 space-y-4">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Bloqueo puntual en cualquier día</p>
                             <h2 class="text-base sm:text-lg font-extrabold text-[#0B2442]">Días bloqueados en la agenda (lunes a domingo)</h2>
                             <p class="text-xs text-[#0B2442]/70">
-                                Agrega o alterna cualquier fecha específica de lunes a domingo (por ejemplo, el día de una consulta o jornada puntual) para bloquearlo o liberarlo.
+                                Agrega o alterna cualquier fecha específica de lunes a domingo para bloquearla o liberarla.
                             </p>
                         </div>
                         <span id="blocked-days-summary-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-white text-[#00838F] border border-[#E3F3EE] self-start lg:self-auto">
@@ -215,19 +224,11 @@
 
                 <!-- ASIGNACIÓN Y OCUPACIÓN DE CITAS -->
                 <div class="space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div>
-                            <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación y ocupación de citas (08:00 - 18:00)</h2>
-                            <p class="text-xs text-[#0B2442]/65">
-                                Asigna el horario a un consultante específico: bloquea el espacio en <em>Conoce nuestro equipo</em> y habilita en el portal del consultante el ingreso a la consulta únicamente en ese día y horario.
-                            </p>
-                        </div>
-                        <span id="pro-allowed-window-badge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F3EE] text-[#00838F] border border-[#009A84]/25 self-start sm:self-auto">
-                            Rango permitido: 08:00 - 18:00
-                        </span>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación y ocupación de citas</h2>
                     </div>
 
-                    <form onsubmit="guardarBloqueoRecurrenteManual(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                    <form onsubmit="guardarBloqueoRecurrenteManual(event)" class="pro-subsurface rounded-2xl p-4 sm:p-5 space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
                             <div class="lg:col-span-2">
                                 <label for="rec-consultante-select" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante asignado *</label>
@@ -253,7 +254,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="rec-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora inicio (08:00 - 18:00) *</label>
+                                <label for="rec-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora inicio *</label>
                                 <input id="rec-hora" type="time" min="08:00" max="18:00" step="900" value="08:00" onchange="syncEndTimePreview()" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                             </div>
                             <div>
@@ -270,7 +271,7 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
                             <label class="flex items-center gap-2 text-xs font-semibold text-[#0B2442] cursor-pointer">
                                 <input id="rec-sync-cita" type="checkbox" checked class="w-4 h-4 accent-[#009A84] rounded">
                                 <span>Actualizar también la fecha/hora de sesión y ventana de acceso en la ficha del consultante</span>
@@ -289,17 +290,17 @@
                 <!-- FRANJAS PUNTUALES Y ORGANIZACIÓN QUIÉN / CUÁNDO -->
                 <div class="border-t border-[#E3F3EE] pt-6 space-y-4">
                     <div>
-                        <h3 class="text-base font-extrabold text-[#0B2442]">Franjas puntuales y ocupación de agenda (08:00 - 18:00)</h3>
+                        <h3 class="text-base font-extrabold text-[#0B2442]">Franjas puntuales y ocupación de agenda</h3>
                         <p class="text-xs text-[#0B2442]/65">Consulta de forma organizada quién tiene ocupado cada horario y cuándo aplica, además de registrar ajustes puntuales.</p>
                     </div>
 
-                    <form onsubmit="guardarFranjaAgenda(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                    <form onsubmit="guardarFranjaAgenda(event)" class="pro-subsurface rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
                         <div>
                             <label for="agenda-fecha" class="block text-xs font-semibold text-[#0B2442] mb-1">Fecha</label>
                             <input id="agenda-fecha" type="date" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label for="agenda-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora (08:00 - 18:00)</label>
+                            <label for="agenda-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora</label>
                             <input id="agenda-hora" type="text" required placeholder="Ej. 08:00 o 16:30" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
@@ -327,8 +328,8 @@
             </div>
 
             <!-- PESTAÑA 3: REGISTRO DE SESIÓN -->
-            <div id="pro-tab-sesion" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div id="pro-tab-sesion" class="pro-tab-panel hidden pro-surface rounded-3xl p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E3F3EE] pb-4">
                     <div>
                         <h2 class="text-lg font-extrabold text-[#0B2442]">Registro de sesión, historia clínica y evolución</h2>
                         <p class="text-xs text-[#0B2442]/65">Completa y edita todos los datos del consultante, la historia clínica y la evolución directamente en la sesión.</p>
@@ -343,7 +344,7 @@
                     </div>
                 </div>
 
-                <div id="sesion-hc-editor-box" class="hidden bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 sm:p-5 space-y-5">
+                <div id="sesion-hc-editor-box" class="hidden pro-subsurface rounded-2xl p-4 sm:p-5 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3F3EE] pb-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Datos del consultante e historia clínica</p>
@@ -415,7 +416,7 @@
                     </div>
                 </div>
 
-                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="pro-subsurface rounded-2xl p-4 sm:p-5 space-y-4">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Evolución durante la sesión</p>
                         <h3 class="text-sm sm:text-base font-extrabold text-[#0B2442]">Anotaciones de evolución de la sesión</h3>
@@ -450,8 +451,8 @@
             </div>
 
             <!-- PESTAÑA 4: CONSENTIMIENTOS FIRMADOS -->
-            <div id="pro-tab-consentimientos" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
-                <div>
+            <div id="pro-tab-consentimientos" class="pro-tab-panel hidden pro-surface rounded-3xl p-6 space-y-4">
+                <div class="border-b border-[#E3F3EE] pb-3">
                     <h2 class="text-lg font-extrabold text-[#0B2442]">Consentimientos informados firmados</h2>
                     <p class="text-xs text-[#0B2442]/65">Revisa los datos registrados, firmas digitales y documentos firmados.</p>
                 </div>
@@ -462,13 +463,13 @@
 
             <!-- PESTAÑA 5: ADMINISTRACIÓN -->
             <div id="pro-tab-admin" class="pro-tab-panel hidden space-y-6">
-                <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
+                <div class="pro-surface rounded-3xl p-6 space-y-4">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">1. Resumen operativo</p>
                         <h2 class="text-lg font-extrabold text-[#0B2442]">Métricas rápidas de operación</h2>
                     </div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4">
+                        <div class="pro-subsurface rounded-2xl p-4">
                             <p class="text-xs font-semibold text-[#0B2442]/65">Citas registradas</p>
                             <p id="metric-total-citas" class="text-2xl font-extrabold text-[#0B2442] mt-1">0</p>
                         </div>
@@ -480,20 +481,20 @@
                             <p class="text-xs font-semibold text-[#0B2442]/80">Profesionales activos</p>
                             <p id="metric-psi-activos" class="text-2xl font-extrabold text-[#009A84] mt-1">0</p>
                         </div>
-                        <div class="bg-[#F4F9F7] border border-[#00838F]/25 rounded-2xl p-4">
+                        <div class="pro-subsurface border-[#00838F]/25 rounded-2xl p-4">
                             <p class="text-xs font-semibold text-[#00838F]">Consentimientos firmados</p>
                             <p id="metric-consentimientos" class="text-2xl font-extrabold text-[#00838F] mt-1">0</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
+                <div class="pro-surface rounded-3xl p-6 space-y-6">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">2. Coordinación y agenda</p>
                         <h2 class="text-lg font-extrabold text-[#0B2442]">Reasignación de citas y supervisión de agenda por profesional</h2>
                     </div>
 
-                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                    <div class="pro-subsurface rounded-2xl p-4 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <h3 class="text-sm font-extrabold text-[#0B2442]">Reasignar profesional en cita</h3>
                             <input id="admin-reasign-search" type="text" oninput="renderAdminReassignList()" placeholder="Filtrar por código, consultante o profesional..." class="bg-white border border-[#E3F3EE] rounded-xl px-3 py-1.5 text-xs w-full sm:w-72 focus:outline-none focus:border-[#00838F]">
@@ -503,7 +504,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                    <div class="pro-subsurface rounded-2xl p-4 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <h3 class="text-sm font-extrabold text-[#0B2442]">Agenda y ocupación por profesional</h3>
                             <select id="admin-agenda-psi-filter" onchange="renderAdminAgendaByPsychologist()" class="bg-white border border-[#E3F3EE] rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-[#00838F]">
@@ -516,7 +517,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
+                <div class="pro-surface rounded-3xl p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">3. Finanzas y liquidación</p>
@@ -540,13 +541,13 @@
                     </div>
                 </div>
 
-                <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
+                <div class="pro-surface rounded-3xl p-6 space-y-6">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Equipo y parámetros generales</p>
                         <h2 class="text-lg font-extrabold text-[#0B2442]">Gestión de psicólogos y configuración de plataforma</h2>
                     </div>
 
-                    <form id="form-crear-psicologo" onsubmit="crearPsicologoAdmin(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                    <form id="form-crear-psicologo" onsubmit="crearPsicologoAdmin(event)" class="pro-subsurface rounded-2xl p-4 space-y-3">
                         <h3 class="text-sm font-extrabold text-[#0B2442]">Crear nuevo psicólogo</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div>
@@ -585,7 +586,7 @@
                         <p class="text-xs text-[#0B2442]/65">Cargando equipo...</p>
                     </div>
 
-                    <form onsubmit="guardarConfiguracionPlataforma(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                    <form onsubmit="guardarConfiguracionPlataforma(event)" class="pro-subsurface rounded-2xl p-4 space-y-3">
                         <h3 class="text-sm font-extrabold text-[#0B2442]">Configuración general y Términos y Condiciones</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -617,13 +618,13 @@
                     </form>
                 </div>
 
-                <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
+                <div class="pro-surface rounded-3xl p-6 space-y-4">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">4. Contenidos públicos</p>
                         <h2 class="text-lg font-extrabold text-[#0B2442]">Textos de páginas públicas (<code>contenidos_plataforma</code>)</h2>
                     </div>
 
-                    <form onsubmit="guardarContenidosPublicos(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                    <form onsubmit="guardarContenidosPublicos(event)" class="pro-subsurface rounded-2xl p-4 space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label for="cnt-index-hero" class="block text-[11px] font-semibold text-[#0B2442]/75 uppercase mb-1">Inicio (<code>index.html</code>)</label>
@@ -654,14 +655,14 @@
                     </form>
                 </div>
 
-                <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
+                <div class="pro-surface rounded-3xl p-6 space-y-4">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">5. Auditoría y trazabilidad</p>
                         <h2 class="text-lg font-extrabold text-[#0B2442]">Historial de correos enviados y bitácora administrativa</h2>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                        <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                        <div class="pro-subsurface rounded-2xl p-4 space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/75">Historial de correos enviados</h3>
                                 <input id="admin-mail-log-filter" type="text" oninput="renderAdminMailLog()" placeholder="Filtrar correo o código..." class="bg-white border border-[#E3F3EE] rounded-xl px-2.5 py-1 text-xs w-44 focus:outline-none focus:border-[#00838F]">
@@ -671,7 +672,7 @@
                             </div>
                         </div>
 
-                        <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                        <div class="pro-subsurface rounded-2xl p-4 space-y-3">
                             <h3 class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/75">Bitácora de cambios administrativos</h3>
                             <div id="admin-audit-log-container" class="space-y-2 max-h-64 overflow-y-auto text-xs">
                                 <p class="text-[#0B2442]/65">Cargando bitácora...</p>
@@ -697,7 +698,7 @@
             <form id="form-caso" onsubmit="guardarCaso(event)" class="space-y-5">
                 <input type="hidden" id="caso-id">
 
-                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                <div class="pro-subsurface rounded-2xl p-4 space-y-3">
                     <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">1. Línea de orientación y programación</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
@@ -717,7 +718,7 @@
                             <input id="caso-fecha" type="date" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Hora de sesión (08:00 - 18:00)</label>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Hora de sesión</label>
                             <input id="caso-hora" type="text" placeholder="Ej. 08:00 o 16:30" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                     </div>
@@ -733,7 +734,7 @@
                     </div>
                 </div>
 
-                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                <div class="pro-subsurface rounded-2xl p-4 space-y-3">
                     <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">2. Datos completos del consultante</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
@@ -775,7 +776,7 @@
                     </div>
                 </div>
 
-                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                <div class="pro-subsurface rounded-2xl p-4 space-y-3">
                     <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">3. Valoración y registro de historia clínica</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -1351,10 +1352,6 @@
         }
 
         function updateAllowedWindowBadge() {
-            const badge = document.getElementById('pro-allowed-window-badge');
-            if (!badge) return;
-            const win = getAllowedScheduleWindow();
-            badge.textContent = `Rango permitido: ${win.label}`;
             syncEndTimePreview();
         }
 
@@ -1386,7 +1383,7 @@
             const mins = parseTimeToMinutes(rawTime);
             const win = getAllowedScheduleWindow();
             if (mins === null) {
-                return { ok: false, message: 'Ingresa una hora válida entre 08:00 y 18:00 (ej. 08:00 o 16:30).' };
+                return { ok: false, message: 'Ingresa una hora válida (ej. 08:00 o 16:30).' };
             }
             if (mins < win.minMinutes || mins > win.maxMinutes) {
                 return {
@@ -1515,7 +1512,7 @@
             } else {
                 adminTabBtn.classList.add('hidden');
                 roleKicker.textContent = 'Espacio clínico profesional';
-                welcomeSub.textContent = 'Gestiona citas, registro de sesión e historia clínica, asignación y ocupación de citas (08:00 - 18:00), consentimientos y correos.';
+                welcomeSub.textContent = 'Gestiona citas, registro de sesión, historia clínica, asignación y ocupación de citas.';
             }
             syncAuthUiState(hasSession);
         }
@@ -1527,9 +1524,9 @@
             document.querySelectorAll('.pro-tab-panel').forEach((el) => el.classList.add('hidden'));
             document.querySelectorAll('.pro-tab-btn').forEach((btn) => {
                 if (btn.id === 'tab-btn-admin') {
-                    btn.className = 'pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 border border-[#009A84]/25 transition';
+                    btn.className = 'pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] bg-[#E3F3EE] hover:bg-[#d5ece5] border border-[#009A84]/25 transition';
                 } else {
-                    btn.className = 'pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition';
+                    btn.className = 'pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition';
                 }
             });
 
@@ -1537,7 +1534,7 @@
             const activeBtn = document.getElementById(`tab-btn-${tabName}`);
             if (panel) panel.classList.remove('hidden');
             if (activeBtn) {
-                activeBtn.className = 'pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold brand-btn-primary text-white transition';
+                activeBtn.className = 'pro-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold brand-btn-primary text-white transition';
             }
 
             if (tabName === 'agenda') {
@@ -2139,19 +2136,19 @@
                 const observacion = row.nota_asignacion || '';
 
                 return `
-                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div class="pro-subsurface rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                             <span class="font-extrabold text-[#0B2442]">${escapeHtml(consultanteNombre)}</span>
                             <span class="text-xs font-semibold text-[#0B2442]/80">· Todos los ${escapeHtml(diaLabel)}</span>
                             <span class="font-semibold text-[#00838F]">${escapeHtml(rangoHora)}</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isLocked ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#E3F3EE] text-[#009A84]'}">
-                                ${isLocked ? 'Ocupado y bloqueado' : 'Liberado'}
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${isLocked ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#E3F3EE] text-[#009A84]'}">
+                                ${isLocked ? 'Ocupado' : 'Disponible'}
                             </span>
                             ${observacion ? `<span class="text-xs text-[#0B2442]/70">· ${escapeHtml(observacion)}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="toggleDisponibilidadSemanal('${safeId}', ${!isLocked})" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                                ${isLocked ? 'Liberar horario' : 'Ocupar horario'}
+                                ${isLocked ? 'Liberar' : 'Ocupar'}
                             </button>
                             <button type="button" onclick="eliminarDisponibilidadSemanal('${safeId}')" class="bg-white hover:bg-red-50 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
                                 Eliminar
@@ -2315,12 +2312,6 @@
 
         async function toggleDisponibilidadSemanal(id, nextActivo) {
             const currentRow = weeklyAvailabilityRows.find((r) => String(r.id) === String(id));
-            if (currentRow && !nextActivo && currentRow.activo !== false) {
-                const asignado = currentRow.consultante_asignado || currentRow.nota_asignacion || 'un consultante';
-                const diaNombre = DIAS_SEMANA_LABELS[Number(currentRow.dia_semana)] || '';
-                const ok = confirm(`Este horario (${diaNombre} ${formatTimeShort(currentRow.hora_inicio)}) está ocupado y asignado a ${asignado}. ¿Deseas liberarlo?`);
-                if (!ok) return;
-            }
             if (currentRow && nextActivo) {
                 const startMin = parseTimeToMinutes(currentRow.hora_inicio);
                 const endMin = parseTimeToMinutes(currentRow.hora_fin);
@@ -2359,17 +2350,10 @@
             }
 
             await cargarDatosProfesional();
-            showProToast(nextActivo ? 'Horario ocupado y bloqueado.' : 'Horario liberado.');
+            showProToast(nextActivo ? 'Horario ocupado.' : 'Horario liberado.');
         }
 
         async function eliminarDisponibilidadSemanal(id) {
-            const currentRow = weeklyAvailabilityRows.find((r) => String(r.id) === String(id));
-            if (currentRow && currentRow.activo !== false) {
-                const asignado = currentRow.consultante_asignado || currentRow.nota_asignacion || 'un consultante';
-                const ok = confirm(`¿Seguro que deseas eliminar la asignación y ocupación de ${asignado} (${formatTimeShort(currentRow.hora_inicio)})?`);
-                if (!ok) return;
-            }
-
             const { error } = await supabaseClient
                 .from('disponibilidad_psicologos')
                 .delete()
@@ -2381,7 +2365,7 @@
             }
 
             await cargarDatosProfesional();
-            showProToast('Asignación y ocupación eliminada.');
+            showProToast('Asignación eliminada.');
         }
 
         async function cargarDatosAdmin() {
@@ -3175,9 +3159,9 @@
                 );
 
                 return `
-                    <div class="border border-[#E3F3EE] bg-[#F4F9F7] rounded-2xl p-4 sm:p-5 space-y-4">
-                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-                            <div>
+                    <div class="pro-subsurface rounded-2xl p-4 sm:p-5 space-y-4 transition hover:border-[#00838F]/35">
+                        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+                            <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-xs font-bold uppercase text-[#00838F]">Ref: ${code}</span>
                                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">${tipo}</span>
@@ -3188,7 +3172,7 @@
                                         ${tieneConsent ? 'Consentimiento firmado' : 'Consentimiento pendiente'}
                                     </span>
                                 </div>
-                                <p class="text-base font-extrabold text-[#0B2442] mt-1">${clientName}</p>
+                                <p class="text-base font-extrabold text-[#0B2442] pt-0.5">${clientName}</p>
                                 <p class="text-xs text-[#0B2442]/75">
                                     ${clientEmail ? `Correo: <strong>${clientEmail}</strong>` : 'Sin correo registrado'}
                                     ${clientPhone ? ` · Tel: <strong>${clientPhone}</strong>` : ''}
@@ -3196,15 +3180,15 @@
                                     ${clientAge ? ` · Edad: <strong>${clientAge}</strong>` : ''}
                                     ${clientCity ? ` · Ciudad: <strong>${clientCity}</strong>` : ''}
                                 </p>
-                                <p class="text-xs text-[#0B2442]/60 mt-0.5">Profesional: <strong>${proName}</strong> · Fecha/Hora: ${fecha} ${hora}</p>
+                                <p class="text-xs text-[#0B2442]/60">Profesional: <strong>${proName}</strong> · Fecha/Hora: ${fecha} ${hora}</p>
                             </div>
-                            <span class="self-start lg:self-auto text-xs font-bold px-3 py-1 rounded-full bg-white border border-[#E3F3EE] text-[#0B2442]">
+                            <span class="self-start lg:self-auto text-xs font-bold px-3 py-1 rounded-full bg-white border border-[#E3F3EE] text-[#0B2442] shrink-0">
                                 Pago: ${pagoActual}
                             </span>
                         </div>
 
                         <div class="max-w-xs">
-                            <label class="block text-[11px] font-semibold text-[#0B2442]/75 uppercase mb-1">Estado de pago (editable en cualquier momento)</label>
+                            <label class="block text-[11px] font-semibold text-[#0B2442]/75 uppercase mb-1">Estado de pago</label>
                             <select id="pro-pago-${safeId}" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                                 <option value="Pendiente" ${pagoActual === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
                                 <option value="En revisión" ${pagoActual === 'En revisión' ? 'selected' : ''}>En revisión</option>
@@ -3213,11 +3197,11 @@
                             </select>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E3F3EE]">
                             <button type="button" onclick="iniciarSesionPorId('${safeId}')" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs transition shadow-sm">
                                 Iniciar sesión
                             </button>
-                            <button type="button" onclick="irASesionConsultante('${safeId}')" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+                            <button type="button" onclick="irASesionConsultante('${safeId}')" class="bg-[#E3F3EE] hover:bg-[#d5ece5] text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
                                 Registro de sesión y evolución
                             </button>
                             <button type="button" onclick="guardarCambiosRapidosCita('${safeId}', true)" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-4 py-2 rounded-xl text-xs transition">
@@ -3230,7 +3214,7 @@
                                 Historia clínica / editar cita
                             </button>
                             ${appt.consentimiento_firmado ? `
-                                <button type="button" onclick="openConsentModalByRef('${escapeHtml(appt.codigo_caso || '')}')" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+                                <button type="button" onclick="openConsentModalByRef('${escapeHtml(appt.codigo_caso || '')}')" class="bg-[#E3F3EE] hover:bg-[#d5ece5] text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
                                     Ver consentimiento
                                 </button>
                             ` : ''}
@@ -3578,7 +3562,7 @@
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E3F3EE] text-[#00838F]">Quién: ${escapeHtml(quien)}</span>
                                 <span class="font-bold text-[#0B2442]">Cuándo: Todos los ${escapeHtml(dia)} · ${escapeHtml(rango)}</span>
                             </div>
-                            <span class="text-xs font-semibold text-[#009A84]">Acceso habilitado en su día y horario</span>
+                            <span class="text-xs font-semibold text-[#009A84]">Horario ocupado</span>
                         </div>
                     `;
                 }).join('')
@@ -3586,7 +3570,7 @@
 
             const punctualHtml = proScheduleSlots.length
                 ? proScheduleSlots.map((slot) => `
-                    <div class="border border-[#E3F3EE] bg-[#F4F9F7] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+                    <div class="pro-subsurface rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-extrabold text-[#0B2442]">Cuándo: ${escapeHtml(slot.fecha || 'Sin fecha')} · ${escapeHtml(slot.hora || '')}</span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-[#E3F3EE] text-[#0B2442]">${escapeHtml(slot.estado || '')}</span>
@@ -3597,8 +3581,8 @@
                 : '<p class="text-xs text-[#0B2442]/65">Aún no hay franjas puntuales registradas.</p>';
 
             container.innerHTML = `
-                <div class="bg-[#F4F9F7] border border-[#00838F]/20 rounded-2xl p-4 space-y-2.5">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#00838F]">Organización de ocupaciones asignadas (Quién y Cuándo)</p>
+                <div class="pro-subsurface border-[#00838F]/20 rounded-2xl p-4 space-y-2.5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#00838F]">Ocupaciones asignadas (Quién y Cuándo)</p>
                     <div class="space-y-2">${quienesCuandoHtml}</div>
                 </div>
                 <div class="space-y-2">
@@ -3682,7 +3666,7 @@
                 : [];
 
             const resumenFichaHtml = `
-                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+                <div class="pro-subsurface rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
                     <p class="font-extrabold text-[#0B2442]">Resumen actual de la historia clínica</p>
                     <p class="text-[#0B2442]/80"><strong>Consultante:</strong> ${escapeHtml(appt.nombre_consultante || 'N/A')} · <strong>Correo:</strong> ${escapeHtml(appt.correo_consultante || 'N/A')} · <strong>Tel:</strong> ${escapeHtml(appt.telefono_consultante || 'N/A')}</p>
                     <p class="text-[#0B2442]/80"><strong>Documento:</strong> ${escapeHtml(appt.documento_o_nit || 'N/A')} · <strong>Edad:</strong> ${escapeHtml(appt.edad || 'N/A')} · <strong>Ciudad:</strong> ${escapeHtml(appt.ciudad || 'N/A')}</p>
@@ -3835,7 +3819,7 @@
                 const refCode = escapeHtml(c.appointment_reference || 'Sin ref');
                 const signedDate = c.signed_at ? new Date(c.signed_at).toLocaleString('es-CO') : '';
                 return `
-                    <div class="border border-[#E3F3EE] bg-[#F4F9F7] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="pro-subsurface rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
                             <p class="text-sm font-extrabold text-[#0B2442]">${escapeHtml(c.patient_full_name || 'Consultante')} <span class="text-xs font-bold text-[#00838F]">(${refCode})</span></p>
                             <p class="text-xs text-[#0B2442]/75">Correo: ${escapeHtml(c.patient_email || '')} · Doc: ${escapeHtml(c.patient_document || '')} · Ciudad: ${escapeHtml(c.patient_city || '')}</p>
@@ -3866,7 +3850,7 @@
                 : '<p class="text-xs text-[#0B2442]/65">Sin firma gráfica adjunta.</p>';
 
             document.getElementById('consent-modal-body').innerHTML = `
-                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-1">
+                <div class="pro-subsurface rounded-2xl p-4 space-y-1">
                     <p><strong>Nombre completo:</strong> ${escapeHtml(target.patient_full_name || '')}</p>
                     <p><strong>Documento:</strong> ${escapeHtml(target.patient_document || '')} · <strong>Edad:</strong> ${escapeHtml(target.patient_age || '')}</p>
                     <p><strong>Correo:</strong> ${escapeHtml(target.patient_email || '')} · <strong>Teléfono:</strong> ${escapeHtml(target.patient_phone || '')}</p>

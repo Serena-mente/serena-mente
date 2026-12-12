@@ -170,14 +170,14 @@
                 </div>
             </div>
 
-            <!-- PESTAÑA 2: AGENDA Y DISPONIBILIDAD (BLOQUEO RECURRENTE MANUAL POR CONSULTANTE) -->
+            <!-- PESTAÑA 2: AGENDA Y DISPONIBILIDAD (ASIGNACIÓN RECURRENTE POR CONSULTANTE) -->
             <div id="pro-tab-agenda" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
                 <div class="space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación y bloqueo recurrente manual</h2>
+                            <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación y bloqueo recurrente por consultante</h2>
                             <p class="text-xs text-[#0B2442]/65">
-                                Asigna y bloquea un día y hora recurrente para un consultante específico. No se permiten choques con horarios ya bloqueados/asignados y se solicita confirmación antes de alterar o liberar una asignación activa.
+                                Selecciona a un consultante de tu lista y asígnale su día y hora recurrente de atención. Se valida automáticamente el rango permitido, los choques de horario y el intervalo válido de hora inicio/fin.
                             </p>
                         </div>
                         <span id="pro-allowed-window-badge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F3EE] text-[#00838F] border border-[#009A84]/25 self-start sm:self-auto">
@@ -186,10 +186,17 @@
                     </div>
 
                     <form onsubmit="guardarBloqueoRecurrenteManual(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-                            <div>
-                                <label for="rec-consultante" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante asignado *</label>
-                                <input id="rec-consultante" type="text" required placeholder="Nombre del consultante" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                            <div class="lg:col-span-2">
+                                <label for="rec-consultante-select" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante registrado *</label>
+                                <select id="rec-consultante-select" onchange="handleRecConsultanteChange()" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                    <option value="">Selecciona un consultante...</option>
+                                    <option value="__MANUAL__">Otro / escribir nombre manualmente...</option>
+                                </select>
+                            </div>
+                            <div id="rec-consultante-manual-wrap" class="hidden lg:col-span-2">
+                                <label for="rec-consultante-manual" class="block text-xs font-semibold text-[#0B2442] mb-1">Nombre del consultante *</label>
+                                <input id="rec-consultante-manual" type="text" placeholder="Nombre del consultante" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                             </div>
                             <div>
                                 <label for="rec-dia-semana" class="block text-xs font-semibold text-[#0B2442] mb-1">Día recurrente *</label>
@@ -204,21 +211,30 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="rec-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora asignada *</label>
-                                <input id="rec-hora" type="time" value="12:00" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                <label for="rec-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora inicio *</label>
+                                <input id="rec-hora" type="time" value="12:00" onchange="syncEndTimePreview()" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                             </div>
                             <div>
-                                <label for="rec-fecha-base" class="block text-xs font-semibold text-[#0B2442] mb-1">Fecha de cita apartada</label>
-                                <input id="rec-fecha-base" type="date" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                <label for="rec-duracion" class="block text-xs font-semibold text-[#0B2442] mb-1">Duración / Fin</label>
+                                <select id="rec-duracion" onchange="syncEndTimePreview()" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                    <option value="60" selected>60 min (hasta 13:00)</option>
+                                    <option value="45">45 min</option>
+                                    <option value="90">90 min</option>
+                                </select>
                             </div>
                             <div>
-                                <label for="rec-nota" class="block text-xs font-semibold text-[#0B2442] mb-1">Acuerdo / ajuste horario</label>
-                                <input id="rec-nota" type="text" placeholder="Ej. Todos los viernes 12:00 m." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                <label for="rec-nota" class="block text-xs font-semibold text-[#0B2442] mb-1">Acuerdo / observación</label>
+                                <input id="rec-nota" type="text" placeholder="Ej. Todos los viernes" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                             </div>
                         </div>
-                        <div class="flex justify-end">
-                            <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm">
-                                Bloquear y asignar horario recurrente
+
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                            <label class="flex items-center gap-2 text-xs font-semibold text-[#0B2442] cursor-pointer">
+                                <input id="rec-sync-cita" type="checkbox" checked class="w-4 h-4 accent-[#009A84] rounded">
+                                <span>Actualizar también la fecha/hora de sesión en la ficha del consultante seleccionado</span>
+                            </label>
+                            <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm shrink-0">
+                                Asignar y bloquear horario recurrente
                             </button>
                         </div>
                     </form>
@@ -942,6 +958,13 @@
             return val.length >= 5 ? val.slice(0, 5) : val;
         }
 
+        function minutesToHHMM(totalMinutes) {
+            const safe = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMinutes)));
+            const h = Math.floor(safe / 60);
+            const m = safe % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
         function parseTimeToMinutes(rawTime) {
             if (!rawTime) return null;
             const s = String(rawTime).trim();
@@ -977,7 +1000,7 @@
                     return {
                         minMinutes: startMin,
                         maxMinutes: endMin,
-                        label: `${String(Math.floor(startMin / 60)).padStart(2, '0')}:${String(startMin % 60).padStart(2, '0')} - ${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`
+                        label: `${minutesToHHMM(startMin)} - ${minutesToHHMM(endMin)}`
                     };
                 }
             }
@@ -993,9 +1016,34 @@
             if (!badge) return;
             const win = getAllowedScheduleWindow();
             badge.textContent = `Rango permitido: ${win.label}`;
+            syncEndTimePreview();
         }
 
-        function validateTimeWithinAllowedWindow(rawTime) {
+        function syncEndTimePreview() {
+            const horaInput = document.getElementById('rec-hora');
+            const durSelect = document.getElementById('rec-duracion');
+            if (!horaInput || !durSelect) return;
+
+            const startMin = parseTimeToMinutes(horaInput.value);
+            const durations = [
+                { val: '45', label: '45 min' },
+                { val: '60', label: '60 min' },
+                { val: '90', label: '90 min' }
+            ];
+
+            Array.from(durSelect.options).forEach((opt) => {
+                const base = durations.find((d) => d.val === opt.value);
+                if (!base) return;
+                if (startMin !== null) {
+                    const endStr = minutesToHHMM(startMin + Number(opt.value));
+                    opt.textContent = `${base.label} (hasta ${endStr})`;
+                } else {
+                    opt.textContent = base.label;
+                }
+            });
+        }
+
+        function validateTimeWithinAllowedWindow(rawTime, endMinutesOptional = null) {
             const mins = parseTimeToMinutes(rawTime);
             const win = getAllowedScheduleWindow();
             if (mins === null) {
@@ -1005,6 +1053,12 @@
                 return {
                     ok: false,
                     message: `El horario (${formatTimeShort(rawTime)}) está fuera del rango permitido (${win.label}).`
+                };
+            }
+            if (endMinutesOptional !== null && endMinutesOptional > win.maxMinutes) {
+                return {
+                    ok: false,
+                    message: `El fin del bloque (${minutesToHHMM(endMinutesOptional)}) supera el cierre permitido (${minutesToHHMM(win.maxMinutes)}).`
                 };
             }
             return { ok: true, minutes: mins };
@@ -1147,7 +1201,10 @@
                 activeBtn.className = 'pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold brand-btn-primary text-white transition';
             }
 
-            if (tabName === 'sesion') {
+            if (tabName === 'agenda') {
+                populateRecConsultantesSelect();
+                syncEndTimePreview();
+            } else if (tabName === 'sesion') {
                 populateEvolutionSelect();
                 renderEvolucionCaso();
             } else if (tabName === 'admin' && isAdminUser) {
@@ -1489,6 +1546,7 @@
                     };
                 });
                 renderAppointmentsTable();
+                populateRecConsultantesSelect();
                 populateEvolutionSelect();
                 renderEvolucionCaso();
             }
@@ -1546,6 +1604,94 @@
 
             if (isAdminUser) {
                 await cargarDatosAdmin();
+            }
+        }
+
+        function getRegisteredConsultantsList() {
+            const seen = new Map();
+            proAppointments.forEach((appt) => {
+                const name = String(appt.nombre_consultante || '').trim();
+                const key = `${name.toLowerCase()}|${String(appt.correo_consultante || '').trim().toLowerCase()}`;
+                if (name && !seen.has(key)) {
+                    seen.set(key, {
+                        hcId: appt.id,
+                        nombre: name,
+                        codigo: appt.codigo_caso || '',
+                        email: appt.correo_consultante || ''
+                    });
+                }
+            });
+            proConsents.forEach((c) => {
+                const name = String(c.patient_full_name || '').trim();
+                const key = `${name.toLowerCase()}|${String(c.patient_email || '').trim().toLowerCase()}`;
+                if (name && !seen.has(key)) {
+                    seen.set(key, {
+                        hcId: '',
+                        nombre: name,
+                        codigo: c.appointment_reference || '',
+                        email: c.patient_email || ''
+                    });
+                }
+            });
+            return Array.from(seen.values());
+        }
+
+        function populateRecConsultantesSelect() {
+            const select = document.getElementById('rec-consultante-select');
+            if (!select) return;
+            const prevVal = select.value;
+            const consultants = getRegisteredConsultantsList();
+
+            select.innerHTML =
+                '<option value="">Selecciona un consultante...</option>' +
+                consultants.map((c) => {
+                    const extra = c.codigo ? ` (${c.codigo})` : (c.email ? ` · ${c.email}` : '');
+                    const payload = encodeURIComponent(JSON.stringify({ hcId: c.hcId, nombre: c.nombre }));
+                    return `<option value="${payload}">${escapeHtml(`${c.nombre}${extra}`)}</option>`;
+                }).join('') +
+                '<option value="__MANUAL__">Otro / escribir nombre manualmente...</option>';
+
+            if (prevVal && Array.from(select.options).some((o) => o.value === prevVal)) {
+                select.value = prevVal;
+            }
+            handleRecConsultanteChange();
+        }
+
+        function handleRecConsultanteChange() {
+            const select = document.getElementById('rec-consultante-select');
+            const manualWrap = document.getElementById('rec-consultante-manual-wrap');
+            const manualInput = document.getElementById('rec-consultante-manual');
+            if (!select || !manualWrap || !manualInput) return;
+
+            if (select.value === '__MANUAL__') {
+                manualWrap.classList.remove('hidden');
+                manualInput.required = true;
+            } else {
+                manualWrap.classList.add('hidden');
+                manualInput.required = false;
+                manualInput.value = '';
+            }
+        }
+
+        function getSelectedRecConsultant() {
+            const select = document.getElementById('rec-consultante-select');
+            const manualInput = document.getElementById('rec-consultante-manual');
+            if (!select) return { nombre: '', hcId: '' };
+
+            if (select.value === '__MANUAL__') {
+                return { nombre: (manualInput?.value || '').trim(), hcId: '' };
+            }
+            if (!select.value) {
+                return { nombre: '', hcId: '' };
+            }
+            try {
+                const parsed = JSON.parse(decodeURIComponent(select.value));
+                return {
+                    nombre: String(parsed?.nombre || '').trim(),
+                    hcId: String(parsed?.hcId || '').trim()
+                };
+            } catch (_) {
+                return { nombre: '', hcId: '' };
             }
         }
 
@@ -1618,13 +1764,15 @@
             if (!container) return;
 
             if (!weeklyAvailabilityRows.length) {
-                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay horarios recurrentes bloqueados o asignados manualmente.</p>';
+                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay horarios recurrentes bloqueados o asignados a consultantes.</p>';
                 return;
             }
 
             container.innerHTML = weeklyAvailabilityRows.map((row) => {
                 const diaLabel = DIAS_SEMANA_LABELS[Number(row.dia_semana)] || `Día ${row.dia_semana}`;
-                const horaAsignada = formatTimeShort(row.hora_inicio);
+                const horaInicio = formatTimeShort(row.hora_inicio);
+                const horaFin = row.hora_fin ? formatTimeShort(row.hora_fin) : '';
+                const rangoHora = horaFin && horaFin !== horaInicio ? `${horaInicio} - ${horaFin}` : horaInicio;
                 const isLocked = row.activo !== false;
                 const safeId = escapeHtml(row.id);
                 const detalleAsignacion = row.consultante_asignado || row.nota_asignacion || '';
@@ -1633,7 +1781,7 @@
                     <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                             <span class="font-extrabold text-[#0B2442]">Todos los ${escapeHtml(diaLabel)}</span>
-                            <span class="font-semibold text-[#00838F]">${escapeHtml(horaAsignada)}</span>
+                            <span class="font-semibold text-[#00838F]">${escapeHtml(rangoHora)}</span>
                             <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isLocked ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#E3F3EE] text-[#009A84]'}">
                                 ${isLocked ? 'Bloqueado y asignado' : 'Liberado'}
                             </span>
@@ -1652,6 +1800,20 @@
             }).join('');
         }
 
+        function getNextWeekdayDateIso(targetDayOfWeek, hourStr) {
+            const now = new Date();
+            const currentDay = now.getDay();
+            let diff = (Number(targetDayOfWeek) - currentDay + 7) % 7;
+            if (diff === 0) {
+                const startMin = parseTimeToMinutes(hourStr);
+                const nowMin = now.getHours() * 60 + now.getMinutes();
+                if (startMin !== null && startMin <= nowMin) diff = 7;
+            }
+            const nextDate = new Date(now);
+            nextDate.setDate(now.getDate() + diff);
+            return nextDate.toISOString().slice(0, 10);
+        }
+
         async function guardarBloqueoRecurrenteManual(event) {
             event.preventDefault();
             if (!currentPsychologistRow?.id) {
@@ -1659,15 +1821,30 @@
                 return;
             }
 
-            const consultante = document.getElementById('rec-consultante').value.trim();
+            const selectedConsultant = getSelectedRecConsultant();
+            const consultante = selectedConsultant.nombre;
             const diaSemana = Number(document.getElementById('rec-dia-semana').value);
-            const hora = document.getElementById('rec-hora').value;
-            const fechaBase = document.getElementById('rec-fecha-base').value;
+            const horaInicio = document.getElementById('rec-hora').value;
+            const duracionMin = Number(document.getElementById('rec-duracion').value || 60);
             const nota = document.getElementById('rec-nota').value.trim();
+            const syncCita = document.getElementById('rec-sync-cita')?.checked ?? true;
 
-            if (!consultante || !hora) return;
+            if (!consultante) {
+                showProToast('Selecciona un consultante de la lista desplegable (o escribe uno manual).', true);
+                return;
+            }
+            if (!horaInicio) return;
 
-            const winCheck = validateTimeWithinAllowedWindow(hora);
+            const startMin = parseTimeToMinutes(horaInicio);
+            if (startMin === null) {
+                showProToast('Hora de inicio inválida.', true);
+                return;
+            }
+
+            const endMin = startMin + Math.max(15, duracionMin);
+            const horaFin = minutesToHHMM(endMin);
+
+            const winCheck = validateTimeWithinAllowedWindow(horaInicio, endMin);
             if (!winCheck.ok) {
                 showProToast(winCheck.message, true);
                 return;
@@ -1676,18 +1853,17 @@
             const conflict = hasWeeklyConflict({
                 psicologoId: currentPsychologistRow.id,
                 diaSemana,
-                rawHora: hora
+                rawHora: horaInicio
             });
             if (conflict) {
                 const diaNombre = DIAS_SEMANA_LABELS[diaSemana] || diaSemana;
                 const asignado = conflict.consultante_asignado || conflict.nota_asignacion || 'otro registro';
-                showProToast(`Choque de horario: los ${diaNombre} a las ${formatTimeShort(hora)} ya están asignados/bloqueados (${asignado}).`, true);
+                showProToast(`Choque de horario: los ${diaNombre} a las ${formatTimeShort(horaInicio)} ya están asignados/bloqueados (${asignado}).`, true);
                 return;
             }
 
             const resumenNota = [
                 `Consultante: ${consultante}`,
-                fechaBase ? `Cita base: ${fechaBase}` : '',
                 nota
             ].filter(Boolean).join(' · ');
 
@@ -1696,8 +1872,8 @@
                 .insert({
                     psicologo_id: currentPsychologistRow.id,
                     dia_semana: diaSemana,
-                    hora_inicio: hora,
-                    hora_fin: hora,
+                    hora_inicio: horaInicio,
+                    hora_fin: horaFin,
                     activo: true,
                     consultante_asignado: consultante,
                     nota_asignacion: resumenNota
@@ -1709,8 +1885,8 @@
                     .insert({
                         psicologo_id: currentPsychologistRow.id,
                         dia_semana: diaSemana,
-                        hora_inicio: hora,
-                        hora_fin: hora,
+                        hora_inicio: horaInicio,
+                        hora_fin: horaFin,
                         activo: true
                     });
                 if (fallbackErr) {
@@ -1719,10 +1895,24 @@
                 }
             }
 
-            document.getElementById('rec-consultante').value = '';
+            if (syncCita && selectedConsultant.hcId) {
+                const matchedAppt = proAppointments.find((a) => String(a.id) === String(selectedConsultant.hcId));
+                if (matchedAppt) {
+                    const nextDateIso = getNextWeekdayDateIso(diaSemana, horaInicio);
+                    await supabaseClient
+                        .from('historias_clinicas')
+                        .update({
+                            fecha_sesion: nextDateIso,
+                            hora_sesion: horaInicio,
+                            actualizado_en: new Date().toISOString()
+                        })
+                        .eq('id', matchedAppt.id);
+                }
+            }
+
             document.getElementById('rec-nota').value = '';
             await cargarDatosProfesional();
-            showProToast(`Horario bloqueado y asignado manualmente para ${consultante}.`);
+            showProToast(`Horario recurrente (${horaInicio} - ${horaFin}) asignado y bloqueado para ${consultante}.`);
         }
 
         async function toggleDisponibilidadSemanal(id, nextActivo) {
@@ -1734,9 +1924,15 @@
                 if (!ok) return;
             }
             if (currentRow && nextActivo) {
-                const winCheck = validateTimeWithinAllowedWindow(currentRow.hora_inicio);
+                const startMin = parseTimeToMinutes(currentRow.hora_inicio);
+                const endMin = parseTimeToMinutes(currentRow.hora_fin);
+                const winCheck = validateTimeWithinAllowedWindow(currentRow.hora_inicio, endMin);
                 if (!winCheck.ok) {
                     showProToast(winCheck.message, true);
+                    return;
+                }
+                if (startMin !== null && endMin !== null && endMin <= startMin) {
+                    showProToast('La hora de fin debe ser posterior a la hora de inicio.', true);
                     return;
                 }
                 const conflict = hasWeeklyConflict({

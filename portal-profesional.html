@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Portal Profesional — Serena Mente</title>
+    <title>Portal Profesional | Serena Mente</title>
     <link rel="icon" type="image/png" href="assets/imagotipo.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -21,18 +22,24 @@
                             600: '#009A84',
                             700: '#00838F',
                             800: '#00838F',
-                            900: '#0B2442'
+                            900: '#0B2442',
+                            light: '#E3F3EE',
+                            blue: '#00838F',
+                            darkblue: '#0B2442',
+                            navy: '#0B2442',
+                            teal: '#00838F',
+                            mint: '#009A84',
+                            calm: '#E3F3EE',
+                            harmony: '#F4F9F7',
+                            sand: '#F4F9F7'
                         }
                     }
                 }
             }
-        }
+        };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
             background-color: #F4F9F7;
             color: #0B2442;
         }
@@ -43,133 +50,472 @@
         .brand-btn-primary:hover {
             background: linear-gradient(135deg, #0B2442 0%, #00838F 100%);
         }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(11, 36, 66, 0.2);
+            border-radius: 9999px;
+        }
     </style>
 </head>
-<body class="bg-[#F4F9F7] text-[#0B2442] antialiased min-h-screen flex flex-col">
-
+<body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased flex flex-col">
     <!-- Header -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E3F3EE] shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <a href="index.html" class="flex items-center space-x-2.5 focus:outline-none" aria-label="Serena Mente">
-                    <img src="assets/imagotipo.png" alt="Serena Mente"
-                        onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');"
-                        class="h-9 w-auto object-contain">
-                    <span id="header-logo-fallback" class="hidden text-base font-extrabold text-[#0B2442]">Serena Mente</span>
+    <header class="bg-white/95 backdrop-blur border-b border-[#E3F3EE] sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+                    <img src="assets/imagotipo.png" alt="Serena Mente" class="h-9 w-auto">
+                    <span class="font-extrabold text-[#0B2442] text-sm sm:text-base tracking-tight">Serena Mente</span>
                 </a>
-                <span class="text-xs font-semibold bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25 px-2.5 py-1 rounded-full">
+                <span class="hidden sm:inline-block text-xs font-semibold px-3 py-1 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">
                     Portal Profesional
                 </span>
             </div>
-            <div class="flex items-center gap-2 sm:gap-3">
-                <span id="usuario-sesion-badge" class="hidden sm:inline-block text-xs font-medium text-[#0B2442]/75 bg-[#F4F9F7] border border-[#E3F3EE] px-3 py-1.5 rounded-xl"></span>
-                <button id="btn-cerrar-sesion" type="button" onclick="cerrarSesion()"
-                    class="hidden text-xs font-semibold text-[#0B2442] hover:bg-[#F4F9F7] px-3.5 py-1.5 rounded-xl border border-[#E3F3EE] bg-white transition">
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span id="header-user-badge" class="hidden md:inline-block text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE]">
+                    Sin sesión
+                </span>
+                <button
+                    id="btn-logout"
+                    type="button"
+                    onclick="cerrarSesion()"
+                    class="hidden bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition"
+                >
                     Cerrar sesión
                 </button>
-                <a href="index.html" class="text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] px-3.5 py-1.5 rounded-xl border border-[#E3F3EE] bg-white transition">
+                <a
+                    href="index.html"
+                    class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition"
+                >
                     Inicio
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Main -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <!-- Acceso profesional -->
-        <section id="seccion-login" class="bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm max-w-lg mx-auto space-y-4">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Acceso restringido</span>
-                <h1 class="text-2xl font-extrabold text-[#0B2442] mt-1">Ingreso al Portal Profesional</h1>
-                <p class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">
-                    Inicia sesión con tu cuenta profesional habilitada para consultar tus casos asignados y abrir tu registro de sesión.
-                </p>
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+        <!-- Estado de carga -->
+        <div id="view-loading" class="bg-white rounded-3xl border border-[#E3F3EE] p-10 text-center shadow-sm max-w-md mx-auto my-12 space-y-3">
+            <div class="w-8 h-8 border-4 border-[#E3F3EE] border-t-[#009A84] rounded-full animate-spin mx-auto"></div>
+            <p class="text-sm font-bold text-[#0B2442]">Verificando credenciales del portal...</p>
+            <p class="text-xs text-[#0B2442]/65">Cargando perfil profesional y permisos de acceso.</p>
+        </div>
+
+        <!-- Vista Login -->
+        <section id="view-login" class="hidden max-w-md mx-auto my-8 bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="space-y-1.5 text-center">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Acceso Equipo Serena Mente</span>
+                <h1 class="text-2xl font-extrabold text-[#0B2442]">Portal Profesional</h1>
+                <p class="text-xs text-[#0B2442]/70">Ingresa con tu correo institucional o registrado para acceder a tu panel.</p>
             </div>
-            <form id="form-login-pro" onsubmit="iniciarSesionProfesional(event)" class="space-y-4">
+
+            <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs rounded-2xl p-3.5"></div>
+
+            <form onsubmit="iniciarSesion(event)" class="space-y-4">
                 <div>
-                    <label for="login-email" class="block text-xs font-semibold text-[#0B2442] mb-1">Correo electrónico</label>
-                    <input type="email" id="login-email" required placeholder="profesional@correo.com"
-                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]">
+                    <label for="login-email" class="block text-xs font-bold text-[#0B2442] mb-1">Correo electrónico</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        required
+                        placeholder="profesional@serenamente.co"
+                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                    >
                 </div>
                 <div>
-                    <label for="login-password" class="block text-xs font-semibold text-[#0B2442] mb-1">Contraseña</label>
-                    <input type="password" id="login-password" required placeholder="••••••••"
-                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]">
+                    <label for="login-password" class="block text-xs font-bold text-[#0B2442] mb-1">Contraseña</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        required
+                        placeholder="••••••••"
+                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                    >
                 </div>
-                <div id="login-mensaje" class="text-xs text-[#0B2442]/70 min-h-[1rem]"></div>
-                <button type="submit" id="btn-login-pro"
-                    class="w-full brand-btn-primary font-semibold py-3 rounded-xl text-sm shadow-sm transition">
+                <button
+                    type="submit"
+                    id="btn-login-submit"
+                    class="w-full brand-btn-primary font-semibold py-3 px-4 rounded-xl text-sm shadow-sm transition"
+                >
                     Ingresar al portal
                 </button>
             </form>
         </section>
 
-        <!-- Panel principal del profesional -->
-        <section id="seccion-panel-pro" class="hidden space-y-6">
-            <div class="bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- ========================================================= -->
+        <!-- VISTA 1: PERFIL ADMINISTRATIVO (SIN INGRESO A SESIÓN VIVO) -->
+        <!-- ========================================================= -->
+        <section id="view-admin" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-[#E3F3EE] p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Equipo habilitado</span>
-                    <h1 id="titulo-bienvenida-pro" class="text-2xl font-extrabold text-[#0B2442] mt-0.5">Agenda y Casos Asignados</h1>
-                    <p id="subtitulo-bienvenida-pro" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">
-                        Selecciona una sesión para abrir la sala y diligenciar el registro correspondiente a tu área.
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Gestión Administrativa</span>
+                    <h1 id="admin-welcome" class="text-2xl sm:text-3xl font-extrabold text-[#0B2442] mt-0.5">
+                        Hola, Administración Serena Mente
+                    </h1>
+                    <p class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">
+                        Administra el equipo de profesionales, perfiles, especialidades y asignación de agenda. Por confidencialidad clínica, el perfil administrativo no ingresa a salas de sesión en vivo.
                     </p>
                 </div>
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                    <select id="filtro-profesional-habilitado" onchange="aplicarFiltrosYRenderizar()"
-                        class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#0B2442] focus:outline-none focus:border-[#00838F]">
-                        <option value="">Todos los profesionales habilitados</option>
-                    </select>
-                    <select id="filtro-estructura-area" onchange="aplicarFiltrosYRenderizar()"
-                        class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#0B2442] focus:outline-none focus:border-[#00838F]">
-                        <option value="">Todas las estructuras</option>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button
+                        type="button"
+                        onclick="abrirModalProfesional()"
+                        class="brand-btn-primary font-semibold px-4 py-2.5 rounded-xl text-xs shadow-sm transition"
+                    >
+                        + Agregar psicólogo
+                    </button>
+                    <button
+                        type="button"
+                        onclick="cargarDatosAdmin()"
+                        class="bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-4 py-2.5 rounded-xl text-xs transition"
+                    >
+                        Actualizar datos
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPIs Administrativos -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl border border-[#E3F3EE] p-5 shadow-sm">
+                    <p class="text-xs font-semibold text-[#0B2442]/65">Profesionales en equipo</p>
+                    <p id="admin-stat-pros" class="text-2xl font-extrabold text-[#0B2442] mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-[#E3F3EE] p-5 shadow-sm">
+                    <p class="text-xs font-semibold text-[#0B2442]/65">Citas registradas</p>
+                    <p id="admin-stat-citas" class="text-2xl font-extrabold text-[#009A84] mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-[#E3F3EE] p-5 shadow-sm">
+                    <p class="text-xs font-semibold text-[#0B2442]/65">Visibles en portales públicos</p>
+                    <p id="admin-stat-publicos" class="text-2xl font-extrabold text-[#00838F] mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Tabs Administración -->
+            <div class="flex gap-2 border-b border-[#E3F3EE] pb-2">
+                <button
+                    type="button"
+                    id="admin-tab-equipo"
+                    onclick="cambiarTabAdmin('equipo')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0B2442] text-white transition"
+                >
+                    Equipo de Psicólogos
+                </button>
+                <button
+                    type="button"
+                    id="admin-tab-agenda"
+                    onclick="cambiarTabAdmin('agenda')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-[#0B2442] border border-[#E3F3EE] hover:bg-[#E3F3EE]/50 transition"
+                >
+                    Agenda y Asignaciones
+                </button>
+            </div>
+
+            <!-- Panel Equipo de Psicólogos -->
+            <div id="admin-panel-equipo" class="bg-white rounded-3xl border border-[#E3F3EE] p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-[#0B2442]">Profesionales registrados</h2>
+                    <span class="text-[11px] text-[#0B2442]/60">Nota: El perfil organizacional (María Fernanda Quintero) se mantiene oculto en los portales públicos.</span>
+                </div>
+                <div id="admin-lista-profesionales" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Panel Agenda General (Solo gestión/reasignación, sin botón de entrar a sala en vivo) -->
+            <div id="admin-panel-agenda" class="hidden bg-white rounded-3xl border border-[#E3F3EE] p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#0B2442]">Control administrativo de citas</h2>
+                        <p class="text-xs text-[#0B2442]/65">Supervisión de estado y reasignación de profesional. El acceso a sala en vivo es exclusivo del psicólogo asignado.</p>
+                    </div>
+                </div>
+                <div id="admin-lista-citas" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: PERFIL PSICÓLOGO (SALA EN VIVO + HC Y EVOLUCIÓN) -->
+        <!-- ========================================================= -->
+        <section id="view-psicologo" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-[#E3F3EE] p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Espacio Clínico y Profesional</span>
+                    <h1 id="psi-welcome" class="text-2xl sm:text-3xl font-extrabold text-[#0B2442] mt-0.5">
+                        Hola, Profesional
+                    </h1>
+                    <p class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">
+                        Ingresa a tus sesiones en vivo o abre el expediente completo para editar historia clínica, evolución, acuerdos y seguimiento.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select
+                        id="psi-filtro-area"
+                        onchange="renderCitasPsicologo()"
+                        class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[#0B2442] focus:outline-none focus:border-[#00838F]"
+                    >
+                        <option value="todas">Todas las áreas</option>
                         <option value="orientacion_individual">Orientación Individual (incluye casos clínicos)</option>
                         <option value="organizacional">Psicología Organizacional</option>
                         <option value="juridica">Psicología Jurídica</option>
                     </select>
+                    <input
+                        type="text"
+                        id="psi-buscador"
+                        oninput="renderCitasPsicologo()"
+                        placeholder="Buscar consultante o código..."
+                        class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-xs text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                    >
                 </div>
             </div>
 
-            <!-- Resumen rápido -->
+            <!-- KPIs Psicólogo -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl border border-[#E3F3EE] p-5 shadow-sm">
-                    <span class="text-xs font-semibold text-[#0B2442]/60">Casos visibles</span>
-                    <p id="metrica-total-casos" class="text-2xl font-extrabold text-[#0B2442] mt-1">0</p>
+                    <p class="text-xs font-semibold text-[#0B2442]/65">Casos asignados</p>
+                    <p id="psi-stat-total" class="text-2xl font-extrabold text-[#0B2442] mt-1">0</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-[#E3F3EE] p-5 shadow-sm">
-                    <span class="text-xs font-semibold text-[#0B2442]/60">Orientación Individual</span>
-                    <p id="metrica-orientacion" class="text-2xl font-extrabold text-[#009A84] mt-1">0</p>
+                    <p class="text-xs font-semibold text-[#0B2442]/65">Orientación Individual / Clínica</p>
+                    <p id="psi-stat-individual" class="text-2xl font-extrabold text-[#009A84] mt-1">0</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-[#E3F3EE] p-5 shadow-sm">
-                    <span class="text-xs font-semibold text-[#0B2442]/60">Organizacional / Jurídica</span>
-                    <p id="metrica-especializadas" class="text-2xl font-extrabold text-[#00838F] mt-1">0</p>
+                    <p class="text-xs font-semibold text-[#0B2442]/65">Organizacional / Jurídica</p>
+                    <p id="psi-stat-especializada" class="text-2xl font-extrabold text-[#00838F] mt-1">0</p>
                 </div>
             </div>
 
-            <!-- Listado de casos/sesiones -->
-            <div class="bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm space-y-4">
-                <div class="flex items-center justify-between gap-2 border-b border-[#E3F3EE] pb-3">
-                    <h2 class="text-lg font-bold text-[#0B2442]">Sesiones asignadas</h2>
-                    <button type="button" onclick="cargarDatosPortal()"
-                        class="text-xs font-semibold text-[#00838F] hover:underline">
+            <!-- Lista de Casos / Sesiones del Psicólogo -->
+            <div class="bg-white rounded-3xl border border-[#E3F3EE] p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-[#0B2442]">Mis sesiones y expedientes</h2>
+                    <button
+                        type="button"
+                        onclick="cargarCitasPsicologo()"
+                        class="text-xs font-bold text-[#00838F] hover:underline"
+                    >
                         Actualizar lista
                     </button>
                 </div>
-                <div id="contenedor-casos-pro" class="space-y-3">
-                    <p class="text-sm text-[#0B2442]/65">Cargando casos...</p>
-                </div>
+                <div id="psi-lista-citas" class="space-y-3"></div>
             </div>
         </section>
     </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL ADMIN: AGREGAR / EDITAR PSICÓLOGO                                -->
+    <!-- ===================================================================== -->
+    <div id="modal-profesional" class="hidden fixed inset-0 z-50 bg-[#0B2442]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-[#E3F3EE] max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between border-b border-[#E3F3EE] pb-3">
+                <h3 id="modal-pro-titulo" class="text-base font-extrabold text-[#0B2442]">Agregar profesional</h3>
+                <button type="button" onclick="cerrarModalProfesional()" class="text-xs font-bold text-[#0B2442]/60 hover:text-[#0B2442]">
+                    Cerrar ✕
+                </button>
+            </div>
+
+            <form onsubmit="guardarProfesionalAdmin(event)" class="space-y-3.5">
+                <input type="hidden" id="pro-id">
+                <div>
+                    <label class="block text-xs font-bold text-[#0B2442] mb-1">Nombre completo *</label>
+                    <input type="text" id="pro-nombre" required placeholder="Ej. Psi. Alexander Sarmiento"
+                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#0B2442] mb-1">Correo electrónico *</label>
+                    <input type="email" id="pro-email" required placeholder="correo@serenamente.co"
+                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442]">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#0B2442] mb-1">Área / Enfoque principal *</label>
+                        <select id="pro-area" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm text-[#0B2442]">
+                            <option value="orientacion_individual">Orientación Individual / Clínica</option>
+                            <option value="organizacional">Psicología Organizacional</option>
+                            <option value="juridica">Psicología Jurídica</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#0B2442] mb-1">Tarjeta Profesional</label>
+                        <input type="text" id="pro-tarjeta" placeholder="Ej. 320176"
+                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442]">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#0B2442] mb-1">Especialidad / Descripción profesional</label>
+                    <textarea id="pro-especialidad" rows="3" placeholder="Enfoque de atención, líneas de trabajo..."
+                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442]"></textarea>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="pro-activo" checked class="rounded text-[#009A84]">
+                    <label for="pro-activo" class="text-xs font-semibold text-[#0B2442]">Profesional activo en el sistema</label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-[#E3F3EE]">
+                    <button type="button" onclick="cerrarModalProfesional()"
+                        class="bg-white border border-[#E3F3EE] text-[#0B2442] font-semibold px-4 py-2 rounded-xl text-xs">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="brand-btn-primary font-semibold px-5 py-2 rounded-xl text-xs shadow-sm">
+                        Guardar profesional
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PSICÓLOGO: EDITOR COMPLETO DE HISTORIA CLÍNICA Y EVOLUCIÓN      -->
+    <!-- ===================================================================== -->
+    <div id="modal-historia-clinica" class="hidden fixed inset-0 z-50 bg-[#0B2442]/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl border border-[#E3F3EE] max-w-5xl w-full shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+            <!-- Cabecera del Modal HC -->
+            <div class="px-6 py-4 bg-[#F4F9F7] border-b border-[#E3F3EE] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="hc-modal-codigo" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#00838F] border border-[#E3F3EE]">HC-000</span>
+                        <span id="hc-modal-area-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84]">Orientación Individual</span>
+                    </div>
+                    <h3 id="hc-modal-titulo" class="text-lg font-extrabold text-[#0B2442] mt-1">Expediente de Consultante</h3>
+                    <p id="hc-modal-subtitulo" class="text-xs text-[#0B2442]/70"></p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <select id="hc-selector-estructura" onchange="cambiarEstructuraEnModalHC(this.value)"
+                        class="bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs font-semibold text-[#0B2442]">
+                        <option value="orientacion_individual">Orientación Individual (incluye casos clínicos)</option>
+                        <option value="organizacional">Psicología Organizacional</option>
+                        <option value="juridica">Psicología Jurídica</option>
+                    </select>
+                    <button type="button" onclick="cerrarModalHC()"
+                        class="bg-white hover:bg-[#E3F3EE]/50 border border-[#E3F3EE] text-[#0B2442] font-bold px-3.5 py-2 rounded-xl text-xs">
+                        Cerrar ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pestañas internas del expediente -->
+            <div class="px-6 pt-3 bg-white border-b border-[#E3F3EE] flex flex-wrap gap-2">
+                <button type="button" id="hc-tab-btn-ficha" onclick="cambiarTabModalHC('ficha')"
+                    class="px-3.5 py-2 rounded-t-xl text-xs font-bold bg-[#0B2442] text-white transition">
+                    1. Valoración y Registro por Área
+                </button>
+                <button type="button" id="hc-tab-btn-evolucion" onclick="cambiarTabModalHC('evolucion')"
+                    class="px-3.5 py-2 rounded-t-xl text-xs font-bold bg-[#F4F9F7] text-[#0B2442] hover:bg-[#E3F3EE] transition">
+                    2. Evolución y Seguimiento
+                </button>
+                <button type="button" id="hc-tab-btn-sesion" onclick="cambiarTabModalHC('sesion')"
+                    class="px-3.5 py-2 rounded-t-xl text-xs font-bold bg-[#F4F9F7] text-[#0B2442] hover:bg-[#E3F3EE] transition">
+                    3. Chat e Instrumentos de Sesión
+                </button>
+            </div>
+
+            <!-- Cuerpo scrolleable del modal HC -->
+            <div class="p-6 overflow-y-auto custom-scroll flex-1 space-y-5">
+                <div id="hc-feedback" class="hidden rounded-2xl p-3.5 text-xs font-semibold"></div>
+
+                <!-- TAB 1: Valoración y estructura del área -->
+                <div id="hc-panel-ficha" class="space-y-4">
+                    <div id="hc-campos-area" class="space-y-4"></div>
+                </div>
+
+                <!-- TAB 2: Evolución y Seguimiento -->
+                <div id="hc-panel-evolucion" class="hidden space-y-5">
+                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                        <h4 class="text-sm font-bold text-[#0B2442]">Agregar nueva nota de evolución</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-[#0B2442] mb-1">Fecha de evolución</label>
+                                <input type="date" id="evo-fecha" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-[#0B2442] mb-1">N.º de Sesión</label>
+                                <input type="text" id="evo-numero" placeholder="Ej. Sesión 2" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-[#0B2442] mb-1">Estado / Avance</label>
+                                <select id="evo-estado" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]">
+                                    <option value="En proceso">En proceso</option>
+                                    <option value="Avance favorable">Avance favorable</option>
+                                    <option value="Requiere seguimiento prioritario">Requiere seguimiento prioritario</option>
+                                    <option value="Cierre / Alta">Cierre / Alta</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Descripción de evolución, intervención y respuesta del consultante *</label>
+                            <textarea id="evo-detalle" rows="3" placeholder="Registra los avances observados, técnicas aplicadas, respuesta del consultante y próximos acuerdos..."
+                                class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442]"></textarea>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="agregarNotaEvolucion()"
+                                class="brand-btn-primary font-semibold px-4 py-2 rounded-xl text-xs shadow-sm transition">
+                                + Añadir nota a la evolución
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h4 class="text-sm font-bold text-[#0B2442]">Historial cronológico de evoluciones</h4>
+                        <div id="hc-lista-evoluciones" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Chat e Instrumentos archivados en sesión -->
+                <div id="hc-panel-sesion" class="hidden space-y-5">
+                    <div class="space-y-2.5">
+                        <h4 class="text-sm font-bold text-[#0B2442]">Instrumentos / Pruebas aplicadas</h4>
+                        <div id="hc-lista-instrumentos" class="space-y-2.5"></div>
+                    </div>
+                    <div class="space-y-2.5">
+                        <h4 class="text-sm font-bold text-[#0B2442]">Registro del chat de sesión</h4>
+                        <div id="hc-lista-chat" class="space-y-2 bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 max-h-72 overflow-y-auto custom-scroll"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie del Modal HC -->
+            <div class="px-6 py-4 bg-[#F4F9F7] border-t border-[#E3F3EE] flex flex-wrap items-center justify-between gap-3">
+                <a id="hc-btn-ir-sala" href="sesion.html"
+                    class="bg-white hover:bg-[#E3F3EE] text-[#00838F] border border-[#00838F]/30 font-bold px-4 py-2.5 rounded-xl text-xs transition">
+                    Entrar a videollamada en vivo →
+                </a>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="cerrarModalHC()"
+                        class="bg-white border border-[#E3F3EE] text-[#0B2442] font-semibold px-4 py-2.5 rounded-xl text-xs">
+                        Cancelar
+                    </button>
+                    <button type="button" id="btn-guardar-hc" onclick="guardarCambiosHistoriaClinica()"
+                        class="brand-btn-primary font-semibold px-5 py-2.5 rounded-xl text-xs shadow-sm transition">
+                        Guardar cambios en Historia Clínica
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const SUPABASE_URL = 'https://wrtqrefgcbaywmufgvia.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        let profesionalesHabilitados = [];
-        let casosCargados = [];
-        let usuarioActual = null;
-        let perfilActual = null;
+        const ADMIN_EMAILS = [
+            'administracion@serenamente.co',
+            'admin@serenamente.co',
+            'serenamente.admin@gmail.com'
+        ];
+
+        const appState = {
+            user: null,
+            perfil: null,
+            esAdmin: false,
+            profesionales: [],
+            citas: [],
+            citaEditando: null,
+            estructuraModalActiva: 'orientacion_individual',
+            evolucionesModal: []
+        };
 
         function escapeHtml(value) {
             return String(value ?? '')
@@ -188,279 +534,744 @@
                 .trim();
         }
 
-        function esPerfilNoHabilitadoEnPortales(perfil) {
-            const nombreNorm = normalizarTexto(perfil?.nombre_completo || '');
-            if (nombreNorm.includes('maria fernanda quintero')) return true;
-            if (perfil?.esta_registrado === false) return true;
-            if (perfil?.visible_en_portales === false) return true;
-            return false;
+        function esPerfilOcultoPublico(nombre, email) {
+            const n = normalizarTexto(nombre);
+            const e = normalizarTexto(email);
+            return n.includes('maria fernanda quintero') || e.includes('mariafernanda') || e.includes('quintero');
         }
 
-        /**
-         * Regla de estructura por profesional y servicio:
-         * - Alexander Sarmiento, Kenny Ariza, Jesús Cervera -> orientacion_individual
-         * - Casos clínicos -> orientacion_individual
-         * - María Fernanda Quintero o caso organizacional -> organizacional
-         * - María Camila Jarma o caso jurídico -> juridica
-         */
-        function determinarEstructuraServicio(caso) {
-            const nombrePro = normalizarTexto(caso?.psicologo_nombre || '');
-            const tipoCaso = normalizarTexto(caso?.tipo_caso || '');
+        function determinarAreaCaso(citaData, nombrePro = '') {
+            const proNorm = normalizarTexto(nombrePro || citaData?.psicologo_nombre || '');
+            const tipoNorm = normalizarTexto(citaData?.tipo_caso || '');
+            const areaGuardada = citaData?.registro_sesion?.area_registro;
 
-            if (nombrePro.includes('maria fernanda quintero') || tipoCaso.includes('organizacional')) {
+            if (areaGuardada && ['orientacion_individual', 'organizacional', 'juridica'].includes(areaGuardada)) {
+                return areaGuardada;
+            }
+            if (proNorm.includes('maria fernanda quintero') || tipoNorm.includes('organizacional')) {
                 return 'organizacional';
             }
-
-            if (nombrePro.includes('maria camila jarma') || tipoCaso.includes('juridic') || tipoCaso.includes('forense')) {
+            if (proNorm.includes('maria camila jarma') || tipoNorm.includes('juridic') || tipoNorm.includes('forense')) {
                 return 'juridica';
             }
-
-            if (
-                nombrePro.includes('alexander sarmiento') ||
-                nombrePro.includes('kenny ariza') ||
-                nombrePro.includes('jesus cervera') ||
-                tipoCaso.includes('clinic') ||
-                tipoCaso.includes('orientacion') ||
-                tipoCaso.includes('individual')
-            ) {
-                return 'orientacion_individual';
-            }
-
             return 'orientacion_individual';
         }
 
-        function etiquetaEstructura(areaKey) {
-            const labels = {
+        function etiquetaArea(areaKey) {
+            const map = {
                 orientacion_individual: 'Orientación Individual',
                 organizacional: 'Psicología Organizacional',
                 juridica: 'Psicología Jurídica'
             };
-            return labels[areaKey] || 'Orientación Individual';
+            return map[areaKey] || 'Orientación Individual';
         }
 
-        function abrirSalaProfesional(casoId, codigoCaso, psicologoEmail) {
-            const url = new URL('sesion.html', window.location.href);
-            if (casoId) url.searchParams.set('historia_id', String(casoId));
-            if (codigoCaso) url.searchParams.set('ref', String(codigoCaso).toUpperCase());
-            if (psicologoEmail) url.searchParams.set('email', String(psicologoEmail).toLowerCase());
-            url.searchParams.set('rol', 'profesional');
-            window.location.href = url.toString();
-        }
+        /* ================= AUTENTICACIÓN ================= */
 
-        async function iniciarSesionProfesional(event) {
+        async function iniciarSesion(event) {
             event.preventDefault();
-            const email = document.getElementById('login-email').value.trim();
-            const password = document.getElementById('login-password').value;
-            const msgEl = document.getElementById('login-mensaje');
-            const btn = document.getElementById('btn-login-pro');
+            const email = (document.getElementById('login-email').value || '').trim();
+            const password = document.getElementById('login-password').value || '';
+            const errBox = document.getElementById('login-error');
+            const btn = document.getElementById('btn-login-submit');
 
+            errBox.classList.add('hidden');
             btn.disabled = true;
             btn.textContent = 'Verificando...';
-            msgEl.textContent = '';
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
             btn.disabled = false;
             btn.textContent = 'Ingresar al portal';
 
-            if (error || !data?.user) {
-                msgEl.textContent = 'Credenciales inválidas o acceso no autorizado.';
-                msgEl.className = 'text-xs text-amber-700 font-semibold min-h-[1rem]';
+            if (error) {
+                errBox.textContent = 'Credenciales incorrectas o usuario no autorizado.';
+                errBox.classList.remove('hidden');
                 return;
             }
 
-            usuarioActual = data.user;
-            await cargarDatosPortal();
+            await inicializarPortal();
         }
 
         async function cerrarSesion() {
             await supabaseClient.auth.signOut();
-            usuarioActual = null;
-            perfilActual = null;
-            document.getElementById('seccion-panel-pro').classList.add('hidden');
-            document.getElementById('seccion-login').classList.remove('hidden');
-            document.getElementById('btn-cerrar-sesion').classList.add('hidden');
-            document.getElementById('usuario-sesion-badge').classList.add('hidden');
+            window.location.reload();
         }
 
-        async function poblarSelectorProfesionales() {
-            const { data } = await supabaseClient
-                .from('perfiles')
-                .select('id, nombre_completo, email, rol, esta_registrado, visible_en_portales')
-                .order('nombre_completo', { ascending: true });
+        async function inicializarPortal() {
+            const { data: sessData } = await supabaseClient.auth.getSession();
+            const user = sessData?.session?.user || null;
 
-            const lista = Array.isArray(data) ? data : [];
-            profesionalesHabilitados = lista.filter((p) => !esPerfilNoHabilitadoEnPortales(p));
+            document.getElementById('view-loading').classList.add('hidden');
 
-            const selectEl = document.getElementById('filtro-profesional-habilitado');
-            const actualVal = selectEl.value;
-            selectEl.innerHTML = '<option value="">Todos los profesionales habilitados</option>';
-
-            profesionalesHabilitados.forEach((p) => {
-                const opt = document.createElement('option');
-                opt.value = p.id;
-                opt.textContent = p.nombre_completo || p.email || 'Profesional';
-                selectEl.appendChild(opt);
-            });
-
-            if (actualVal && profesionalesHabilitados.some((p) => String(p.id) === String(actualVal))) {
-                selectEl.value = actualVal;
-            }
-        }
-
-        function aplicarFiltrosYRenderizar() {
-            const proIdFiltro = document.getElementById('filtro-profesional-habilitado').value;
-            const areaFiltro = document.getElementById('filtro-estructura-area').value;
-            const contenedor = document.getElementById('contenedor-casos-pro');
-
-            const filtrados = casosCargados.filter((caso) => {
-                const area = determinarEstructuraServicio(caso);
-                if (proIdFiltro && String(caso.psicologo_id || '') !== String(proIdFiltro)) {
-                    return false;
-                }
-                if (areaFiltro && area !== areaFiltro) {
-                    return false;
-                }
-                return true;
-            });
-
-            const totalOrientacion = casosCargados.filter((c) => determinarEstructuraServicio(c) === 'orientacion_individual').length;
-            const totalEspecializadas = casosCargados.filter((c) => determinarEstructuraServicio(c) !== 'orientacion_individual').length;
-
-            document.getElementById('metrica-total-casos').textContent = String(filtrados.length);
-            document.getElementById('metrica-orientacion').textContent = String(totalOrientacion);
-            document.getElementById('metrica-especializadas').textContent = String(totalEspecializadas);
-
-            if (!filtrados.length) {
-                contenedor.innerHTML = '<p class="text-sm text-[#0B2442]/65">No hay sesiones asignadas que coincidan con el filtro seleccionado.</p>';
+            if (!user) {
+                document.getElementById('view-login').classList.remove('hidden');
+                document.getElementById('view-admin').classList.add('hidden');
+                document.getElementById('view-psicologo').classList.add('hidden');
+                document.getElementById('btn-logout').classList.add('hidden');
+                document.getElementById('header-user-badge').classList.add('hidden');
                 return;
             }
 
-            contenedor.innerHTML = filtrados.map((caso) => {
-                const area = determinarEstructuraServicio(caso);
-                const areaEtiqueta = etiquetaEstructura(area);
-                const codigo = caso.codigo_caso || 'SIN-REF';
-                const consultante = caso.nombre_consultante || caso.cliente_email || 'Consultante';
-                const profesional = caso.psicologo_nombre || 'Profesional asignado';
-                const fechaHora = `${caso.fecha_sesion || '--'} ${caso.hora_sesion ? '· ' + caso.hora_sesion : ''}`;
+            appState.user = user;
 
+            const { data: perfilData } = await supabaseClient
+                .from('perfiles')
+                .select('*')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            appState.perfil = perfilData || {
+                id: user.id,
+                email: user.email,
+                nombre_completo: user.user_metadata?.nombre_completo || user.email
+            };
+
+            const rolNorm = normalizarTexto(appState.perfil?.rol || appState.perfil?.role || user.user_metadata?.rol || '');
+            const emailNorm = normalizarTexto(user.email);
+            const nombreNorm = normalizarTexto(appState.perfil?.nombre_completo || '');
+
+            appState.esAdmin =
+                rolNorm === 'admin' ||
+                rolNorm === 'administrador' ||
+                ADMIN_EMAILS.includes(emailNorm) ||
+                nombreNorm.includes('administracion serena mente');
+
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('btn-logout').classList.remove('hidden');
+
+            const badge = document.getElementById('header-user-badge');
+            badge.textContent = appState.esAdmin
+                ? 'Administración Serena Mente'
+                : (appState.perfil?.nombre_completo || user.email);
+            badge.classList.remove('hidden');
+
+            if (appState.esAdmin) {
+                document.getElementById('view-admin').classList.remove('hidden');
+                document.getElementById('view-psicologo').classList.add('hidden');
+                document.getElementById('admin-welcome').textContent = `Hola, ${appState.perfil?.nombre_completo || 'Administración Serena Mente'}`;
+                await cargarDatosAdmin();
+            } else {
+                document.getElementById('view-psicologo').classList.remove('hidden');
+                document.getElementById('view-admin').classList.add('hidden');
+                document.getElementById('psi-welcome').textContent = `Hola, ${appState.perfil?.nombre_completo || user.email}`;
+                await cargarCitasPsicologo();
+            }
+        }
+
+        /* ================= PERFIL ADMINISTRATIVO ================= */
+
+        function cambiarTabAdmin(tab) {
+            const btnEquipo = document.getElementById('admin-tab-equipo');
+            const btnAgenda = document.getElementById('admin-tab-agenda');
+            const panelEquipo = document.getElementById('admin-panel-equipo');
+            const panelAgenda = document.getElementById('admin-panel-agenda');
+
+            if (tab === 'equipo') {
+                btnEquipo.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-[#0B2442] text-white transition';
+                btnAgenda.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-[#0B2442] border border-[#E3F3EE] hover:bg-[#E3F3EE]/50 transition';
+                panelEquipo.classList.remove('hidden');
+                panelAgenda.classList.add('hidden');
+            } else {
+                btnAgenda.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-[#0B2442] text-white transition';
+                btnEquipo.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-[#0B2442] border border-[#E3F3EE] hover:bg-[#E3F3EE]/50 transition';
+                panelAgenda.classList.remove('hidden');
+                panelEquipo.classList.add('hidden');
+            }
+        }
+
+        async function cargarDatosAdmin() {
+            const [{ data: pros }, { data: citas }] = await Promise.all([
+                supabaseClient.from('perfiles').select('*').order('nombre_completo', { ascending: true }),
+                supabaseClient.from('historias_clinicas').select('*').order('fecha_sesion', { ascending: false })
+            ]);
+
+            appState.profesionales = Array.isArray(pros) ? pros : [];
+            appState.citas = Array.isArray(citas) ? citas : [];
+
+            const soloPsicologos = appState.profesionales.filter(p => {
+                const r = normalizarTexto(p.rol || p.role || '');
+                return r !== 'admin' && r !== 'administrador' && !ADMIN_EMAILS.includes(normalizarTexto(p.email));
+            });
+
+            const publicos = soloPsicologos.filter(p => p.activo !== false && !esPerfilOcultoPublico(p.nombre_completo, p.email));
+
+            document.getElementById('admin-stat-pros').textContent = soloPsicologos.length;
+            document.getElementById('admin-stat-citas').textContent = appState.citas.length;
+            document.getElementById('admin-stat-publicos').textContent = publicos.length;
+
+            renderListaProfesionalesAdmin(soloPsicologos);
+            renderListaCitasAdmin(soloPsicologos);
+        }
+
+        function renderListaProfesionalesAdmin(lista) {
+            const container = document.getElementById('admin-lista-profesionales');
+            if (!lista.length) {
+                container.innerHTML = `<p class="text-xs text-[#0B2442]/60 col-span-2">No hay profesionales registrados todavía.</p>`;
+                return;
+            }
+
+            container.innerHTML = lista.map(pro => {
+                const ocultoPublico = esPerfilOcultoPublico(pro.nombre_completo, pro.email);
+                const area = determinarAreaCaso({ psicologo_nombre: pro.nombre_completo, tipo_caso: pro.area });
                 return `
-                    <article class="border border-[#E3F3EE] bg-[#F4F9F7]/70 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-xs font-extrabold text-[#0B2442] bg-white border border-[#E3F3EE] px-2.5 py-0.5 rounded-lg">
-                                    ${escapeHtml(codigo)}
+                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#00838F] border border-[#E3F3EE]">
+                                    ${escapeHtml(etiquetaArea(pro.area || area))}
                                 </span>
-                                <span class="text-xs font-bold text-[#009A84] bg-[#E3F3EE] px-2.5 py-0.5 rounded-full">
-                                    ${escapeHtml(areaEtiqueta)}
-                                </span>
-                                <span class="text-xs text-[#0B2442]/65">
-                                    Servicio: ${escapeHtml(caso.tipo_caso || 'No especificado')}
+                                <span class="text-[11px] font-bold ${pro.activo === false ? 'text-red-600' : 'text-[#009A84]'}">
+                                    ${pro.activo === false ? 'Inactivo' : 'Activo'}
                                 </span>
                             </div>
-                            <h3 class="text-sm sm:text-base font-bold text-[#0B2442]">
-                                ${escapeHtml(consultante)}
-                            </h3>
-                            <p class="text-xs text-[#0B2442]/70">
-                                Profesional: <strong>${escapeHtml(profesional)}</strong> · ${escapeHtml(fechaHora)}
-                            </p>
+                            <h3 class="text-sm font-extrabold text-[#0B2442]">${escapeHtml(pro.nombre_completo || 'Sin nombre')}</h3>
+                            <p class="text-xs text-[#0B2442]/70">${escapeHtml(pro.email || '')} ${pro.tarjeta_profesional ? `· TP: ${escapeHtml(pro.tarjeta_profesional)}` : ''}</p>
+                            ${pro.especialidad ? `<p class="text-xs text-[#0B2442]/80 pt-1">${escapeHtml(pro.especialidad)}</p>` : ''}
+                            ${ocultoPublico ? `<p class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 mt-1">Reservado: no visible en portales públicos de psicólogos.</p>` : ''}
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button"
-                                onclick="abrirSalaProfesional('${escapeHtml(caso.id)}', '${escapeHtml(codigo)}', '${escapeHtml(caso.psicologo_email || '')}')"
-                                class="brand-btn-primary font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition">
-                                Abrir sesión y registro
+                        <div class="flex justify-end pt-2 border-t border-[#E3F3EE]">
+                            <button type="button" onclick='abrirModalProfesional(${JSON.stringify(pro).replace(/'/g, "&#39;")})'
+                                class="bg-white hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">
+                                Editar perfil
                             </button>
                         </div>
-                    </article>
+                    </div>
                 `;
             }).join('');
         }
 
-        async function cargarDatosPortal() {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            usuarioActual = session?.user || null;
-
-            if (!usuarioActual) {
-                document.getElementById('seccion-login').classList.remove('hidden');
-                document.getElementById('seccion-panel-pro').classList.add('hidden');
+        function renderListaCitasAdmin(profesionales) {
+            const container = document.getElementById('admin-lista-citas');
+            if (!appState.citas.length) {
+                container.innerHTML = `<p class="text-xs text-[#0B2442]/60">No hay citas registradas.</p>`;
                 return;
             }
 
-            await poblarSelectorProfesionales();
+            container.innerHTML = appState.citas.map(cita => {
+                const area = determinarAreaCaso(cita);
+                const opcionesPros = profesionales.map(p => `
+                    <option value="${escapeHtml(p.id)}" ${String(p.id) === String(cita.psicologo_id) ? 'selected' : ''}>
+                        ${escapeHtml(p.nombre_completo || p.email)}
+                    </option>
+                `).join('');
 
-            const { data: perfil } = await supabaseClient
-                .from('perfiles')
-                .select('id, nombre_completo, email, rol, esta_registrado, visible_en_portales')
-                .eq('id', usuarioActual.id)
-                .maybeSingle();
+                return `
+                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#00838F] border border-[#E3F3EE]">
+                                    ${escapeHtml(cita.codigo_caso || `HC-${cita.id}`)}
+                                </span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84]">
+                                    ${escapeHtml(etiquetaArea(area))}
+                                </span>
+                                <span class="text-xs text-[#0B2442]/65">${escapeHtml(cita.fecha_sesion || '')} ${cita.hora_sesion ? `· ${escapeHtml(cita.hora_sesion)}` : ''}</span>
+                            </div>
+                            <p class="text-sm font-bold text-[#0B2442]">${escapeHtml(cita.nombre_consultante || cita.cliente_nombre || cita.cliente_email || 'Consultante')}</p>
+                            <p class="text-xs text-[#0B2442]/70">Asignado a: <strong>${escapeHtml(cita.psicologo_nombre || 'Sin asignar')}</strong></p>
+                        </div>
 
-            perfilActual = perfil || null;
-
-            const rolNorm = normalizarTexto(perfilActual?.rol || '');
-            const esAdmin = rolNorm.includes('admin');
-            const esHabilitado = perfilActual && !esPerfilNoHabilitadoEnPortales(perfilActual) && (
-                rolNorm.includes('psicolog') ||
-                rolNorm.includes('profesional') ||
-                rolNorm.includes('consultor') ||
-                rolNorm.includes('orientador') ||
-                esAdmin
-            );
-
-            if (!esHabilitado) {
-                await cerrarSesion();
-                const msgEl = document.getElementById('login-mensaje');
-                msgEl.textContent = 'Tu cuenta no está habilitada en el portal de profesionales.';
-                msgEl.className = 'text-xs text-amber-700 font-semibold min-h-[1rem]';
-                return;
-            }
-
-            document.getElementById('seccion-login').classList.add('hidden');
-            document.getElementById('seccion-panel-pro').classList.remove('hidden');
-            document.getElementById('btn-cerrar-sesion').classList.remove('hidden');
-
-            const badgeEl = document.getElementById('usuario-sesion-badge');
-            badgeEl.textContent = perfilActual.nombre_completo || usuarioActual.email;
-            badgeEl.classList.remove('hidden');
-
-            document.getElementById('titulo-bienvenida-pro').textContent =
-                `Hola, ${perfilActual.nombre_completo || 'Profesional'}`;
-
-            let queryCasos = supabaseClient
-                .from('historias_clinicas')
-                .select('id, codigo_caso, cliente_email, nombre_consultante, tipo_caso, fecha_sesion, hora_sesion, estado_pago, psicologo_id')
-                .order('fecha_sesion', { ascending: false });
-
-            if (!esAdmin) {
-                queryCasos = queryCasos.eq('psicologo_id', usuarioActual.id);
-            }
-
-            const { data: historias } = await queryCasos;
-            const mapaPerfiles = new Map();
-            (Array.isArray(profesionalesHabilitados) ? profesionalesHabilitados : []).forEach((p) => {
-                mapaPerfiles.set(String(p.id), p);
-            });
-            if (perfilActual?.id) {
-                mapaPerfiles.set(String(perfilActual.id), perfilActual);
-            }
-
-            casosCargados = (Array.isArray(historias) ? historias : []).map((h) => {
-                const pro = mapaPerfiles.get(String(h.psicologo_id || ''));
-                return {
-                    ...h,
-                    psicologo_nombre: pro?.nombre_completo || perfilActual?.nombre_completo || 'Profesional',
-                    psicologo_email: pro?.email || perfilActual?.email || ''
-                };
-            });
-
-            if (!esAdmin && perfilActual?.id) {
-                const selectPro = document.getElementById('filtro-profesional-habilitado');
-                selectPro.value = perfilActual.id;
-            }
-
-            aplicarFiltrosYRenderizar();
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select onchange="reasignarProfesionalCita('${escapeHtml(cita.id)}', this)"
+                                class="bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs font-semibold text-[#0B2442]">
+                                <option value="">Reasignar profesional...</option>
+                                ${opcionesPros}
+                            </select>
+                            <span class="text-[11px] font-semibold text-[#0B2442]/55 bg-white border border-[#E3F3EE] px-3 py-2 rounded-xl">
+                                Solo gestión administrativa
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        window.addEventListener('DOMContentLoaded', cargarDatosPortal);
+        function abrirModalProfesional(pro = null) {
+            document.getElementById('modal-pro-titulo').textContent = pro ? 'Editar profesional' : 'Agregar psicólogo al equipo';
+            document.getElementById('pro-id').value = pro?.id || '';
+            document.getElementById('pro-nombre').value = pro?.nombre_completo || '';
+            document.getElementById('pro-email').value = pro?.email || '';
+            document.getElementById('pro-area').value = pro?.area || 'orientacion_individual';
+            document.getElementById('pro-tarjeta').value = pro?.tarjeta_profesional || '';
+            document.getElementById('pro-especialidad').value = pro?.especialidad || '';
+            document.getElementById('pro-activo').checked = pro ? pro.activo !== false : true;
+            document.getElementById('modal-profesional').classList.remove('hidden');
+        }
+
+        function cerrarModalProfesional() {
+            document.getElementById('modal-profesional').classList.add('hidden');
+        }
+
+        async function guardarProfesionalAdmin(event) {
+            event.preventDefault();
+            if (!appState.esAdmin) return;
+
+            const id = document.getElementById('pro-id').value.trim();
+            const nombre_completo = document.getElementById('pro-nombre').value.trim();
+            const email = document.getElementById('pro-email').value.trim().toLowerCase();
+            const area = document.getElementById('pro-area').value;
+            const tarjeta_profesional = document.getElementById('pro-tarjeta').value.trim();
+            const especialidad = document.getElementById('pro-especialidad').value.trim();
+            const activo = document.getElementById('pro-activo').checked;
+
+            const payload = {
+                nombre_completo,
+                email,
+                rol: 'psicologo',
+                area,
+                tarjeta_profesional,
+                especialidad,
+                activo,
+                visible_directorio_publico: !esPerfilOcultoPublico(nombre_completo, email) && activo
+            };
+
+            if (id) {
+                await supabaseClient.from('perfiles').update(payload).eq('id', id);
+            } else {
+                await supabaseClient.from('perfiles').insert(payload);
+            }
+
+            cerrarModalProfesional();
+            await cargarDatosAdmin();
+        }
+
+        async function reasignarProfesionalCita(citaId, selectEl) {
+            if (!appState.esAdmin || !selectEl.value) return;
+            const proId = selectEl.value;
+            const proNombre = selectEl.options[selectEl.selectedIndex]?.text || '';
+
+            await supabaseClient
+                .from('historias_clinicas')
+                .update({ psicologo_id: proId, psicologo_nombre: proNombre })
+                .eq('id', citaId);
+
+            await cargarDatosAdmin();
+        }
+
+        /* ================= PERFIL PSICÓLOGO (CASOS, SALA Y HC) ================= */
+
+        async function cargarCitasPsicologo() {
+            const { data, error } = await supabaseClient
+                .from('historias_clinicas')
+                .select('*')
+                .order('fecha_sesion', { ascending: false });
+
+            if (error || !Array.isArray(data)) {
+                appState.citas = [];
+                renderCitasPsicologo();
+                return;
+            }
+
+            const miNombreNorm = normalizarTexto(appState.perfil?.nombre_completo || '');
+            appState.citas = data.filter(c => {
+                if (c.psicologo_id && String(c.psicologo_id) === String(appState.user.id)) return true;
+                if (miNombreNorm && normalizarTexto(c.psicologo_nombre).includes(miNombreNorm)) return true;
+                return !c.psicologo_id;
+            });
+
+            renderCitasPsicologo();
+        }
+
+        function renderCitasPsicologo() {
+            const filtroArea = document.getElementById('psi-filtro-area').value;
+            const query = normalizarTexto(document.getElementById('psi-buscador').value);
+
+            const individuales = appState.citas.filter(c => determinarAreaCaso(c, appState.perfil?.nombre_completo) === 'orientacion_individual');
+            const especializadas = appState.citas.filter(c => {
+                const a = determinarAreaCaso(c, appState.perfil?.nombre_completo);
+                return a === 'organizacional' || a === 'juridica';
+            });
+
+            document.getElementById('psi-stat-total').textContent = appState.citas.length;
+            document.getElementById('psi-stat-individual').textContent = individuales.length;
+            document.getElementById('psi-stat-especializada').textContent = especializadas.length;
+
+            const filtradas = appState.citas.filter(c => {
+                const area = determinarAreaCaso(c, appState.perfil?.nombre_completo);
+                if (filtroArea !== 'todas' && area !== filtroArea) return false;
+                if (query) {
+                    const haystack = normalizarTexto(`${c.codigo_caso} ${c.nombre_consultante} ${c.cliente_nombre} ${c.cliente_email}`);
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+
+            const container = document.getElementById('psi-lista-citas');
+            if (!filtradas.length) {
+                container.innerHTML = `<p class="text-xs text-[#0B2442]/60 bg-[#F4F9F7] p-4 rounded-2xl border border-[#E3F3EE]">No tienes casos que coincidan con el filtro seleccionado.</p>`;
+                return;
+            }
+
+            container.innerHTML = filtradas.map(cita => {
+                const area = determinarAreaCaso(cita, appState.perfil?.nombre_completo);
+                const codigo = cita.codigo_caso || `HC-${cita.id}`;
+                const consultante = cita.nombre_consultante || cita.cliente_nombre || cita.cliente_email || 'Consultante';
+                const salaUrl = `sesion.html?historia_id=${encodeURIComponent(cita.id)}&codigo_caso=${encodeURIComponent(codigo)}&rol=psicologo`;
+
+                return `
+                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#00838F] border border-[#E3F3EE]">
+                                    ${escapeHtml(codigo)}
+                                </span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84]">
+                                    ${escapeHtml(etiquetaArea(area))}
+                                </span>
+                                <span class="text-xs text-[#0B2442]/65">
+                                    ${escapeHtml(cita.fecha_sesion || 'Por definir')} ${cita.hora_sesion ? `· ${escapeHtml(cita.hora_sesion)}` : ''}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-[#0B2442]">${escapeHtml(consultante)}</h3>
+                            <p class="text-xs text-[#0B2442]/70">
+                                Profesional: <strong>${escapeHtml(cita.psicologo_nombre || appState.perfil?.nombre_completo || '')}</strong>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button type="button" onclick="abrirModalHC('${escapeHtml(cita.id)}')"
+                                class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-bold px-4 py-2.5 rounded-xl text-xs transition">
+                                Editar HC y Evolución
+                            </button>
+                            <a href="${salaUrl}"
+                                class="brand-btn-primary font-semibold px-4 py-2.5 rounded-xl text-xs shadow-sm transition">
+                                Entrar a sesión en vivo
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ================= EDITOR DE HISTORIA CLÍNICA Y EVOLUCIÓN ================= */
+
+        function renderCampoHC(id, label, placeholder, valor = '', type = 'textarea', rows = 2) {
+            const safeId = escapeHtml(id);
+            const safeLabel = escapeHtml(label);
+            const safePlaceholder = escapeHtml(placeholder);
+            const safeVal = escapeHtml(valor ?? '');
+
+            if (type === 'input') {
+                return `
+                    <div>
+                        <label for="hc_${safeId}" class="block text-xs font-semibold text-[#0B2442] mb-1">${safeLabel}</label>
+                        <input type="text" id="hc_${safeId}" name="${safeId}" value="${safeVal}" placeholder="${safePlaceholder}"
+                            class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:border-[#00838F]">
+                    </div>
+                `;
+            }
+
+            return `
+                <div>
+                    <label for="hc_${safeId}" class="block text-xs font-semibold text-[#0B2442] mb-1">${safeLabel}</label>
+                    <textarea id="hc_${safeId}" name="${safeId}" rows="${rows}" placeholder="${safePlaceholder}"
+                        class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:border-[#00838F]">${safeVal}</textarea>
+                </div>
+            `;
+        }
+
+        function renderBloqueHC(titulo, camposHtml) {
+            return `
+                <div class="bg-[#F4F9F7]/75 border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                    <h4 class="text-sm font-bold text-[#0B2442] border-b border-[#E3F3EE] pb-2">${escapeHtml(titulo)}</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        ${camposHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function construirCamposAreaHC(areaKey, citaData, saved = {}) {
+            const codigo = citaData?.codigo_caso || `HC-${citaData?.id || ''}`;
+            const consultante = citaData?.nombre_consultante || citaData?.cliente_nombre || citaData?.cliente_email || '';
+            const profesional = citaData?.psicologo_nombre || appState.perfil?.nombre_completo || '';
+            const fecha = citaData?.fecha_sesion || '';
+            const hora = citaData?.hora_sesion || '';
+
+            if (areaKey === 'organizacional') {
+                return [
+                    renderBloqueHC('1. Encabezado y Datos Generales',
+                        renderCampoHC('org_codigo_expediente', 'Código de expediente', 'EXP-ORG-001', saved.org_codigo_expediente || codigo, 'input') +
+                        renderCampoHC('org_modalidad', 'Modalidad', '[ ] Individual   [ ] Grupal / Equipo', saved.org_modalidad || '', 'input') +
+                        renderCampoHC('org_coachee_equipo', 'Coachee / Consultante o Equipo', 'Nombre completo o equipo', saved.org_coachee_equipo || consultante, 'input') +
+                        renderCampoHC('org_cargo_area', 'Cargo(s) y Área / Departamento', 'Cargo y departamento', saved.org_cargo_area || '', 'input') +
+                        renderCampoHC('org_sponsor', 'Patrocinador del proceso (Sponsor)', 'Recursos Humanos, Gerencia, Iniciativa propia', saved.org_sponsor || '', 'input') +
+                        renderCampoHC('org_consultor', 'Consultor / Facilitador a cargo', 'Profesional responsable', saved.org_consultor || profesional, 'input')
+                    ),
+                    renderBloqueHC('2. Encuadre y Acuerdo de Confidencialidad',
+                        renderCampoHC('org_alcance', 'Alcance del proceso', 'Qué incluye y qué no incluye (aclarando que no es psicoterapia clínica)', saved.org_alcance || '', 'textarea', 2) +
+                        renderCampoHC('org_confidencialidad', 'Límites de confidencialidad', 'Información privada vs. compartida con el patrocinador', saved.org_confidencialidad || '', 'textarea', 2)
+                    ),
+                    renderBloqueHC('3. Motivo de Consulta y Línea Base (Diagnóstico)',
+                        renderCampoHC('org_demanda_sponsor', 'Demanda inicial (Sponsor / Organización)', 'Expectativas de la organización', saved.org_demanda_sponsor || '', 'textarea', 2) +
+                        renderCampoHC('org_demanda_participante', 'Demanda del participante / equipo', 'Percepción y necesidades del equipo', saved.org_demanda_participante || '', 'textarea', 2) +
+                        renderCampoHC('org_herramientas_diagnostico', 'Herramientas de diagnóstico aplicadas', '360°, psicométricas, clima, entrevistas, observación', saved.org_herramientas_diagnostico || '', 'textarea', 2) +
+                        renderCampoHC('org_objetivos_generales', 'Objetivo(s) general(es) del proceso', 'Indicadores observables y medibles', saved.org_objetivos_generales || '', 'textarea', 2)
+                    ),
+                    renderBloqueHC('4. Bitácora y Cierre de Impacto',
+                        renderCampoHC('org_bitacora_temas', 'Temas clave y metodología utilizada', 'Resumen objetivo, herramientas aplicadas', saved.org_bitacora_temas || '', 'textarea', 3) +
+                        renderCampoHC('org_bitacora_hallazgos', 'Hallazgos, compromisos y plan de acción', 'Dinámicas observadas y compromisos', saved.org_bitacora_hallazgos || '', 'textarea', 3) +
+                        renderCampoHC('org_cierre_cumplimiento', 'Nivel de cumplimiento y logros observados', '[ ] Alto  [ ] Medio  [ ] Bajo — Evidencias concretas', saved.org_cierre_cumplimiento || '', 'textarea', 2) +
+                        renderCampoHC('org_cierre_recomendaciones', 'Recomendaciones de seguimiento y cierre', 'Acciones para participante, líder o RRHH', saved.org_cierre_recomendaciones || '', 'textarea', 2)
+                    )
+                ].join('');
+            }
+
+            if (areaKey === 'juridica') {
+                return [
+                    renderBloqueHC('1. Datos del Proceso Judicial y Solicitante',
+                        renderCampoHC('jur_radicado_spoa', 'Número de Radicado / Proceso / SPOA', 'Identificación oficial del caso', saved.jur_radicado_spoa || codigo, 'input') +
+                        renderCampoHC('jur_autoridad_solicitante', 'Autoridad o Parte Solicitante', 'Juez, Fiscal, Defensoría, Abogado, Comisaría, ICBF', saved.jur_autoridad_solicitante || '', 'input') +
+                        renderCampoHC('jur_tipo_proceso', 'Tipo de Proceso', 'Penal, Familia, Civil, Laboral, Administrativo', saved.jur_tipo_proceso || '', 'input') +
+                        renderCampoHC('jur_perito', 'Perito Psicólogo', 'Nombre completo, tarjeta profesional y especialización', saved.jur_perito || profesional, 'input') +
+                        renderCampoHC('jur_objeto_pericia', 'Objeto de la Pericia (Pregunta Psicolegal)', 'Qué pide el solicitante evaluar', saved.jur_objeto_pericia || '', 'textarea', 2)
+                    ),
+                    renderBloqueHC('2. Identificación del Evaluado y Consentimiento Forense',
+                        renderCampoHC('jur_nombre_evaluado', 'Nombres y apellidos del evaluado', 'Nombre completo', saved.jur_nombre_evaluado || consultante, 'input') +
+                        renderCampoHC('jur_documento_evaluado', 'Documento de identidad y edad', 'Tipo, número y edad', saved.jur_documento_evaluado || '', 'input') +
+                        renderCampoHC('jur_calidad_proceso', 'Calidad en el proceso y acompañante', 'Víctima, indiciado, demandante, testigo / representante legal', saved.jur_calidad_proceso || '', 'input') +
+                        renderCampoHC('jur_no_confidencialidad', 'Advertencias legales (No confidencialidad / No autoincriminación)', 'Constancia de comprensión del informe pericial', saved.jur_no_confidencialidad || '', 'textarea', 2)
+                    ),
+                    renderBloqueHC('3. Revisión Documental y Metodología Pericial',
+                        renderCampoHC('jur_documentos_analizados', 'Documentos analizados y síntesis de hechos', 'Denuncia, HC previa, Medicina Legal; hechos probados vs. alegados', saved.jur_documentos_analizados || '', 'textarea', 3) +
+                        renderCampoHC('jur_tecnicas_entrevista', 'Técnicas de entrevista y pruebas forenses', 'Protocolo NICHD, Entrevista Cognitiva, SIMS, MMPI-2-RF, PAI', saved.jur_tecnicas_entrevista || '', 'textarea', 3)
+                    ),
+                    renderBloqueHC('4. Examen Mental Forense, Análisis Psicolegal y Conclusiones',
+                        renderCampoHC('jur_examen_mental_forense', 'Observación conductual y examen mental forense', 'Orientación, atención, memoria, pensamiento, afecto y juicio', saved.jur_examen_mental_forense || '', 'textarea', 3) +
+                        renderCampoHC('jur_nexo_causalidad', 'Resultados, nexo de causalidad y contraste de hipótesis', 'Puntuaciones, relación con los hechos e hipótesis alternativas', saved.jur_nexo_causalidad || '', 'textarea', 3) +
+                        renderCampoHC('jur_respuesta_objeto', 'Respuesta concreta al objeto de la pericia', 'Respuesta técnica sin emitir juicios legales', saved.jur_respuesta_objeto || '', 'textarea', 2) +
+                        renderCampoHC('jur_limitaciones_firma', 'Limitaciones del estudio y cierre pericial', 'Factores limitantes y firma del perito', saved.jur_limitaciones_firma || '', 'textarea', 2)
+                    )
+                ].join('');
+            }
+
+            // Orientación Individual (incluye casos clínicos)
+            return [
+                renderBloqueHC('1. Identificación y Encuadre (Orientación Individual / Clínica)',
+                    renderCampoHC('ori_codigo_caso', 'Código de caso / expediente', 'HC-2026-2592', saved.ori_codigo_caso || codigo, 'input') +
+                    renderCampoHC('ori_consultante', 'Consultante', 'Nombre completo o correo', saved.ori_consultante || consultante, 'input') +
+                    renderCampoHC('ori_orientador', 'Profesional a cargo', 'Profesional responsable', saved.ori_orientador || profesional, 'input') +
+                    renderCampoHC('ori_fecha_hora', 'Fecha y hora de atención', 'Fecha y hora', saved.ori_fecha_hora || `${fecha} ${hora}`.trim(), 'input') +
+                    renderCampoHC('ori_datos_contacto', 'Contacto / ubicación / emergencia', 'Teléfono, ciudad y contacto de emergencia', saved.ori_datos_contacto || citaData?.cliente_email || '', 'input') +
+                    renderCampoHC('ori_consentimiento_estado', 'Consentimiento informado', 'Estado de firma y confidencialidad', saved.ori_consentimiento_estado || (citaData?.consentimiento_aceptado ? 'Firmado' : 'Pendiente'), 'input')
+                ),
+                renderBloqueHC('2. Motivo de Consulta, Antecedentes y Valoración',
+                    renderCampoHC('ori_motivo_demanda', 'Motivo de consulta / demanda principal', 'Situación o inquietud que motiva la atención', saved.ori_motivo_demanda || '', 'textarea', 3) +
+                    renderCampoHC('ori_contexto_actual', 'Antecedentes, contexto y redes de apoyo', 'Historia relevante, factores protectores y de riesgo', saved.ori_contexto_actual || '', 'textarea', 3) +
+                    renderCampoHC('ori_observacion_estado', 'Examen / observación del estado actual', 'Afecto, pensamiento, conducta, orientación y estado emocional', saved.ori_observacion_estado || '', 'textarea', 3) +
+                    renderCampoHC('ori_objetivos_orientacion', 'Impresión diagnóstica / hipótesis y objetivos', 'Formulación del caso y metas acordadas', saved.ori_objetivos_orientacion || '', 'textarea', 3)
+                ),
+                renderBloqueHC('3. Plan de Intervención, Acuerdos y Cierre',
+                    renderCampoHC('ori_desarrollo_sesion', 'Abordaje e intervención realizada', 'Estrategias, técnicas aplicadas y análisis clínico/orientador', saved.ori_desarrollo_sesion || '', 'textarea', 3) +
+                    renderCampoHC('ori_acuerdos_compromisos', 'Acuerdos, tareas y plan de acción', 'Compromisos entre sesiones', saved.ori_acuerdos_compromisos || '', 'textarea', 2) +
+                    renderCampoHC('ori_remision_cierre', 'Remisión, frecuencia de seguimiento o cierre', 'Próxima cita, remisión interdisciplinaria o alta', saved.ori_remision_cierre || '', 'textarea', 2)
+                )
+            ].join('');
+        }
+
+        function abrirModalHC(citaId) {
+            const cita = appState.citas.find(c => String(c.id) === String(citaId));
+            if (!cita) return;
+
+            appState.citaEditando = cita;
+            const reg = cita.registro_sesion || {};
+            const area = determinarAreaCaso(cita, appState.perfil?.nombre_completo);
+            appState.estructuraModalActiva = area;
+            appState.evolucionesModal = Array.isArray(reg.evoluciones) ? [...reg.evoluciones] : [];
+
+            const codigo = cita.codigo_caso || `HC-${cita.id}`;
+            const consultante = cita.nombre_consultante || cita.cliente_nombre || cita.cliente_email || 'Consultante';
+
+            document.getElementById('hc-modal-codigo').textContent = codigo;
+            document.getElementById('hc-modal-area-badge').textContent = etiquetaArea(area);
+            document.getElementById('hc-modal-titulo').textContent = consultante;
+            document.getElementById('hc-modal-subtitulo').textContent = `Profesional: ${cita.psicologo_nombre || appState.perfil?.nombre_completo || ''} · Fecha: ${cita.fecha_sesion || ''}`;
+            document.getElementById('hc-selector-estructura').value = area;
+            document.getElementById('hc-btn-ir-sala').href = `sesion.html?historia_id=${encodeURIComponent(cita.id)}&codigo_caso=${encodeURIComponent(codigo)}&rol=psicologo`;
+
+            document.getElementById('hc-feedback').classList.add('hidden');
+            document.getElementById('evo-fecha').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('evo-numero').value = `Sesión ${appState.evolucionesModal.length + 1}`;
+            document.getElementById('evo-detalle').value = '';
+
+            document.getElementById('hc-campos-area').innerHTML =
+                construirCamposAreaHC(area, cita, reg.campos_registro || {});
+
+            renderListaEvolucionesModal();
+            renderSesionArchivadaModal(reg);
+            cambiarTabModalHC('ficha');
+
+            document.getElementById('modal-historia-clinica').classList.remove('hidden');
+        }
+
+        function cerrarModalHC() {
+            document.getElementById('modal-historia-clinica').classList.add('hidden');
+            appState.citaEditando = null;
+        }
+
+        function cambiarTabModalHC(tab) {
+            const tabs = ['ficha', 'evolucion', 'sesion'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`hc-tab-btn-${t}`);
+                const panel = document.getElementById(`hc-panel-${t}`);
+                if (t === tab) {
+                    btn.className = 'px-3.5 py-2 rounded-t-xl text-xs font-bold bg-[#0B2442] text-white transition';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-t-xl text-xs font-bold bg-[#F4F9F7] text-[#0B2442] hover:bg-[#E3F3EE] transition';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function recolectarCamposModalHC() {
+            const container = document.getElementById('hc-campos-area');
+            const inputs = container.querySelectorAll('input[name], textarea[name], select[name]');
+            const campos = {};
+            const resumen = [`Área: ${etiquetaArea(appState.estructuraModalActiva)}`];
+
+            inputs.forEach(el => {
+                const val = String(el.value || '').trim();
+                campos[el.name] = val;
+                const label = container.querySelector(`label[for="${el.id}"]`)?.textContent?.trim() || el.name;
+                if (val) resumen.push(`${label}: ${val}`);
+            });
+
+            return { campos, resumenTexto: resumen.join('\n') };
+        }
+
+        function cambiarEstructuraEnModalHC(nuevaArea) {
+            if (!appState.citaEditando) return;
+            const actuales = recolectarCamposModalHC().campos;
+            appState.estructuraModalActiva = nuevaArea;
+            document.getElementById('hc-modal-area-badge').textContent = etiquetaArea(nuevaArea);
+            document.getElementById('hc-campos-area').innerHTML =
+                construirCamposAreaHC(nuevaArea, appState.citaEditando, actuales);
+        }
+
+        function agregarNotaEvolucion() {
+            const fecha = document.getElementById('evo-fecha').value || new Date().toISOString().slice(0, 10);
+            const numero = document.getElementById('evo-numero').value.trim() || `Sesión ${appState.evolucionesModal.length + 1}`;
+            const estado = document.getElementById('evo-estado').value;
+            const detalle = document.getElementById('evo-detalle').value.trim();
+
+            if (!detalle) return;
+
+            appState.evolucionesModal.unshift({
+                id: Date.now(),
+                fecha,
+                numero,
+                estado,
+                detalle,
+                profesional: appState.perfil?.nombre_completo || appState.user?.email || 'Profesional',
+                creado_en: new Date().toISOString()
+            });
+
+            document.getElementById('evo-numero').value = `Sesión ${appState.evolucionesModal.length + 1}`;
+            document.getElementById('evo-detalle').value = '';
+            renderListaEvolucionesModal();
+        }
+
+        function renderListaEvolucionesModal() {
+            const lista = document.getElementById('hc-lista-evoluciones');
+            if (!appState.evolucionesModal.length) {
+                lista.innerHTML = `<p class="text-xs text-[#0B2442]/60 bg-[#F4F9F7] p-4 rounded-2xl border border-[#E3F3EE]">Aún no hay notas de evolución registradas en este expediente.</p>`;
+                return;
+            }
+
+            lista.innerHTML = appState.evolucionesModal.map(ev => `
+                <div class="bg-white border border-[#E3F3EE] rounded-2xl p-4 space-y-1.5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-extrabold text-[#00838F]">${escapeHtml(ev.numero)} · ${escapeHtml(ev.fecha)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] font-bold text-[11px]">${escapeHtml(ev.estado)}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#0B2442] whitespace-pre-line leading-relaxed">${escapeHtml(ev.detalle)}</p>
+                    <p class="text-[11px] text-[#0B2442]/55 pt-1">Registrado por: ${escapeHtml(ev.profesional || '')}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderSesionArchivadaModal(reg) {
+            const instBox = document.getElementById('hc-lista-instrumentos');
+            const chatBox = document.getElementById('hc-lista-chat');
+
+            const pruebas = Array.isArray(reg.instrumentos_aplicados) ? reg.instrumentos_aplicados : [];
+            const mensajes = Array.isArray(reg.mensajes) ? reg.mensajes : [];
+
+            if (!pruebas.length) {
+                instBox.innerHTML = `<p class="text-xs text-[#0B2442]/60 bg-[#F4F9F7] p-3.5 rounded-xl border border-[#E3F3EE]">Sin instrumentos aplicados en sala.</p>`;
+            } else {
+                instBox.innerHTML = pruebas.map(p => `
+                    <div class="bg-[#E3F3EE]/50 border border-[#009A84]/30 rounded-xl p-3 text-xs text-[#0B2442]">
+                        <p class="font-bold text-[#00838F]">${escapeHtml(p.fecha ? new Date(p.fecha).toLocaleString('es-CO') : '')}</p>
+                        <p class="mt-1">${escapeHtml(p.detalle || '')}</p>
+                    </div>
+                `).join('');
+            }
+
+            if (!mensajes.length) {
+                chatBox.innerHTML = `<p class="text-xs text-[#0B2442]/60">No hay mensajes archivados de la sesión.</p>`;
+            } else {
+                chatBox.innerHTML = mensajes.map(m => `
+                    <div class="text-xs border-b border-[#E3F3EE] pb-2 last:border-b-0">
+                        <span class="font-bold text-[#00838F]">${escapeHtml(m.autor || m.rol || 'Participante')}:</span>
+                        <span class="text-[#0B2442]">${escapeHtml(m.contenido || '')}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function guardarCambiosHistoriaClinica() {
+            if (!appState.citaEditando) return;
+
+            const btn = document.getElementById('btn-guardar-hc');
+            const feedback = document.getElementById('hc-feedback');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            const { campos, resumenTexto } = recolectarCamposModalHC();
+            const registroPrevio = appState.citaEditando.registro_sesion || {};
+
+            const nuevoRegistro = {
+                ...registroPrevio,
+                ultima_actualizacion: new Date().toISOString(),
+                area_registro: appState.estructuraModalActiva,
+                area_registro_etiqueta: etiquetaArea(appState.estructuraModalActiva),
+                campos_registro: campos,
+                evoluciones: appState.evolucionesModal
+            };
+
+            const evolucionesTexto = appState.evolucionesModal.length
+                ? '\n\n--- EVOLUCIÓN ---\n' + appState.evolucionesModal.map(e => `[${e.fecha} - ${e.numero} (${e.estado})]: ${e.detalle}`).join('\n')
+                : '';
+
+            const { error } = await supabaseClient
+                .from('historias_clinicas')
+                .update({
+                    registro_sesion: nuevoRegistro,
+                    notas_clinicas: resumenTexto + evolucionesTexto
+                })
+                .eq('id', appState.citaEditando.id);
+
+            btn.disabled = false;
+            btn.textContent = 'Guardar cambios en Historia Clínica';
+
+            if (error) {
+                feedback.className = 'rounded-2xl p-3.5 text-xs font-semibold bg-red-50 border border-red-200 text-red-700';
+                feedback.textContent = 'No se pudieron guardar los cambios en este momento.';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            feedback.className = 'rounded-2xl p-3.5 text-xs font-semibold bg-[#E3F3EE] border border-[#009A84]/30 text-[#0B2442]';
+            feedback.textContent = 'Historia clínica y notas de evolución guardadas correctamente.';
+            feedback.classList.remove('hidden');
+
+            await cargarCitasPsicologo();
+        }
+
+        window.addEventListener('DOMContentLoaded', inicializarPortal);
     </script>
 </body>
 </html>

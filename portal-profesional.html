@@ -109,7 +109,7 @@
                 <div>
                     <p id="pro-role-kicker" class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Espacio clínico profesional</p>
                     <h1 id="pro-welcome-title" class="text-2xl font-extrabold text-[#0B2442] mt-0.5">Hola, Profesional</h1>
-                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, registro de sesión e historia clínica, agenda recurrente en cualquier día (08:00 - 18:00), consentimientos y correos.</p>
+                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, registro de sesión e historia clínica, asignación y ocupación de citas (08:00 - 18:00), consentimientos y correos.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="openEmailModal('', '', '')" class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
@@ -213,12 +213,13 @@
                     </div>
                 </div>
 
+                <!-- ASIGNACIÓN Y OCUPACIÓN DE CITAS -->
                 <div class="space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación y bloqueo recurrente por consultante (08:00 - 18:00)</h2>
+                            <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación y ocupación de citas (08:00 - 18:00)</h2>
                             <p class="text-xs text-[#0B2442]/65">
-                                Selecciona a un consultante y asígnale cualquier día de la semana (lunes a domingo) y cualquier horario disponible entre 08:00 y 18:00.
+                                Asigna el horario a un consultante específico: bloquea el espacio en <em>Conoce nuestro equipo</em> y habilita en el portal del consultante el ingreso a la consulta únicamente en ese día y horario.
                             </p>
                         </div>
                         <span id="pro-allowed-window-badge" class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E3F3EE] text-[#00838F] border border-[#009A84]/25 self-start sm:self-auto">
@@ -229,7 +230,7 @@
                     <form onsubmit="guardarBloqueoRecurrenteManual(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
                             <div class="lg:col-span-2">
-                                <label for="rec-consultante-select" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante registrado *</label>
+                                <label for="rec-consultante-select" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante asignado *</label>
                                 <select id="rec-consultante-select" onchange="handleRecConsultanteChange()" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                                     <option value="">Selecciona un consultante...</option>
                                     <option value="__MANUAL__">Otro / escribir nombre manualmente...</option>
@@ -272,23 +273,24 @@
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
                             <label class="flex items-center gap-2 text-xs font-semibold text-[#0B2442] cursor-pointer">
                                 <input id="rec-sync-cita" type="checkbox" checked class="w-4 h-4 accent-[#009A84] rounded">
-                                <span>Actualizar también la fecha/hora de sesión en la ficha del consultante seleccionado</span>
+                                <span>Actualizar también la fecha/hora de sesión y ventana de acceso en la ficha del consultante</span>
                             </label>
                             <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm shrink-0">
-                                Asignar y bloquear horario recurrente
+                                Asignar y ocupar horario
                             </button>
                         </div>
                     </form>
 
                     <div id="pro-weekly-availability-container" class="space-y-2">
-                        <p class="text-xs text-[#0B2442]/65">Cargando asignaciones recurrentes...</p>
+                        <p class="text-xs text-[#0B2442]/65">Cargando asignaciones y ocupaciones...</p>
                     </div>
                 </div>
 
+                <!-- FRANJAS PUNTUALES Y ORGANIZACIÓN QUIÉN / CUÁNDO -->
                 <div class="border-t border-[#E3F3EE] pt-6 space-y-4">
                     <div>
-                        <h3 class="text-base font-extrabold text-[#0B2442]">Franjas puntuales y bloqueos de agenda (08:00 - 18:00)</h3>
-                        <p class="text-xs text-[#0B2442]/65">Registra o ajusta manualmente horarios específicos en cualquier día dentro de 08:00 - 18:00.</p>
+                        <h3 class="text-base font-extrabold text-[#0B2442]">Franjas puntuales y ocupación de agenda (08:00 - 18:00)</h3>
+                        <p class="text-xs text-[#0B2442]/65">Consulta de forma organizada quién tiene ocupado cada horario y cuándo aplica, además de registrar ajustes puntuales.</p>
                     </div>
 
                     <form onsubmit="guardarFranjaAgenda(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
@@ -303,23 +305,23 @@
                         <div>
                             <label for="agenda-estado" class="block text-xs font-semibold text-[#0B2442] mb-1">Estado</label>
                             <select id="agenda-estado" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                                <option value="Bloqueado">Bloqueado</option>
                                 <option value="Ocupado">Ocupado</option>
+                                <option value="Bloqueado">Bloqueado</option>
                                 <option value="Reservado">Reservado</option>
                                 <option value="Disponible">Disponible</option>
                             </select>
                         </div>
                         <div>
                             <label for="agenda-nota" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante / nota</label>
-                            <input id="agenda-nota" type="text" placeholder="Nombre o sugerencia de cambio" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <input id="agenda-nota" type="text" placeholder="Nombre del consultante o motivo" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <button type="submit" class="bg-[#0B2442] hover:bg-[#00838F] text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
                             Guardar horario
                         </button>
                     </form>
 
-                    <div id="pro-agenda-container" class="space-y-3">
-                        <p class="text-xs text-[#0B2442]/65">Cargando franjas puntuales...</p>
+                    <div id="pro-agenda-container" class="space-y-4">
+                        <p class="text-xs text-[#0B2442]/65">Cargando ocupación y franjas puntuales...</p>
                     </div>
                 </div>
             </div>
@@ -503,7 +505,7 @@
 
                     <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <h3 class="text-sm font-extrabold text-[#0B2442]">Agenda y disponibilidad por profesional</h3>
+                            <h3 class="text-sm font-extrabold text-[#0B2442]">Agenda y ocupación por profesional</h3>
                             <select id="admin-agenda-psi-filter" onchange="renderAdminAgendaByPsychologist()" class="bg-white border border-[#E3F3EE] rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-[#00838F]">
                                 <option value="">Todos los profesionales</option>
                             </select>
@@ -1513,7 +1515,7 @@
             } else {
                 adminTabBtn.classList.add('hidden');
                 roleKicker.textContent = 'Espacio clínico profesional';
-                welcomeSub.textContent = 'Gestiona citas, registro de sesión e historia clínica, agenda recurrente en cualquier día (08:00 - 18:00), consentimientos y correos.';
+                welcomeSub.textContent = 'Gestiona citas, registro de sesión e historia clínica, asignación y ocupación de citas (08:00 - 18:00), consentimientos y correos.';
             }
             syncAuthUiState(hasSession);
         }
@@ -1542,6 +1544,8 @@
                 populateRecConsultantesSelect();
                 syncEndTimePreview();
                 syncBlockedDaysState();
+                renderWeeklyAvailability();
+                renderScheduleSlots();
             } else if (tabName === 'sesion') {
                 populateEvolutionSelect();
                 renderEvolucionCaso();
@@ -1904,8 +1908,9 @@
                         idx,
                         fecha: slot.fecha || '',
                         hora: slot.hora || '',
-                        estado: slot.estado || 'Bloqueado',
-                        nota: slot.nota || row.nombre_consultante || row.codigo_caso || '',
+                        estado: slot.estado || 'Ocupado',
+                        consultante: slot.consultante || row.nombre_consultante || '',
+                        nota: slot.nota || slot.consultante || row.nombre_consultante || row.codigo_caso || '',
                         psicologo_id: row.psicologo_id || '',
                         psicologo_nombre: row.psicologo_nombre || ''
                     });
@@ -1927,6 +1932,7 @@
                     fecha: fechaStr,
                     hora: horaStr,
                     estado: a.status || 'Disponible',
+                    consultante: a.patient_name || a.patient_email || '',
                     nota: a.notes || a.codigo_caso || a.patient_email || '',
                     psicologo_id: a.psychologist_id || '',
                     psicologo_nombre: prof?.nombre_completo || ''
@@ -2057,7 +2063,7 @@
                 const ownerIds = getCurrentPsychologistOwnerIds();
                 if (!ownerIds.length) {
                     weeklyAvailabilityRows = [];
-                    container.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Tu perfil aún no está vinculado a un registro en <code>psicologos</code> para guardar asignaciones recurrentes.</p>';
+                    container.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Tu perfil aún no está vinculado a un registro en <code>psicologos</code> para guardar asignaciones y ocupaciones.</p>';
                     return;
                 }
                 query = ownerIds.length === 1
@@ -2080,6 +2086,7 @@
             }));
 
             renderWeeklyAvailability();
+            renderScheduleSlots();
         }
 
         function hasWeeklyConflict({ psicologoId, diaSemana, rawHora, excludeId = null }) {
@@ -2117,7 +2124,7 @@
             if (!container) return;
 
             if (!weeklyAvailabilityRows.length) {
-                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay horarios recurrentes bloqueados o asignados a consultantes.</p>';
+                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay citas asignadas ni horarios ocupados.</p>';
                 return;
             }
 
@@ -2128,21 +2135,23 @@
                 const rangoHora = horaFin && horaFin !== horaInicio ? `${horaInicio} - ${horaFin}` : horaInicio;
                 const isLocked = row.activo !== false;
                 const safeId = escapeHtml(row.id);
-                const detalleAsignacion = row.consultante_asignado || row.nota_asignacion || '';
+                const consultanteNombre = row.consultante_asignado || 'Consultante por confirmar';
+                const observacion = row.nota_asignacion || '';
 
                 return `
                     <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                            <span class="font-extrabold text-[#0B2442]">Todos los ${escapeHtml(diaLabel)}</span>
+                            <span class="font-extrabold text-[#0B2442]">${escapeHtml(consultanteNombre)}</span>
+                            <span class="text-xs font-semibold text-[#0B2442]/80">· Todos los ${escapeHtml(diaLabel)}</span>
                             <span class="font-semibold text-[#00838F]">${escapeHtml(rangoHora)}</span>
                             <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isLocked ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#E3F3EE] text-[#009A84]'}">
-                                ${isLocked ? 'Bloqueado y asignado' : 'Liberado'}
+                                ${isLocked ? 'Ocupado y bloqueado' : 'Liberado'}
                             </span>
-                            ${detalleAsignacion ? `<span class="text-xs font-semibold text-[#0B2442]">· ${escapeHtml(detalleAsignacion)}</span>` : ''}
+                            ${observacion ? `<span class="text-xs text-[#0B2442]/70">· ${escapeHtml(observacion)}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="toggleDisponibilidadSemanal('${safeId}', ${!isLocked})" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                                ${isLocked ? 'Liberar horario' : 'Bloquear horario'}
+                                ${isLocked ? 'Liberar horario' : 'Ocupar horario'}
                             </button>
                             <button type="button" onclick="eliminarDisponibilidadSemanal('${safeId}')" class="bg-white hover:bg-red-50 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
                                 Eliminar
@@ -2171,7 +2180,7 @@
             event.preventDefault();
             const primaryOwnerId = currentPsychologistRow?.id || proUser?.id;
             if (!primaryOwnerId) {
-                showProToast('No se encontró una ficha vinculada para guardar el bloqueo recurrente.', true);
+                showProToast('No se encontró una ficha vinculada para guardar la asignación.', true);
                 return;
             }
 
@@ -2212,12 +2221,15 @@
             if (conflict) {
                 const diaNombre = DIAS_SEMANA_LABELS[diaSemana] || diaSemana;
                 const asignado = conflict.consultante_asignado || conflict.nota_asignacion || 'otro registro';
-                showProToast(`Choque de horario: los ${diaNombre} a las ${formatTimeShort(horaInicio)} ya están asignados/bloqueados (${asignado}).`, true);
+                showProToast(`Choque de horario: los ${diaNombre} a las ${formatTimeShort(horaInicio)} ya están ocupados por ${asignado}.`, true);
                 return;
             }
 
+            const diaLabel = DIAS_SEMANA_LABELS[diaSemana] || `Día ${diaSemana}`;
+            const ocupacionClave = `dia:${diaSemana}|hora:${horaInicio}-${horaFin}|consultante:${consultante.toLowerCase()}`;
             const resumenNota = [
                 `Consultante: ${consultante}`,
+                `Cuándo: ${diaLabel} ${horaInicio} - ${horaFin}`,
                 nota
             ].filter(Boolean).join(' · ');
 
@@ -2230,34 +2242,66 @@
                     hora_fin: horaFin,
                     activo: true,
                     consultante_asignado: consultante,
-                    nota_asignacion: resumenNota
+                    nota_asignacion: resumenNota,
+                    ocupacion_clave: ocupacionClave
                 });
 
             if (error) {
-                const { error: fallbackErr } = await supabaseClient
+                const { error: midErr } = await supabaseClient
                     .from('disponibilidad_psicologos')
                     .insert({
                         psicologo_id: primaryOwnerId,
                         dia_semana: diaSemana,
                         hora_inicio: horaInicio,
                         hora_fin: horaFin,
-                        activo: true
+                        activo: true,
+                        consultante_asignado: consultante,
+                        nota_asignacion: resumenNota
                     });
-                if (fallbackErr) {
-                    showProToast(`No se pudo guardar el bloqueo recurrente (${fallbackErr.message}).`, true);
-                    return;
+                if (midErr) {
+                    const { error: fallbackErr } = await supabaseClient
+                        .from('disponibilidad_psicologos')
+                        .insert({
+                            psicologo_id: primaryOwnerId,
+                            dia_semana: diaSemana,
+                            hora_inicio: horaInicio,
+                            hora_fin: horaFin,
+                            activo: true
+                        });
+                    if (fallbackErr) {
+                        showProToast(`No se pudo guardar la asignación (${fallbackErr.message}).`, true);
+                        return;
+                    }
                 }
             }
 
-            if (syncCita && selectedConsultant.hcId) {
-                const matchedAppt = proAppointments.find((a) => String(a.id) === String(selectedConsultant.hcId));
+            if (syncCita) {
+                const matchedAppt = selectedConsultant.hcId
+                    ? proAppointments.find((a) => String(a.id) === String(selectedConsultant.hcId))
+                    : proAppointments.find((a) => String(a.nombre_consultante || '').trim().toLowerCase() === consultante.toLowerCase());
+
                 if (matchedAppt) {
                     const nextDateIso = getNextWeekdayDateIso(diaSemana, horaInicio);
+                    const prevDet = (matchedAppt.detalle_clinico_json && typeof matchedAppt.detalle_clinico_json === 'object')
+                        ? matchedAppt.detalle_clinico_json
+                        : {};
                     await supabaseClient
                         .from('historias_clinicas')
                         .update({
                             fecha_sesion: nextDateIso,
                             hora_sesion: horaInicio,
+                            detalle_clinico_json: {
+                                ...prevDet,
+                                asignacion_consulta: {
+                                    consultante,
+                                    dia_semana: diaSemana,
+                                    dia_nombre: diaLabel,
+                                    hora_inicio: horaInicio,
+                                    hora_fin: horaFin,
+                                    fecha_proxima: nextDateIso,
+                                    solo_en_horario_asignado: true
+                                }
+                            },
                             actualizado_en: new Date().toISOString()
                         })
                         .eq('id', matchedAppt.id);
@@ -2266,7 +2310,7 @@
 
             document.getElementById('rec-nota').value = '';
             await cargarDatosProfesional();
-            showProToast(`Horario recurrente (${horaInicio} - ${horaFin}) asignado y bloqueado para ${consultante}.`);
+            showProToast(`Cita asignada y ocupada (${diaLabel} ${horaInicio} - ${horaFin}) para ${consultante}.`);
         }
 
         async function toggleDisponibilidadSemanal(id, nextActivo) {
@@ -2274,7 +2318,7 @@
             if (currentRow && !nextActivo && currentRow.activo !== false) {
                 const asignado = currentRow.consultante_asignado || currentRow.nota_asignacion || 'un consultante';
                 const diaNombre = DIAS_SEMANA_LABELS[Number(currentRow.dia_semana)] || '';
-                const ok = confirm(`Este horario recurrente (${diaNombre} ${formatTimeShort(currentRow.hora_inicio)}) está bloqueado y asignado a ${asignado}. ¿Deseas liberarlo?`);
+                const ok = confirm(`Este horario (${diaNombre} ${formatTimeShort(currentRow.hora_inicio)}) está ocupado y asignado a ${asignado}. ¿Deseas liberarlo?`);
                 if (!ok) return;
             }
             if (currentRow && nextActivo) {
@@ -2296,7 +2340,7 @@
                     excludeId: currentRow.id
                 });
                 if (conflict) {
-                    showProToast('Ya existe otro bloqueo recurrente activo en ese mismo día y hora.', true);
+                    showProToast('Ya existe otra ocupación activa en ese mismo día y hora.', true);
                     return;
                 }
             }
@@ -2310,19 +2354,19 @@
                 .eq('id', id);
 
             if (error) {
-                showProToast(`No se pudo actualizar la asignación (${error.message}).`, true);
+                showProToast(`No se pudo actualizar la ocupación (${error.message}).`, true);
                 return;
             }
 
             await cargarDatosProfesional();
-            showProToast(nextActivo ? 'Horario bloqueado y asignado.' : 'Horario liberado.');
+            showProToast(nextActivo ? 'Horario ocupado y bloqueado.' : 'Horario liberado.');
         }
 
         async function eliminarDisponibilidadSemanal(id) {
             const currentRow = weeklyAvailabilityRows.find((r) => String(r.id) === String(id));
             if (currentRow && currentRow.activo !== false) {
                 const asignado = currentRow.consultante_asignado || currentRow.nota_asignacion || 'un consultante';
-                const ok = confirm(`¿Seguro que deseas eliminar la asignación recurrente de ${asignado} (${formatTimeShort(currentRow.hora_inicio)})?`);
+                const ok = confirm(`¿Seguro que deseas eliminar la asignación y ocupación de ${asignado} (${formatTimeShort(currentRow.hora_inicio)})?`);
                 if (!ok) return;
             }
 
@@ -2337,7 +2381,7 @@
             }
 
             await cargarDatosProfesional();
-            showProToast('Asignación recurrente eliminada.');
+            showProToast('Asignación y ocupación eliminada.');
         }
 
         async function cargarDatosAdmin() {
@@ -2564,10 +2608,10 @@
                     const extra = w.consultante_asignado ? ` · ${w.consultante_asignado}` : '';
                     return `<div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
                         <span><strong>${escapeHtml(w.psicologo_nombre || '')}</strong> · Todos los ${escapeHtml(dia)} · <span class="text-[#00838F] font-semibold">${escapeHtml(formatTimeShort(w.hora_inicio))}</span>${escapeHtml(extra)}</span>
-                        <span class="px-2 py-0.5 rounded-full font-semibold ${w.activo !== false ? 'bg-amber-100 text-amber-900' : 'bg-[#E3F3EE] text-[#009A84]'}">${w.activo !== false ? 'Bloqueado' : 'Libre'}</span>
+                        <span class="px-2 py-0.5 rounded-full font-semibold ${w.activo !== false ? 'bg-amber-100 text-amber-900' : 'bg-[#E3F3EE] text-[#009A84]'}">${w.activo !== false ? 'Ocupado' : 'Libre'}</span>
                     </div>`;
                 }).join('')
-                : '<p class="text-xs text-[#0B2442]/65">Sin asignaciones recurrentes para este filtro.</p>';
+                : '<p class="text-xs text-[#0B2442]/65">Sin asignaciones para este filtro.</p>';
 
             const slotsHtml = filteredSlots.length
                 ? filteredSlots.slice(0, 12).map((s) => `<div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
@@ -2578,7 +2622,7 @@
 
             container.innerHTML = `
                 <div class="space-y-1.5">
-                    <p class="text-[11px] font-bold uppercase text-[#0B2442]/60">Asignaciones recurrentes</p>
+                    <p class="text-[11px] font-bold uppercase text-[#0B2442]/60">Asignaciones y ocupaciones de citas</p>
                     <div class="space-y-1.5">${weeklyHtml}</div>
                 </div>
                 <div class="space-y-1.5 pt-2">
@@ -3479,7 +3523,7 @@
                     ? targetAppt.detalle_clinico_json
                     : {};
                 const currentDisp = Array.isArray(currentDet.disponibilidad) ? currentDet.disponibilidad : [];
-                currentDisp.push({ fecha, hora, estado, nota });
+                currentDisp.push({ fecha, hora, estado, consultante: nota, nota });
 
                 const { error } = await supabaseClient
                     .from('historias_clinicas')
@@ -3517,21 +3561,51 @@
 
         function renderScheduleSlots() {
             const container = document.getElementById('pro-agenda-container');
-            if (!proScheduleSlots.length) {
-                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay franjas puntuales registradas.</p>';
-                return;
-            }
+            if (!container) return;
 
-            container.innerHTML = proScheduleSlots.map((slot) => `
-                <div class="border border-[#E3F3EE] bg-[#F4F9F7] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-extrabold text-[#0B2442]">${escapeHtml(slot.fecha || 'Sin fecha')}</span>
-                        <span class="font-semibold text-[#00838F]">${escapeHtml(slot.hora || '')}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-[#E3F3EE] text-[#0B2442]">${escapeHtml(slot.estado || '')}</span>
-                        ${slot.nota ? `<span class="text-[#0B2442]/75">· ${escapeHtml(slot.nota)}</span>` : ''}
+            const activeOccupations = weeklyAvailabilityRows.filter((w) => w.activo !== false);
+
+            const quienesCuandoHtml = activeOccupations.length
+                ? activeOccupations.map((w) => {
+                    const dia = DIAS_SEMANA_LABELS[Number(w.dia_semana)] || `Día ${w.dia_semana}`;
+                    const inicio = formatTimeShort(w.hora_inicio);
+                    const fin = w.hora_fin ? formatTimeShort(w.hora_fin) : '';
+                    const rango = fin && fin !== inicio ? `${inicio} - ${fin}` : inicio;
+                    const quien = w.consultante_asignado || w.nota_asignacion || 'Consultante asignado';
+                    return `
+                        <div class="bg-white border border-[#E3F3EE] rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E3F3EE] text-[#00838F]">Quién: ${escapeHtml(quien)}</span>
+                                <span class="font-bold text-[#0B2442]">Cuándo: Todos los ${escapeHtml(dia)} · ${escapeHtml(rango)}</span>
+                            </div>
+                            <span class="text-xs font-semibold text-[#009A84]">Acceso habilitado en su día y horario</span>
+                        </div>
+                    `;
+                }).join('')
+                : '<p class="text-xs text-[#0B2442]/65">No hay ocupaciones recurrentes activas en este momento.</p>';
+
+            const punctualHtml = proScheduleSlots.length
+                ? proScheduleSlots.map((slot) => `
+                    <div class="border border-[#E3F3EE] bg-[#F4F9F7] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-extrabold text-[#0B2442]">Cuándo: ${escapeHtml(slot.fecha || 'Sin fecha')} · ${escapeHtml(slot.hora || '')}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-[#E3F3EE] text-[#0B2442]">${escapeHtml(slot.estado || '')}</span>
+                            ${slot.nota ? `<span class="text-[#0B2442]/80">· Quién / detalle: <strong>${escapeHtml(slot.nota)}</strong></span>` : ''}
+                        </div>
                     </div>
+                `).join('')
+                : '<p class="text-xs text-[#0B2442]/65">Aún no hay franjas puntuales registradas.</p>';
+
+            container.innerHTML = `
+                <div class="bg-[#F4F9F7] border border-[#00838F]/20 rounded-2xl p-4 space-y-2.5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#00838F]">Organización de ocupaciones asignadas (Quién y Cuándo)</p>
+                    <div class="space-y-2">${quienesCuandoHtml}</div>
                 </div>
-            `).join('');
+                <div class="space-y-2">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#0B2442]/65">Franjas puntuales registradas</p>
+                    <div class="space-y-2">${punctualHtml}</div>
+                </div>
+            `;
         }
 
         function irASesionConsultante(idStr) {

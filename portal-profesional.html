@@ -670,16 +670,6 @@
                     </div>
                 </div>
 
-                <div id="caso-seccion-registro-sesion" class="hidden bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">4. Registro de sesión: instrumentos aplicados y chat</p>
-                        <span id="caso-registro-fecha-cierre" class="text-[11px] font-semibold text-[#0B2442]/60"></span>
-                    </div>
-                    <div id="caso-registro-sesion-body" class="space-y-3">
-                        <p class="text-xs text-[#0B2442]/65">Cargando registro de sesión...</p>
-                    </div>
-                </div>
-
                 <label class="flex items-center gap-2 text-xs font-semibold text-[#0B2442] cursor-pointer">
                     <input id="caso-notificar" type="checkbox" checked class="w-4 h-4 accent-[#009A84] rounded">
                     <span>Enviar notificación por correo al consultante y a coordinación al guardar</span>
@@ -1182,8 +1172,6 @@
         async function cargarPerfilProfesional() {
             if (!proUser) return null;
 
-            const emailClean = String(proUser.email || '').trim().toLowerCase();
-
             const { data: byId } = await supabaseClient
                 .from('perfiles')
                 .select('id, email, rol, nombre_completo')
@@ -1192,40 +1180,21 @@
 
             if (byId) return byId;
 
-            if (emailClean) {
+            if (proUser.email) {
                 const { data: byEmail } = await supabaseClient
                     .from('perfiles')
                     .select('id, email, rol, nombre_completo')
-                    .ilike('email', emailClean)
+                    .ilike('email', proUser.email.trim())
                     .maybeSingle();
                 if (byEmail) return byEmail;
             }
 
-            if (emailClean === COORDINACION_EMAIL) {
-                return {
-                    id: proUser.id,
-                    email: proUser.email,
-                    rol: 'admin',
-                    nombre_completo: proUser.user_metadata?.nombre_completo || proUser.user_metadata?.full_name || 'Administración Serena Mente'
-                };
-            }
-
-            const { data: psiMatch } = await supabaseClient
-                .from('psicologos')
-                .select('id, perfil_id, nombre, email, activo')
-                .or(`perfil_id.eq.${proUser.id}${emailClean ? `,email.ilike.${emailClean}` : ''}`)
-                .maybeSingle();
-
-            if (psiMatch && psiMatch.activo !== false) {
-                return {
-                    id: proUser.id,
-                    email: proUser.email,
-                    rol: 'psicologo',
-                    nombre_completo: psiMatch.nombre || proUser.user_metadata?.nombre_completo || 'Profesional'
-                };
-            }
-
-            return null;
+            return {
+                id: proUser.id,
+                email: proUser.email,
+                rol: 'psicologo',
+                nombre_completo: proUser.user_metadata?.nombre_completo || proUser.user_metadata?.full_name || 'Profesional'
+            };
         }
 
         async function enterProDashboard() {
@@ -1233,33 +1202,16 @@
                 syncAuthUiState(false);
                 return;
             }
+            syncAuthUiState(true);
 
             proProfile = await cargarPerfilProfesional();
             const emailLower = String(proUser.email || proProfile?.email || '').trim().toLowerCase();
             const rolLower = String(proProfile?.rol || '').trim().toLowerCase();
-            const adminRoles = ['admin', 'administrador', 'coordinacion'];
-            const proRoles = ['psicologo', 'psicóloga', 'profesional'];
+            isAdminUser = emailLower === COORDINACION_EMAIL || rolLower === 'admin';
 
-            isAdminUser = emailLower === COORDINACION_EMAIL || adminRoles.includes(rolLower);
-            const hasAuthorizedRole = isAdminUser || proRoles.includes(rolLower);
-
-            if (!proProfile || !hasAuthorizedRole) {
-                isAdminUser = false;
-                proProfile = null;
-                try {
-                    await supabaseClient.auth.signOut();
-                } catch (_) {}
-                proUser = null;
-                syncAuthUiState(false);
-                showProToast('Tu cuenta no tiene permisos de administrador ni de profesional en el portal.', true);
-                return;
-            }
-
-            syncAuthUiState(true);
             applyRoleUiMode();
 
             if (!isAdminUser) {
-                adminPsychologists = [];
                 switchProTab('citas');
             }
 
@@ -1297,14 +1249,6 @@
                 apptSlotsQuery = apptSlotsQuery.eq('psychologist_id', proUser.id);
             }
 
-            const profilesQuery = isAdminUser
-                ? supabaseClient.from('perfiles').select('id, nombre_completo, email, rol')
-                : supabaseClient.from('perfiles').select('id, nombre_completo, email, rol').eq('id', proUser.id);
-
-            const psiQuery = isAdminUser
-                ? supabaseClient.from('psicologos').select('*').order('orden', { ascending: true }).order('id', { ascending: true })
-                : supabaseClient.from('psicologos').select('id, perfil_id, nombre, email, area, activo').or(`perfil_id.eq.${proUser.id}${proUser?.email ? `,email.ilike.${String(proUser.email).trim().toLowerCase()}` : ''}`);
-
             const [
                 { data: hcRows, error: hcErr },
                 { data: profiles },
@@ -1313,21 +1257,27 @@
                 { data: psiRows }
             ] = await Promise.all([
                 hcQuery,
-                profilesQuery,
+                supabaseClient
+                    .from('perfiles')
+                    .select('id, nombre_completo, email, rol'),
                 supabaseClient
                     .from('informed_consents')
                     .select('*')
                     .order('signed_at', { ascending: false })
                     .limit(100),
                 apptSlotsQuery,
-                psiQuery
+                supabaseClient
+                    .from('psicologos')
+                    .select('*')
+                    .order('orden', { ascending: true })
+                    .order('id', { ascending: true })
             ]);
 
             allProfilesList = profiles || [];
-            const accessiblePsychologists = psiRows || [];
-            adminPsychologists = isAdminUser ? accessiblePsychologists : [];
+            const allPsychologists = psiRows || [];
+            adminPsychologists = allPsychologists;
 
-            currentPsychologistRow = accessiblePsychologists.find((p) => {
+            currentPsychologistRow = allPsychologists.find((p) => {
                 const samePerfil = proUser?.id && String(p.perfil_id || '') === String(proUser.id);
                 const sameEmail = proUser?.email && String(p.email || '').trim().toLowerCase() === String(proUser.email).trim().toLowerCase();
                 return samePerfil || sameEmail;
@@ -1578,10 +1528,6 @@
         }
 
         async function cargarDatosAdmin() {
-            if (!isAdminUser) {
-                adminPsychologists = [];
-                return;
-            }
             const psiContainer = document.getElementById('admin-psychologists-container');
 
             const [
@@ -1850,7 +1796,7 @@
             });
 
             proAppointments.forEach((a) => {
-                const estado = String(a.estado_pago || 'Pendiente');
+                const estado = String(a.estado_pago || 'Pendiente').trim();
                 if (pagoFilter && estado !== pagoFilter) return;
 
                 const matchedPsi = (a.psicologo_id && psiByPerfil.get(String(a.psicologo_id)))
@@ -2318,11 +2264,12 @@
         function renderAppointmentsTable() {
             const container = document.getElementById('pro-appointments-container');
             const query = (document.getElementById('pro-search')?.value || '').trim().toLowerCase();
-            const pagoFilter = document.getElementById('pro-filter-pago')?.value || '';
-            const tipoFilter = document.getElementById('pro-filter-tipo')?.value || '';
+            const pagoFilter = (document.getElementById('pro-filter-pago')?.value || '').trim();
+            const tipoFilter = (document.getElementById('pro-filter-tipo')?.value || '').trim();
 
             const filtered = proAppointments.filter((a) => {
-                if (pagoFilter && (a.estado_pago || 'Pendiente') !== pagoFilter) {
+                const estadoPagoRow = String(a.estado_pago || 'Pendiente').trim();
+                if (pagoFilter && estadoPagoRow !== pagoFilter) {
                     return false;
                 }
                 if (tipoFilter && normalizeOrientationLabel(a.tipo_caso) !== tipoFilter) {
@@ -2336,7 +2283,7 @@
                     a.telefono_consultante,
                     a.tipo_caso,
                     a.psicologo_nombre,
-                    a.estado_pago
+                    estadoPagoRow
                 ].filter(Boolean).join(' ').toLowerCase();
                 return hay.includes(query);
             });
@@ -2357,7 +2304,7 @@
                 const fecha = escapeHtml(appt.fecha_sesion || 'Por confirmar');
                 const hora = escapeHtml(appt.hora_sesion || '');
                 const tipo = escapeHtml(normalizeOrientationLabel(appt.tipo_caso));
-                const pagoActual = escapeHtml(appt.estado_pago || 'Pendiente');
+                const pagoActual = escapeHtml(String(appt.estado_pago || 'Pendiente').trim());
                 const tieneConsent = Boolean(appt.consentimiento_firmado || appt.consentimiento_aceptado);
                 const tieneHcCompleta = Boolean(
                     appt.discurso_relato || appt.observacion_clinica || appt.documento_o_nit || appt.edad_o_cargo
@@ -2446,8 +2393,6 @@
             }).join('');
         }
 
-        let activeRoomUrl = '';
-
         function openConsultationRoom(idStr) {
             const appt = proAppointments.find((a) => String(a.id) === String(idStr));
             if (!appt) {
@@ -2480,16 +2425,19 @@
             const wrap = document.getElementById('sala-consulta-frame-wrap');
             if (wrap) wrap.innerHTML = '';
             if (modal) modal.classList.add('hidden');
-            activeRoomUrl = '';
         }
 
         async function copiarEnlaceSalaConsulta() {
-            if (!activeRoomUrl) return;
-            try {
-                await navigator.clipboard.writeText(activeRoomUrl);
-                showProToast('Enlace de sala copiado.');
-            } catch (_) {
-                showProToast(activeRoomUrl);
+            const modal = document.getElementById('modal-sala-consulta');
+            const metaText = document.getElementById('sala-consulta-meta')?.textContent || '';
+            const fallbackUrl = metaText || window.location.href;
+            if (modal && !modal.classList.contains('hidden')) {
+                try {
+                    await navigator.clipboard.writeText(fallbackUrl);
+                    showProToast('Información de sala copiada.');
+                } catch (_) {
+                    showProToast(fallbackUrl);
+                }
             }
         }
 
@@ -2573,8 +2521,6 @@
                 document.getElementById('caso-discurso-relato').value = '';
                 document.getElementById('caso-observacion').value = '';
                 document.getElementById('caso-notificar').checked = true;
-                const regSecNew = document.getElementById('caso-seccion-registro-sesion');
-                if (regSecNew) regSecNew.classList.add('hidden');
             } else {
                 const appt = proAppointments.find((a) => String(a.id) === String(idStr));
                 if (!appt) return;
@@ -2601,14 +2547,6 @@
                 document.getElementById('caso-discurso-relato').value = appt.discurso_relato || appt.discurso || '';
                 document.getElementById('caso-observacion').value = appt.observacion_clinica || '';
                 document.getElementById('caso-notificar').checked = true;
-
-                const regSec = document.getElementById('caso-seccion-registro-sesion');
-                const regBody = document.getElementById('caso-registro-sesion-body');
-                if (regSec && regBody) {
-                    regSec.classList.remove('hidden');
-                    regBody.innerHTML = '<p class="text-xs text-[#0B2442]/65">Cargando registro de sesión...</p>';
-                    cargarRegistroSesionEnHistoria(appt.id, regBody);
-                }
             }
 
             modal.classList.remove('hidden');
@@ -2624,7 +2562,8 @@
             const existingId = document.getElementById('caso-id').value.trim();
             const tipoCaso = normalizeOrientationLabel(document.getElementById('caso-tipo').value);
             const codigo = document.getElementById('caso-codigo').value.trim().toUpperCase();
-            const fechaSesion = document.getElementById('caso-fecha').value || null;
+            const fechaRaw = document.getElementById('caso-fecha').value.trim();
+            const fechaSesion = fechaRaw || null;
             const horaSesion = document.getElementById('caso-hora').value.trim() || null;
             const estadoPago = document.getElementById('caso-estado-pago').value || 'Pendiente';
             const nombreConsultante = document.getElementById('caso-nombre-consultante').value.trim();
@@ -2959,17 +2898,7 @@
                     <h4 class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/65">Historial de evolución</h4>
                     ${notasHtml}
                 </div>
-                <div class="bg-white border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Instrumentos aplicados y chat de sesión</h4>
-                    <div id="evo-registro-sesion-body">
-                        <p class="text-xs text-[#0B2442]/65">Cargando registro de sesión...</p>
-                    </div>
-                </div>
             `;
-            const evoRegEl = document.getElementById('evo-registro-sesion-body');
-            if (evoRegEl) {
-                cargarRegistroSesionEnHistoria(appt.id, evoRegEl);
-            }
         }
 
         async function guardarNotaEvolucion(event) {
@@ -3186,137 +3115,57 @@
         async function cargarRegistroSesionEnHistoria(historiaId, contenedorEl) {
             if (!historiaId || !contenedorEl) return;
 
-            const apptLocal = proAppointments.find((a) => String(a.id) === String(historiaId)) || null;
-            const regGuardado = (apptLocal?.registro_sesion && typeof apptLocal.registro_sesion === 'object')
-                ? apptLocal.registro_sesion
-                : {};
+            const { data: mensajes, error } = await supabaseClient
+                .from('mensajes_sesion')
+                .select('id, remitente_rol, remitente_email, contenido, creado_en')
+                .eq('historia_id', historiaId)
+                .order('creado_en', { ascending: true });
 
-            const fechaCierreEl = document.getElementById('caso-registro-fecha-cierre');
-            if (fechaCierreEl) {
-                fechaCierreEl.textContent = regGuardado.fecha_cierre
-                    ? `Archivado en HC: ${new Date(regGuardado.fecha_cierre).toLocaleString('es-CO')}`
-                    : '';
-            }
-
-            const [
-                { data: mensajes, error },
-                { data: appsPruebas }
-            ] = await Promise.all([
-                supabaseClient
-                    .from('mensajes_sesion')
-                    .select('id, remitente_rol, remitente_email, contenido, creado_en')
-                    .eq('historia_id', historiaId)
-                    .order('creado_en', { ascending: true }),
-                supabaseClient
-                    .from('aplicaciones_pruebas')
-                    .select('id, titulo_prueba, area_enfoque, preguntas_json, respuestas_json, estado, creado_en, completado_en')
-                    .eq('historia_id', historiaId)
-                    .order('creado_en', { ascending: true })
-            ]);
-
-            if (error && !regGuardado.mensajes && !regGuardado.instrumentos_aplicados && !(appsPruebas && appsPruebas.length)) {
+            if (error) {
                 contenedorEl.innerHTML = `<p class="text-xs text-red-600">Error cargando registro de sesión: ${escapeHtml(error.message)}</p>`;
                 return;
             }
 
             const chatNormal = [];
             const resultadosPruebas = [];
-            const seenPruebas = new Set();
-            const seenMensajes = new Set();
 
-            const pushPruebaUnica = (fecha, detalle) => {
-                const detLimpio = String(detalle || '').trim();
-                if (!detLimpio) return;
-                const key = `${detLimpio}`;
-                if (seenPruebas.has(key)) return;
-                seenPruebas.add(key);
-                resultadosPruebas.push({ fecha: fecha || new Date().toISOString(), detalle: detLimpio });
-            };
-
-            const pushMensajeUnico = (rol, autor, contenido, fecha) => {
-                const txt = String(contenido || '').trim();
-                if (!txt) return;
-                const key = `${rol}|${txt}|${fecha || ''}`;
-                if (seenMensajes.has(key)) return;
-                seenMensajes.add(key);
-                chatNormal.push({
-                    remitente_rol: rol,
-                    autor: autor || (rol === 'psicologo' ? 'Profesional' : 'Consultante'),
-                    contenido: txt,
-                    creado_en: fecha || null
-                });
-            };
-
-            if (Array.isArray(regGuardado.instrumentos_aplicados)) {
-                regGuardado.instrumentos_aplicados.forEach((p) => {
-                    pushPruebaUnica(p.fecha || regGuardado.fecha_cierre, p.detalle);
-                });
-            }
-            if (Array.isArray(regGuardado.mensajes)) {
-                regGuardado.mensajes.forEach((m) => {
-                    pushMensajeUnico(m.rol || m.remitente_rol, m.autor, m.contenido, m.fecha || m.creado_en);
-                });
-            }
-
-            (mensajes || []).forEach((m) => {
+            (mensajes || []).forEach(m => {
                 const txt = String(m.contenido || '');
                 if (txt.startsWith('[INSTRUMENTO_ACTIVO]:')) return;
                 if (txt.startsWith('[RESULTADO_INSTRUMENTO]:')) {
-                    pushPruebaUnica(m.creado_en, txt.replace('[RESULTADO_INSTRUMENTO]:', '').trim());
+                    resultadosPruebas.push({
+                        fecha: m.creado_en,
+                        detalle: txt.replace('[RESULTADO_INSTRUMENTO]:', '').trim()
+                    });
                     return;
                 }
-                pushMensajeUnico(
-                    m.remitente_rol,
-                    m.remitente_rol === 'psicologo' ? (apptLocal?.psicologo_nombre || 'Profesional') : (apptLocal?.nombre_consultante || 'Consultante'),
-                    txt,
-                    m.creado_en
-                );
-            });
-
-            (appsPruebas || []).forEach((ap) => {
-                const resp = ap.respuestas_json || {};
-                const pregs = Array.isArray(ap.preguntas_json) ? ap.preguntas_json : [];
-                if (ap.estado === 'completada' || (resp && Object.keys(resp).length > 0)) {
-                    const puntajeTxt = resp.puntaje_total !== undefined ? ` | Puntaje total: ${resp.puntaje_total}` : '';
-                    let itemsStr = '';
-                    if (Array.isArray(resp.detalle)) {
-                        itemsStr = resp.detalle.join(' ; ');
-                    } else if (pregs.length) {
-                        itemsStr = pregs.map((q, idx) => `P${idx + 1} (${q}): ${resp[idx] ?? resp[`preg_${idx}`] ?? ''}`).join(' ; ');
-                    }
-                    pushPruebaUnica(
-                        ap.completado_en || ap.creado_en,
-                        `${ap.titulo_prueba}${puntajeTxt}${itemsStr ? ' || ' + itemsStr : ''}`
-                    );
-                }
+                chatNormal.push(m);
             });
 
             const htmlPruebas = resultadosPruebas.length
-                ? resultadosPruebas.map((p) => {
+                ? resultadosPruebas.map(p => {
                     const [titulo, itemsRaw] = p.detalle.split('||');
                     const items = itemsRaw
-                        ? itemsRaw.split(';').map((i) => `<li>• ${escapeHtml(i.trim())}</li>`).join('')
+                        ? itemsRaw.split(';').map(i => `<li>• ${escapeHtml(i.trim())}</li>`).join('')
                         : '';
                     return `
-                        <div class="bg-white border border-[#009A84]/30 rounded-xl p-3 space-y-1">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-xs font-bold text-[#0B2442]">${escapeHtml(titulo.trim())}</p>
-                                <span class="text-[10px] font-semibold text-[#00838F]">${p.fecha ? escapeHtml(new Date(p.fecha).toLocaleString('es-CO')) : ''}</span>
-                            </div>
-                            ${items ? `<ul class="text-[11px] text-[#0B2442]/80 space-y-0.5 pt-1 border-t border-[#E3F3EE]">${items}</ul>` : ''}
+                        <div class="bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-xl p-3 space-y-1">
+                            <p class="text-xs font-bold text-[#0B2442]">${escapeHtml((titulo || '').trim())}</p>
+                            <p class="text-[10px] text-[#00838F]">${escapeHtml(new Date(p.fecha).toLocaleString('es-CO'))}</p>
+                            ${items ? `<ul class="text-[11px] text-[#0B2442]/80 space-y-0.5 pt-1">${items}</ul>` : ''}
                         </div>
                     `;
                 }).join('')
-                : '<p class="text-xs text-[#0B2442]/60 bg-white border border-[#E3F3EE] rounded-xl p-3">No se registraron instrumentos aplicados en esta sesión.</p>';
+                : '<p class="text-xs text-[#0B2442]/60">No se aplicaron instrumentos en esta sesión.</p>';
 
             const htmlChat = chatNormal.length
-                ? chatNormal.map((c) => `
-                    <div class="border-b border-[#E3F3EE] last:border-b-0 py-2 text-xs">
+                ? chatNormal.map(c => `
+                    <div class="border-b border-[#E3F3EE] py-2 text-xs">
                         <div class="flex justify-between text-[10px] font-bold text-[#00838F]">
-                            <span>${escapeHtml(c.autor || (c.remitente_rol === 'psicologo' ? 'Profesional' : 'Consultante'))}</span>
-                            <span>${c.creado_en ? escapeHtml(new Date(c.creado_en).toLocaleString('es-CO')) : ''}</span>
+                            <span>${c.remitente_rol === 'psicologo' ? 'Profesional' : 'Consultante'}</span>
+                            <span>${escapeHtml(new Date(c.creado_en).toLocaleString('es-CO'))}</span>
                         </div>
-                        <p class="text-[#0B2442] mt-0.5 whitespace-pre-line">${escapeHtml(c.contenido)}</p>
+                        <p class="text-[#0B2442] mt-0.5">${escapeHtml(c.contenido)}</p>
                     </div>
                 `).join('')
                 : '<p class="text-xs text-[#0B2442]/60">Sin mensajes registrados en esta sesión.</p>';
@@ -3333,7 +3182,7 @@
                         <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#00838F] mb-2">
                             Transcripción del chat de sesión (${chatNormal.length})
                         </h4>
-                        <div class="bg-white border border-[#E3F3EE] rounded-2xl p-3 max-h-64 overflow-y-auto">
+                        <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-3 max-h-72 overflow-y-auto">
                             ${htmlChat}
                         </div>
                     </div>

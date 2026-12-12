@@ -148,14 +148,14 @@
                 <span id="estado-guardado-hc" class="hidden text-[11px] font-semibold text-[#009A84]"></span>
             </div>
 
-            <!-- Grid Videollamada + Chat / Pruebas -->
+            <!-- Grid Videollamada + Chat / Instrumentos / Registro de sesión al lado -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                 <!-- Columna Izquierda: Videollamada (7/12) -->
-                <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
+                <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[640px]">
                     <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
                         <span class="font-semibold">Videollamada en vivo</span>
                     </div>
-                    <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
+                    <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[595px] overflow-hidden">
                         <div id="video-remoto-container" class="w-full h-full"></div>
                         <div id="video-publisher-hidden" class="w-px h-px opacity-0 pointer-events-none overflow-hidden absolute top-0 left-0"></div>
                         <div
@@ -173,14 +173,14 @@
                     </div>
                 </section>
 
-                <!-- Columna Derecha: Chat en vivo + Instrumentos Clínicos (5/12) -->
-                <section class="lg:col-span-5 bg-white rounded-3xl border border-[#E3F3EE] shadow-sm flex flex-col min-h-[480px] lg:min-h-[600px] overflow-hidden">
-                    <div class="flex border-b border-[#E3F3EE] bg-[#F4F9F7] p-1.5 gap-1.5">
+                <!-- Columna Derecha: Chat en vivo + Instrumentos / Pruebas + Registro de sesión (5/12) -->
+                <section class="lg:col-span-5 bg-white rounded-3xl border border-[#E3F3EE] shadow-sm flex flex-col min-h-[500px] lg:min-h-[640px] overflow-hidden">
+                    <div class="flex flex-wrap border-b border-[#E3F3EE] bg-[#F4F9F7] p-1.5 gap-1">
                         <button
                             type="button"
                             id="tab-btn-chat"
                             onclick="cambiarTabLateral('chat')"
-                            class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition"
+                            class="flex-1 min-w-[95px] py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white text-[#0B2442] shadow-sm transition"
                         >
                             Chat de sesión
                         </button>
@@ -188,10 +188,18 @@
                             type="button"
                             id="tab-btn-pruebas"
                             onclick="cambiarTabLateral('pruebas')"
-                            class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative"
+                            class="flex-1 min-w-[115px] py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative"
                         >
                             Instrumentos / Pruebas
-                            <span id="badge-prueba-pendiente" class="hidden ml-1.5 inline-block w-2 h-2 rounded-full bg-[#009A84]"></span>
+                            <span id="badge-prueba-pendiente" class="hidden ml-1 inline-block w-2 h-2 rounded-full bg-[#009A84]"></span>
+                        </button>
+                        <button
+                            type="button"
+                            id="tab-btn-registro"
+                            onclick="cambiarTabLateral('registro')"
+                            class="hidden flex-1 min-w-[105px] py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition"
+                        >
+                            Registro de sesión
                         </button>
                     </div>
 
@@ -199,7 +207,7 @@
                     <div id="panel-lateral-chat" class="flex-1 flex flex-col min-h-0">
                         <div id="chat-aviso-db" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800"></div>
 
-                        <div id="chat-mensajes" class="flex-1 p-4 space-y-3 overflow-y-auto chat-scroll bg-[#F4F9F7]/50 max-h-[430px]">
+                        <div id="chat-mensajes" class="flex-1 p-4 space-y-3 overflow-y-auto chat-scroll bg-[#F4F9F7]/50 max-h-[470px]">
                             <p id="chat-empty-msg" class="text-xs text-center text-[#0B2442]/50 py-6">
                                 Inicio del chat seguro de la sesión. Los mensajes quedan registrados en la historia clínica.
                             </p>
@@ -224,7 +232,7 @@
                     </div>
 
                     <!-- Panel Instrumentos / Pruebas -->
-                    <div id="panel-lateral-pruebas" class="hidden flex-1 flex flex-col p-4 overflow-y-auto chat-scroll space-y-4">
+                    <div id="panel-lateral-pruebas" class="hidden flex-1 flex flex-col p-4 overflow-y-auto chat-scroll max-h-[580px] space-y-4">
                         <div id="pruebas-vista-psicologo" class="hidden space-y-4">
                             <!-- Selector y activación -->
                             <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
@@ -343,36 +351,39 @@ Siempre (3)=3</textarea>
                             </div>
                         </div>
                     </div>
+
+                    <!-- Panel Registro de sesión (exclusivo profesional, al lado de la videollamada) -->
+                    <div id="panel-lateral-registro" class="hidden flex-1 flex flex-col p-4 overflow-y-auto chat-scroll max-h-[580px] space-y-4">
+                        <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#009A84]">Uso exclusivo del profesional</span>
+                                <span id="badge-estructura-registro" class="text-[11px] font-bold text-[#00838F]">Orientación Individual</span>
+                            </div>
+                            <h2 id="titulo-estructura-profesional" class="text-sm font-extrabold text-[#0B2442]">
+                                Registro de Sesión — Orientación Individual
+                            </h2>
+                            <p id="subtitulo-estructura-profesional" class="text-[11px] text-[#0B2442]/70"></p>
+                            <div>
+                                <label for="selector-estructura-profesional" class="block text-[11px] font-semibold text-[#0B2442] mb-1">
+                                    Estructura aplicada:
+                                </label>
+                                <select id="selector-estructura-profesional" onchange="cambiarEstructuraProfesional(this.value)"
+                                    class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs font-semibold text-[#0B2442] focus:outline-none focus:border-[#00838F]">
+                                    <option value="orientacion_individual">Orientación Individual (incluye casos clínicos)</option>
+                                    <option value="organizacional">Psicología Organizacional</option>
+                                    <option value="juridica">Psicología Jurídica</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="aviso-organizacional-reserva" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900">
+                            Proceso de acompañamiento organizacional: este perfil no se expone en los portales públicos de psicólogos registrados, manteniendo aquí su estructura organizacional de sesión.
+                        </div>
+
+                        <div id="campos-registro-profesional" class="space-y-3.5"></div>
+                    </div>
                 </section>
             </div>
-
-            <!-- Sección Exclusiva del Profesional: Registro estructurado por área (oculta para el consultante) -->
-            <section id="panel-registro-profesional" class="hidden bg-white rounded-3xl border border-[#E3F3EE] p-5 sm:p-6 shadow-sm space-y-5">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[#E3F3EE] pb-4">
-                    <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Uso exclusivo del profesional</span>
-                        <h2 id="titulo-estructura-profesional" class="text-lg sm:text-xl font-extrabold text-[#0B2442] mt-0.5">
-                            Registro de Sesión — Orientación Individual
-                        </h2>
-                        <p id="subtitulo-estructura-profesional" class="text-xs text-[#0B2442]/70 mt-0.5"></p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label for="selector-estructura-profesional" class="text-xs font-semibold text-[#0B2442]">Estructura:</label>
-                        <select id="selector-estructura-profesional" onchange="cambiarEstructuraProfesional(this.value)"
-                            class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs font-semibold text-[#0B2442] focus:outline-none focus:border-[#00838F]">
-                            <option value="orientacion_individual">Orientación Individual (incluye casos clínicos)</option>
-                            <option value="organizacional">Psicología Organizacional</option>
-                            <option value="juridica">Psicología Jurídica</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="aviso-organizacional-reserva" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
-                    Proceso de acompañamiento organizacional: este perfil no se expone en los portales públicos de psicólogos registrados, manteniendo aquí su estructura organizacional de sesión.
-                </div>
-
-                <div id="campos-registro-profesional" class="space-y-4"></div>
-            </section>
         </div>
     </main>
 
@@ -481,13 +492,6 @@ Siempre (3)=3</textarea>
                 .trim();
         }
 
-        /**
-         * Reglas de estructura para el profesional:
-         * - Alexander Sarmiento, Kenny Ariza, Jesús Cervera -> orientacion_individual
-         * - Casos clínicos -> orientacion_individual
-         * - María Fernanda Quintero o caso organizacional -> organizacional
-         * - María Camila Jarma o caso jurídico -> juridica
-         */
         function determinarEstructuraProfesional(citaData, nombrePro) {
             const proNorm = normalizarTexto(nombrePro || citaData?.psicologo_nombre || '');
             const tipoNorm = normalizarTexto(citaData?.tipo_caso || '');
@@ -532,27 +536,27 @@ Siempre (3)=3</textarea>
             if (type === 'input') {
                 return `
                     <div>
-                        <label for="${safeId}" class="block text-xs font-semibold text-[#0B2442] mb-1">${safeLabel}</label>
+                        <label for="${safeId}" class="block text-[11px] font-semibold text-[#0B2442] mb-1">${safeLabel}</label>
                         <input type="text" id="${safeId}" name="${safeId}" value="${safeVal}" placeholder="${safePlaceholder}"
-                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]">
+                            class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442] focus:outline-none focus:border-[#00838F]">
                     </div>
                 `;
             }
 
             return `
                 <div>
-                    <label for="${safeId}" class="block text-xs font-semibold text-[#0B2442] mb-1">${safeLabel}</label>
+                    <label for="${safeId}" class="block text-[11px] font-semibold text-[#0B2442] mb-1">${safeLabel}</label>
                     <textarea id="${safeId}" name="${safeId}" rows="${rows}" placeholder="${safePlaceholder}"
-                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]">${safeVal}</textarea>
+                        class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442] focus:outline-none focus:border-[#00838F]">${safeVal}</textarea>
                 </div>
             `;
         }
 
         function renderBloqueRegistro(titulo, camposHtml) {
             return `
-                <div class="bg-[#F4F9F7]/75 border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                    <h3 class="text-sm font-bold text-[#0B2442] border-b border-[#E3F3EE] pb-2">${escapeHtml(titulo)}</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="bg-[#F4F9F7]/75 border border-[#E3F3EE] rounded-2xl p-3.5 space-y-2.5">
+                    <h3 class="text-xs font-bold text-[#0B2442] border-b border-[#E3F3EE] pb-1.5">${escapeHtml(titulo)}</h3>
+                    <div class="grid grid-cols-1 gap-2.5">
                         ${camposHtml}
                     </div>
                 </div>
@@ -579,8 +583,8 @@ Siempre (3)=3</textarea>
                         renderCampoRegistro('org_sesiones_proyectadas', 'Cantidad de sesiones proyectadas', 'Ej. 6 sesiones', savedCampos.org_sesiones_proyectadas || '', 'input')
                     ),
                     renderBloqueRegistro('2. Encuadre y Acuerdo de Confidencialidad',
-                        renderCampoRegistro('org_alcance', 'Alcance del proceso', 'Qué incluye y qué no incluye (aclarando que no es psicoterapia clínica)', savedCampos.org_alcance || '', 'textarea', 3) +
-                        renderCampoRegistro('org_confidencialidad', 'Límites de confidencialidad', 'Información privada vs. información compartida con el patrocinador', savedCampos.org_confidencialidad || '', 'textarea', 3) +
+                        renderCampoRegistro('org_alcance', 'Alcance del proceso', 'Qué incluye y qué no incluye (aclarando que no es psicoterapia clínica)', savedCampos.org_alcance || '', 'textarea', 2) +
+                        renderCampoRegistro('org_confidencialidad', 'Límites de confidencialidad', 'Información privada vs. información compartida con el patrocinador', savedCampos.org_confidencialidad || '', 'textarea', 2) +
                         renderCampoRegistro('org_consentimiento', 'Consentimiento informado', '[ ] Firmado y archivado', savedCampos.org_consentimiento || '', 'input')
                     ),
                     renderBloqueRegistro('3. Motivo de Consulta y Línea Base (Diagnóstico)',
@@ -593,7 +597,7 @@ Siempre (3)=3</textarea>
                         renderCampoRegistro('org_bitacora_encabezado', 'Sesión N.º / Fecha / Duración', 'Sesión N.º: ___ | Fecha: //___ | Duración: ___ min.', savedCampos.org_bitacora_encabezado || `${fecha} ${hora}`.trim(), 'input') +
                         renderCampoRegistro('org_bitacora_asistentes', 'Asistentes', 'Participantes o asistentes (especialmente en procesos grupales)', savedCampos.org_bitacora_asistentes || '', 'input') +
                         renderCampoRegistro('org_bitacora_objetivo', 'Objetivo específico de la sesión', 'Objetivo puntual del encuentro', savedCampos.org_bitacora_objetivo || '', 'textarea', 2) +
-                        renderCampoRegistro('org_bitacora_temas', 'Temas clave abordados', 'Resumen objetivo y neutral de los puntos tratados', savedCampos.org_bitacora_temas || '', 'textarea', 3) +
+                        renderCampoRegistro('org_bitacora_temas', 'Temas clave abordados', 'Resumen objetivo y neutral de los puntos tratados', savedCampos.org_bitacora_temas || '', 'textarea', 2) +
                         renderCampoRegistro('org_bitacora_metodologia', 'Metodología o herramientas utilizadas', 'Rueda de la vida laboral, matriz RACI, juego de roles, feedback estructurado', savedCampos.org_bitacora_metodologia || '', 'textarea', 2) +
                         renderCampoRegistro('org_bitacora_hallazgos', 'Hallazgos u observaciones del consultor', 'Dinámicas observadas, bloqueos identificados, fortalezas', savedCampos.org_bitacora_hallazgos || '', 'textarea', 2) +
                         renderCampoRegistro('org_bitacora_compromisos', 'Compromisos y plan de acción', 'Qué hará el participante o el equipo antes de la próxima sesión', savedCampos.org_bitacora_compromisos || '', 'textarea', 2)
@@ -615,7 +619,7 @@ Siempre (3)=3</textarea>
                         renderCampoRegistro('jur_autoridad_solicitante', 'Autoridad o Parte Solicitante', 'Juez, Fiscal, Defensoría, Abogado de parte, Comisaría de Familia, ICBF', savedCampos.jur_autoridad_solicitante || '', 'input') +
                         renderCampoRegistro('jur_tipo_proceso', 'Tipo de Proceso', 'Penal, Familia, Civil, Laboral, Administrativo', savedCampos.jur_tipo_proceso || '', 'input') +
                         renderCampoRegistro('jur_perito', 'Perito Psicólogo', 'Nombre completo, tarjeta profesional, especialización y contacto', savedCampos.jur_perito || profesional, 'input') +
-                        renderCampoRegistro('jur_objeto_pericia', 'Objeto de la Pericia (Pregunta Psicolegal)', 'Qué pide el solicitante que se evalúe (daño psíquico, credibilidad, idoneidad parental, imputabilidad, etc.)', savedCampos.jur_objeto_pericia || '', 'textarea', 3)
+                        renderCampoRegistro('jur_objeto_pericia', 'Objeto de la Pericia (Pregunta Psicolegal)', 'Qué pide el solicitante que se evalúe (daño psíquico, credibilidad, idoneidad parental, imputabilidad, etc.)', savedCampos.jur_objeto_pericia || '', 'textarea', 2)
                     ),
                     renderBloqueRegistro('2. Identificación del Evaluado',
                         renderCampoRegistro('jur_nombre_evaluado', 'Nombres y apellidos completos', 'Nombre completo del evaluado', savedCampos.jur_nombre_evaluado || consultante, 'input') +
@@ -631,28 +635,28 @@ Siempre (3)=3</textarea>
                         renderCampoRegistro('jur_autorizacion_grabacion', 'Autorización de grabación', 'Consentimiento explícito si las entrevistas son grabadas en audio o video (Cámara de Gesell / forense)', savedCampos.jur_autorizacion_grabacion || '', 'textarea', 2)
                     ),
                     renderBloqueRegistro('4. Revisión Documental (Análisis de Expediente)',
-                        renderCampoRegistro('jur_documentos_analizados', 'Documentos analizados antes de la evaluación', 'Denuncia, historia clínica previa, entrevistas anteriores, Medicina Legal, sentencias', savedCampos.jur_documentos_analizados || '', 'textarea', 3) +
-                        renderCampoRegistro('jur_sintesis_hechos', 'Síntesis de los hechos investigados', 'Resumen objetivo diferenciando hechos probados de hechos alegados', savedCampos.jur_sintesis_hechos || '', 'textarea', 3)
+                        renderCampoRegistro('jur_documentos_analizados', 'Documentos analizados antes de la evaluación', 'Denuncia, historia clínica previa, entrevistas anteriores, Medicina Legal, sentencias', savedCampos.jur_documentos_analizados || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_sintesis_hechos', 'Síntesis de los hechos investigados', 'Resumen objetivo diferenciando hechos probados de hechos alegados', savedCampos.jur_sintesis_hechos || '', 'textarea', 2)
                     ),
                     renderBloqueRegistro('5. Metodología y Registro de Sesiones Periciales',
                         renderCampoRegistro('jur_cronograma', 'Cronograma de actuaciones', 'Fecha, hora de inicio y fin, lugar de cada encuentro', savedCampos.jur_cronograma || `${fecha} ${hora}`.trim(), 'textarea', 2) +
                         renderCampoRegistro('jur_tecnicas_entrevista', 'Técnicas de entrevista empleadas', 'Entrevista Forense Cognitiva, Protocolo NICHD, Entrevista Semiestructurada', savedCampos.jur_tecnicas_entrevista || '', 'textarea', 2) +
-                        renderCampoRegistro('jur_pruebas_forenses', 'Pruebas psicométricas y forenses aplicadas', 'Nombre, versión, baremos, justificación y pruebas de simulación/disimulación (SIMS, MMPI-2-RF, PAI)', savedCampos.jur_pruebas_forenses || '', 'textarea', 3) +
+                        renderCampoRegistro('jur_pruebas_forenses', 'Pruebas psicométricas y forenses aplicadas', 'Nombre, versión, baremos, justificación y pruebas de simulación/disimulación (SIMS, MMPI-2-RF, PAI)', savedCampos.jur_pruebas_forenses || '', 'textarea', 2) +
                         renderCampoRegistro('jur_fuentes_colaterales', 'Entrevistas a fuentes colaterales', 'Familiares, docentes, compañeros de trabajo si aplica y es pertinente', savedCampos.jur_fuentes_colaterales || '', 'textarea', 2)
                     ),
                     renderBloqueRegistro('6. Observación Conductual y Examen Mental Forense',
-                        renderCampoRegistro('jur_conducta_evaluacion', 'Descripción física y conductual durante la evaluación', 'Actitud frente al perito, colaboración, congruencia verbal y emocional', savedCampos.jur_conducta_evaluacion || '', 'textarea', 3) +
-                        renderCampoRegistro('jur_examen_mental_forense', 'Estado mental actual', 'Orientación, atención, memoria, pensamiento, lenguaje, afecto y juicio de realidad', savedCampos.jur_examen_mental_forense || '', 'textarea', 3)
+                        renderCampoRegistro('jur_conducta_evaluacion', 'Descripción física y conductual durante la evaluación', 'Actitud frente al perito, colaboración, congruencia verbal y emocional', savedCampos.jur_conducta_evaluacion || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_examen_mental_forense', 'Estado mental actual', 'Orientación, atención, memoria, pensamiento, lenguaje, afecto y juicio de realidad', savedCampos.jur_examen_mental_forense || '', 'textarea', 2)
                     ),
                     renderBloqueRegistro('7. Resultados, Integración y Análisis Psicolegal',
                         renderCampoRegistro('jur_resultados_pruebas', 'Resultados cuantitativos y cualitativos de las pruebas', 'Puntuaciones directas, percentiles, perfiles clínicos o forenses', savedCampos.jur_resultados_pruebas || '', 'textarea', 2) +
                         renderCampoRegistro('jur_credibilidad_testimonio', 'Análisis de credibilidad / validez del testimonio', 'CBCA/SVA u otras técnicas validadas cuando aplique', savedCampos.jur_credibilidad_testimonio || '', 'textarea', 2) +
-                        renderCampoRegistro('jur_nexo_causalidad', 'Nexo de causalidad', 'Relación técnica entre hechos investigados y secuelas psicológicas, descartando causas previas/concausas', savedCampos.jur_nexo_causalidad || '', 'textarea', 3) +
-                        renderCampoRegistro('jur_contraste_hipotesis', 'Contraste de hipótesis', 'Evaluación de hipótesis alternativas: síntomas reales, exagerados, simulados o previos', savedCampos.jur_contraste_hipotesis || '', 'textarea', 3)
+                        renderCampoRegistro('jur_nexo_causalidad', 'Nexo de causalidad', 'Relación técnica entre hechos investigados y secuelas psicológicas, descartando causas previas/concausas', savedCampos.jur_nexo_causalidad || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_contraste_hipotesis', 'Contraste de hipótesis', 'Evaluación de hipótesis alternativas: síntomas reales, exagerados, simulados o previos', savedCampos.jur_contraste_hipotesis || '', 'textarea', 2)
                     ),
                     renderBloqueRegistro('8. Conclusiones y Respuesta al Objeto de la Pericia',
-                        renderCampoRegistro('jur_respuesta_objeto', 'Respuesta directa y concreta', 'Respuesta puntual a las preguntas formuladas sin emitir juicios legales', savedCampos.jur_respuesta_objeto || '', 'textarea', 3) +
-                        renderCampoRegistro('jur_limitaciones_firma', 'Limitaciones del estudio, firma del perito y cierre', 'Factores limitantes, firma del perito y cierre del expediente', savedCampos.jur_limitaciones_firma || '', 'textarea', 3)
+                        renderCampoRegistro('jur_respuesta_objeto', 'Respuesta directa y concreta', 'Respuesta puntual a las preguntas formuladas sin emitir juicios legales', savedCampos.jur_respuesta_objeto || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_limitaciones_firma', 'Limitaciones del estudio, firma del perito y cierre', 'Factores limitantes, firma del perito y cierre del expediente', savedCampos.jur_limitaciones_firma || '', 'textarea', 2)
                     )
                 ].join('');
             }
@@ -668,14 +672,14 @@ Siempre (3)=3</textarea>
                     renderCampoRegistro('ori_consentimiento_estado', 'Consentimiento informado', 'Estado de firma y encuadre de confidencialidad', savedCampos.ori_consentimiento_estado || (citaData?.consentimiento_aceptado ? 'Firmado' : 'Pendiente'), 'input')
                 ),
                 renderBloqueRegistro('2. Demanda, Contexto y Objetivos de Orientación',
-                    renderCampoRegistro('ori_motivo_demanda', 'Motivo o demanda principal', 'Situación o inquietud que motiva el proceso', savedCampos.ori_motivo_demanda || '', 'textarea', 3) +
-                    renderCampoRegistro('ori_contexto_actual', 'Contexto, antecedentes y recursos actuales', 'Aspectos relevantes del contexto, antecedentes y apoyos disponibles', savedCampos.ori_contexto_actual || '', 'textarea', 3) +
-                    renderCampoRegistro('ori_observacion_estado', 'Observación general y estado actual', 'Observaciones de la entrevista y estado emocional/mental actual', savedCampos.ori_observacion_estado || '', 'textarea', 3) +
-                    renderCampoRegistro('ori_objetivos_orientacion', 'Objetivos acordados del proceso', 'Metas y acuerdos establecidos con el consultante', savedCampos.ori_objetivos_orientacion || '', 'textarea', 3)
+                    renderCampoRegistro('ori_motivo_demanda', 'Motivo o demanda principal', 'Situación o inquietud que motiva el proceso', savedCampos.ori_motivo_demanda || '', 'textarea', 2) +
+                    renderCampoRegistro('ori_contexto_actual', 'Contexto, antecedentes y recursos actuales', 'Aspectos relevantes del contexto, antecedentes y apoyos disponibles', savedCampos.ori_contexto_actual || '', 'textarea', 2) +
+                    renderCampoRegistro('ori_observacion_estado', 'Observación general y estado actual', 'Observaciones de la entrevista y estado emocional/mental actual', savedCampos.ori_observacion_estado || '', 'textarea', 2) +
+                    renderCampoRegistro('ori_objetivos_orientacion', 'Objetivos acordados del proceso', 'Metas y acuerdos establecidos con el consultante', savedCampos.ori_objetivos_orientacion || '', 'textarea', 2)
                 ),
                 renderBloqueRegistro('3. Desarrollo de Sesión, Acuerdos y Seguimiento',
-                    renderCampoRegistro('ori_desarrollo_sesion', 'Desarrollo de la sesión y abordaje', 'Puntos trabajados, técnicas/herramientas empleadas y análisis del proceso', savedCampos.ori_desarrollo_sesion || '', 'textarea', 3) +
-                    renderCampoRegistro('ori_acuerdos_compromisos', 'Acuerdos, tareas o plan de acción', 'Compromisos o acciones acordadas para el seguimiento', savedCampos.ori_acuerdos_compromisos || '', 'textarea', 3) +
+                    renderCampoRegistro('ori_desarrollo_sesion', 'Desarrollo de la sesión y abordaje', 'Puntos trabajados, técnicas/herramientas empleadas y análisis del proceso', savedCampos.ori_desarrollo_sesion || '', 'textarea', 2) +
+                    renderCampoRegistro('ori_acuerdos_compromisos', 'Acuerdos, tareas o plan de acción', 'Compromisos o acciones acordadas para el seguimiento', savedCampos.ori_acuerdos_compromisos || '', 'textarea', 2) +
                     renderCampoRegistro('ori_remision_cierre', 'Remisión, seguimiento o cierre', 'Siguiente paso, frecuencia de seguimiento o remisión si aplica', savedCampos.ori_remision_cierre || '', 'textarea', 2)
                 )
             ].join('');
@@ -712,16 +716,19 @@ Siempre (3)=3</textarea>
             const selector = document.getElementById('selector-estructura-profesional');
             if (selector) selector.value = normalArea;
 
+            const badgeArea = document.getElementById('badge-estructura-registro');
+            if (badgeArea) badgeArea.textContent = etiquetaEstructura(normalArea);
+
             document.getElementById('titulo-estructura-profesional').textContent =
                 `Registro de Sesión — ${etiquetaEstructura(normalArea)}`;
 
             const subtituloEl = document.getElementById('subtitulo-estructura-profesional');
             if (normalArea === 'organizacional') {
-                subtituloEl.textContent = 'Estructura de acompañamiento y consultoría organizacional (encabezado, encuadre, diagnóstico, bitácora y cierre).';
+                subtituloEl.textContent = 'Estructura de acompañamiento y consultoría organizacional.';
             } else if (normalArea === 'juridica') {
-                subtituloEl.textContent = 'Estructura pericial / forense (proceso judicial, evaluado, advertencias legales, expediente, metodología, examen forense, análisis psicolegal y conclusiones).';
+                subtituloEl.textContent = 'Estructura pericial / forense.';
             } else {
-                subtituloEl.textContent = 'Estructura de orientación individual (incluye casos clínicos: identificación, demanda/contexto, observación/objetivos y desarrollo/seguimiento).';
+                subtituloEl.textContent = 'Estructura de orientación individual (incluye casos clínicos).';
             }
 
             const avisoOrg = document.getElementById('aviso-organizacional-reserva');
@@ -815,7 +822,7 @@ Siempre (3)=3</textarea>
                     src="${escapeHtml(viewSrc)}"
                     allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
                     allowfullscreen
-                    class="w-full h-full min-h-[430px] lg:min-h-[555px] border-0 block"
+                    class="w-full h-full min-h-[430px] lg:min-h-[595px] border-0 block"
                     title="Videollamada en vivo"
                 ></iframe>
             `;
@@ -990,21 +997,33 @@ Siempre (3)=3</textarea>
         }
 
         function cambiarTabLateral(tab) {
+            if (tab === 'registro' && state.rol !== 'psicologo') {
+                tab = 'chat';
+            }
+
             const btnChat = document.getElementById('tab-btn-chat');
             const btnPruebas = document.getElementById('tab-btn-pruebas');
+            const btnRegistro = document.getElementById('tab-btn-registro');
             const panelChat = document.getElementById('panel-lateral-chat');
             const panelPruebas = document.getElementById('panel-lateral-pruebas');
+            const panelRegistro = document.getElementById('panel-lateral-registro');
 
-            if (tab === 'chat') {
-                btnChat.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition';
-                btnPruebas.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative';
-                panelChat.classList.remove('hidden');
-                panelPruebas.classList.add('hidden');
-            } else {
-                btnPruebas.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition relative';
-                btnChat.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition';
-                panelPruebas.classList.remove('hidden');
-                panelChat.classList.add('hidden');
+            const inactivaClass = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative';
+            const activaClass = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white text-[#0B2442] shadow-sm transition relative';
+
+            btnChat.className = tab === 'chat' ? activaClass : inactivaClass;
+            btnPruebas.className = tab === 'pruebas' ? activaClass : inactivaClass;
+            if (btnRegistro) {
+                btnRegistro.className = tab === 'registro' ? activaClass : inactivaClass;
+            }
+
+            panelChat.classList.toggle('hidden', tab !== 'chat');
+            panelPruebas.classList.toggle('hidden', tab !== 'pruebas');
+            if (panelRegistro) {
+                panelRegistro.classList.toggle('hidden', tab !== 'registro' || state.rol !== 'psicologo');
+            }
+
+            if (tab === 'pruebas') {
                 document.getElementById('badge-prueba-pendiente')?.classList.add('hidden');
             }
         }
@@ -1434,7 +1453,7 @@ Siempre (3)=3</textarea>
                 document.getElementById('badge-rol-header').textContent = 'Sala Profesional · Serena Mente';
                 document.getElementById('pruebas-vista-psicologo').classList.remove('hidden');
                 document.getElementById('btn-finalizar-sesion').classList.remove('hidden');
-                document.getElementById('panel-registro-profesional').classList.remove('hidden');
+                document.getElementById('tab-btn-registro')?.classList.remove('hidden');
             } else {
                 state.rol = 'consultante';
                 if (!emailParam || !codigoParam) {
@@ -1463,7 +1482,8 @@ Siempre (3)=3</textarea>
                 document.getElementById('btn-volver-portal').href = 'portal-consultante.html';
                 document.getElementById('badge-rol-header').textContent = 'Sala del Consultante · Serena Mente';
                 document.getElementById('pruebas-vista-consultante').classList.remove('hidden');
-                document.getElementById('panel-registro-profesional')?.classList.add('hidden');
+                document.getElementById('tab-btn-registro')?.classList.add('hidden');
+                document.getElementById('panel-lateral-registro')?.classList.add('hidden');
             }
 
             const nombreConsultante = state.cita.nombre_consultante || state.cita.cliente_nombre || state.cita.cliente_email || state.emailConsultante || 'Consultante';

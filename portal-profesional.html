@@ -3109,6 +3109,84 @@
             }
         }
 
+        async function cargarRegistroSesionEnHistoria(historiaId, contenedorEl) {
+            if (!historiaId || !contenedorEl) return;
+
+            const { data: mensajes, error } = await supabaseClient
+                .from('mensajes_sesion')
+                .select('id, remitente_rol, remitente_email, contenido, creado_en')
+                .eq('historia_id', historiaId)
+                .order('creado_en', { ascending: true });
+
+            if (error) {
+                contenedorEl.innerHTML = `<p class="text-xs text-red-600">Error cargando registro de sesión: ${error.message}</p>`;
+                return;
+            }
+
+            const chatNormal = [];
+            const resultadosPruebas = [];
+
+            (mensajes || []).forEach(m => {
+                const txt = String(m.contenido || '');
+                if (txt.startsWith('[INSTRUMENTO_ACTIVO]:')) return;
+                if (txt.startsWith('[RESULTADO_INSTRUMENTO]:')) {
+                    resultadosPruebas.push({
+                        fecha: m.creado_en,
+                        detalle: txt.replace('[RESULTADO_INSTRUMENTO]:', '').trim()
+                    });
+                    return;
+                }
+                chatNormal.push(m);
+            });
+
+            const htmlPruebas = resultadosPruebas.length
+                ? resultadosPruebas.map(p => {
+                    const [titulo, itemsRaw] = p.detalle.split('||');
+                    const items = itemsRaw
+                        ? itemsRaw.split(';').map(i => `<li>• ${i.trim()}</li>`).join('')
+                        : '';
+                    return `
+                        <div class="bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-xl p-3 space-y-1">
+                            <p class="text-xs font-bold text-[#0B2442]">${titulo.trim()}</p>
+                            <p class="text-[10px] text-[#00838F]">${new Date(p.fecha).toLocaleString('es-CO')}</p>
+                            ${items ? `<ul class="text-[11px] text-[#0B2442]/80 space-y-0.5 pt-1">${items}</ul>` : ''}
+                        </div>
+                    `;
+                }).join('')
+                : '<p class="text-xs text-[#0B2442]/60">No se aplicaron instrumentos en esta sesión.</p>';
+
+            const htmlChat = chatNormal.length
+                ? chatNormal.map(c => `
+                    <div class="border-b border-[#E3F3EE] py-2 text-xs">
+                        <div class="flex justify-between text-[10px] font-bold text-[#00838F]">
+                            <span>${c.remitente_rol === 'psicologo' ? 'Profesional' : 'Consultante'}</span>
+                            <span>${new Date(c.creado_en).toLocaleString('es-CO')}</span>
+                        </div>
+                        <p class="text-[#0B2442] mt-0.5">${c.contenido}</p>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-[#0B2442]/60">Sin mensajes registrados en esta sesión.</p>';
+
+            contenedorEl.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#00838F] mb-2">
+                            Instrumentos / Pruebas aplicadas (${resultadosPruebas.length})
+                        </h4>
+                        <div class="space-y-2">${htmlPruebas}</div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#00838F] mb-2">
+                            Transcripción del chat de sesión (${chatNormal.length})
+                        </h4>
+                        <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-3 max-h-72 overflow-y-auto">
+                            ${htmlChat}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
         supabaseClient.auth.onAuthStateChange(async (event, session) => {
             if (event === 'SIGNED_OUT' || !session?.user) {
                 proUser = null;

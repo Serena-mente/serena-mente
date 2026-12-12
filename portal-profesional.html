@@ -55,28 +55,6 @@
 <body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased">
     <div id="pro-toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl border"></div>
 
-    <!-- MODAL 5: SALA DE CONSULTA INTEGRADA (RESPALDO) -->
-    <div id="modal-sala-consulta" class="fixed inset-0 z-50 hidden bg-[#0B2442]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="bg-white rounded-3xl border border-[#E3F3EE] max-w-5xl w-full p-5 sm:p-7 shadow-2xl space-y-4 my-auto">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E3F3EE] pb-3">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Consulta en línea directa</p>
-                    <h3 id="sala-consulta-title" class="text-lg font-extrabold text-[#0B2442]">Sala de consulta</h3>
-                    <p id="sala-consulta-meta" class="text-xs text-[#0B2442]/70"></p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="copiarEnlaceSalaConsulta()" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                        Copiar acceso de sala
-                    </button>
-                    <button type="button" onclick="closeConsultationRoom()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                        Salir de la sala
-                    </button>
-                </div>
-            </div>
-            <div id="sala-consulta-frame-wrap" class="w-full h-[65vh] min-h-[420px] bg-[#0B2442] rounded-2xl overflow-hidden border border-[#E3F3EE]"></div>
-        </div>
-    </div>
-
     <header class="bg-white/95 backdrop-blur border-b border-[#E3F3EE] sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -92,7 +70,7 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 <span id="pro-header-name" class="hidden text-xs sm:text-sm font-bold text-[#0B2442]/80 truncate max-w-[180px] sm:max-w-xs"></span>
                 <button id="btn-new-case-top" type="button" onclick="openCaseModal('')" class="hidden brand-btn-primary text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">
-                    + Nueva cita / HC
+                    + Nuevo registro / HC
                 </button>
                 <button id="btn-pro-logout" type="button" onclick="handleProLogout()" class="hidden bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-3 py-2 rounded-xl transition">
                     Cerrar sesión
@@ -131,7 +109,7 @@
                 <div>
                     <p id="pro-role-kicker" class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Espacio clínico profesional</p>
                     <h1 id="pro-welcome-title" class="text-2xl font-extrabold text-[#0B2442] mt-0.5">Hola, Profesional</h1>
-                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, historias clínicas, disponibilidad horaria, evolución, consentimientos y correos.</p>
+                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, historias clínicas, instrumentos de sesión, disponibilidad, evolución y consentimientos.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="openEmailModal('', '', '')" class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
@@ -146,7 +124,7 @@
             <!-- NAVEGACIÓN DE PESTAÑAS -->
             <div class="bg-white border border-[#E3F3EE] rounded-2xl p-2 flex flex-wrap gap-1.5 shadow-sm">
                 <button id="tab-btn-citas" type="button" onclick="switchProTab('citas')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold brand-btn-primary text-white transition">
-                    Citas e Historias Clínicas
+                    Citas y Registros Clínicos
                 </button>
                 <button id="tab-btn-agenda" type="button" onclick="switchProTab('agenda')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
                     Agenda y Disponibilidad
@@ -162,12 +140,12 @@
                 </button>
             </div>
 
-            <!-- PESTAÑA 1: CITAS E HISTORIAS CLÍNICAS -->
+            <!-- PESTAÑA 1: CITAS Y REGISTROS -->
             <div id="pro-tab-citas" class="pro-tab-panel bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-5 shadow-sm">
                 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-extrabold text-[#0B2442]">Citas y registros de historia clínica</h2>
-                        <p class="text-xs text-[#0B2442]/65">Filtra por consultante, código, línea de orientación o estado de pago.</p>
+                        <h2 class="text-lg font-extrabold text-[#0B2442]">Citas, historias clínicas e instrumentos de sesión</h2>
+                        <p class="text-xs text-[#0B2442]/65">Revisa identificación, relatos, pruebas aplicadas en sesión y estado de pago.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <input id="pro-search" type="text" oninput="renderAppointmentsTable()" placeholder="Buscar consultante, código o correo..." class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm w-full sm:w-64 focus:outline-none focus:bg-white focus:border-[#00838F]">
@@ -188,15 +166,60 @@
                 </div>
 
                 <div id="pro-appointments-container" class="space-y-4">
-                    <p class="text-sm text-[#0B2442]/65">Cargando citas...</p>
+                    <p class="text-sm text-[#0B2442]/65">Cargando registros...</p>
                 </div>
             </div>
 
             <!-- PESTAÑA 2: AGENDA Y DISPONIBILIDAD -->
             <div id="pro-tab-agenda" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
+                <!-- ASIGNACIÓN RECURRENTE DE CONSULTANTE + BLOQUEO + VENTANA DE ACCESO -->
                 <div class="space-y-4">
                     <div>
-                        <h2 class="text-lg font-extrabold text-[#0B2442]">Disponibilidad semanal recurrente</h2>
+                        <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación recurrente de consultante y bloqueo de horario</h2>
+                        <p class="text-xs text-[#0B2442]/65">Aparta un día de la semana y hora fija para un consultante: bloquea el espacio en la agenda pública y delimita su ventana de acceso.</p>
+                    </div>
+
+                    <form onsubmit="guardarAsignacionRecurrente(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                        <div class="lg:col-span-2">
+                            <label for="rec-caso-id" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante / caso asignado *</label>
+                            <select id="rec-caso-id" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                <option value="">Selecciona un consultante / caso...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="rec-dia-semana" class="block text-xs font-semibold text-[#0B2442] mb-1">Día fijo semanal *</label>
+                            <select id="rec-dia-semana" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                <option value="1">Lunes</option>
+                                <option value="2">Martes</option>
+                                <option value="3">Miércoles</option>
+                                <option value="4">Jueves</option>
+                                <option value="5">Viernes</option>
+                                <option value="6">Sábado</option>
+                                <option value="0">Domingo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="rec-hora-inicio" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora inicio *</label>
+                            <input id="rec-hora-inicio" type="time" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div>
+                            <label for="rec-hora-fin" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora fin *</label>
+                            <input id="rec-hora-fin" type="time" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                            Asignar y bloquear
+                        </button>
+                    </form>
+
+                    <div id="pro-recurrent-assignments-container" class="space-y-2">
+                        <p class="text-xs text-[#0B2442]/65">Cargando asignaciones recurrentes...</p>
+                    </div>
+                </div>
+
+                <!-- DISPONIBILIDAD SEMANAL RECURRENTE -->
+                <div class="border-t border-[#E3F3EE] pt-6 space-y-4">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0B2442]">Disponibilidad semanal general</h3>
                         <p class="text-xs text-[#0B2442]/65">Configura tus días y horas habituales de atención.</p>
                     </div>
 
@@ -231,6 +254,7 @@
                     </div>
                 </div>
 
+                <!-- FRANJAS PUNTUALES -->
                 <div class="border-t border-[#E3F3EE] pt-6 space-y-4">
                     <div>
                         <h3 class="text-base font-extrabold text-[#0B2442]">Franjas puntuales y bloqueos de agenda</h3>
@@ -274,8 +298,8 @@
             <div id="pro-tab-evolucion" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-5 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-extrabold text-[#0B2442]">Evolución y seguimiento clínico</h2>
-                        <p class="text-xs text-[#0B2442]/65">Consulta el caso y registra notas cronológicas de evolución.</p>
+                        <h2 class="text-lg font-extrabold text-[#0B2442]">Evolución y seguimiento</h2>
+                        <p class="text-xs text-[#0B2442]/65">Revisa datos del caso, pruebas aplicadas en sesión y registra evolución cronológica.</p>
                     </div>
                     <select id="evo-select-caso" onchange="renderEvolucionCaso()" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm min-w-[260px] focus:outline-none focus:bg-white focus:border-[#00838F]">
                         <option value="">Selecciona un consultante / caso...</option>
@@ -289,13 +313,13 @@
                             <input id="evo-fecha" type="date" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label for="evo-titulo" class="block text-xs font-semibold text-[#0B2442] mb-1">Título / sesión</label>
+                            <label for="evo-titulo" class="block text-xs font-semibold text-[#0B2442] mb-1">Título / sesión / eje</label>
                             <input id="evo-titulo" type="text" placeholder="Ej. Sesión 3 · Seguimiento" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                     </div>
                     <div>
-                        <label for="evo-texto" class="block text-xs font-semibold text-[#0B2442] mb-1">Nota de evolución *</label>
-                        <textarea id="evo-texto" rows="3" required placeholder="Describe avances, intervenciones, acuerdos o tareas..." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
+                        <label for="evo-texto" class="block text-xs font-semibold text-[#0B2442] mb-1">Nota de evolución / seguimiento *</label>
+                        <textarea id="evo-texto" rows="3" required placeholder="Describe avances, resultados de instrumentos, acuerdos o acciones..." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                     </div>
                     <div class="flex justify-end">
                         <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
@@ -322,6 +346,10 @@
 
             <!-- PESTAÑA 5: ADMINISTRACIÓN -->
             <div id="pro-tab-admin" class="pro-tab-panel hidden space-y-6">
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950">
+                    <strong>Modo auditoría administrativa:</strong> Este perfil permite supervisar registros, pruebas aplicadas en sesión, reasignaciones, agenda y finanzas, pero <strong>no</strong> permite ingresar a consultas en vivo.
+                </div>
+
                 <!-- 1. RESUMEN OPERATIVO Y MÉTRICAS RÁPIDAS -->
                 <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
                     <div>
@@ -330,7 +358,7 @@
                     </div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4">
-                            <p class="text-xs font-semibold text-[#0B2442]/65">Citas / casos registrados</p>
+                            <p class="text-xs font-semibold text-[#0B2442]/65">Registros / casos</p>
                             <p id="metric-total-citas" class="text-2xl font-extrabold text-[#0B2442] mt-1">0</p>
                         </div>
                         <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
@@ -549,13 +577,13 @@
         </section>
     </main>
 
-    <!-- MODAL 1: FORMATO DE HISTORIA CLÍNICA / CREAR O EDITAR CITA -->
+    <!-- MODAL 1: FORMATO DE HISTORIA CLÍNICA / REGISTRO DE LÍNEA Y PRUEBAS DE SESIÓN -->
     <div id="modal-caso" class="fixed inset-0 z-50 hidden bg-[#0B2442]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-[#E3F3EE] max-w-4xl w-full p-6 sm:p-8 shadow-2xl space-y-5 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-[#E3F3EE] pb-4">
                 <div>
-                    <h3 id="modal-caso-title" class="text-lg font-extrabold text-[#0B2442]">Formato de Historia Clínica y Cita</h3>
-                    <p id="modal-caso-subtitle" class="text-xs text-[#0B2442]/65">Diligenciamiento obligatorio para citas agendadas por consultante o profesional en <code>historias_clinicas</code>.</p>
+                    <h3 id="modal-caso-title" class="text-lg font-extrabold text-[#0B2442]">Registro e Historia Clínica</h3>
+                    <p id="modal-caso-subtitle" class="text-xs text-[#0B2442]/65">Diligenciamiento y revisión según línea de orientación, junto con instrumentos aplicados en sesión.</p>
                 </div>
                 <button type="button" onclick="closeCaseModal()" class="text-[#0B2442]/50 hover:text-[#0B2442] text-xl font-bold px-2">&times;</button>
             </div>
@@ -568,7 +596,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Tipo / Línea de consulta *</label>
-                            <select id="caso-tipo" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <select id="caso-tipo" onchange="syncCaseModalByLine()" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                                 <option value="Orientación individual">Orientación individual</option>
                                 <option value="Orientación organizacional">Orientación organizacional</option>
                                 <option value="Orientación jurídica">Orientación jurídica</option>
@@ -588,6 +616,8 @@
                         </div>
                     </div>
 
+                    <div id="caso-line-notice" class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-xs text-[#0B2442]/80"></div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Estado de pago</label>
@@ -598,20 +628,19 @@
                                 <option value="Confirmado">Confirmado</option>
                             </select>
                         </div>
-                        <div class="flex items-end">
-                            <div class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs text-[#0B2442]/75">
-                                <strong class="text-[#009A84]">Sala WebRTC P2P:</strong> Se habilita automáticamente en la plataforma al guardar el caso.
-                            </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Ventana de acceso asignada al consultante</label>
+                            <input id="caso-acceso-ventana" type="text" placeholder="Ej. Jueves 14:00 - 15:00 (se configura en Agenda)" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                     </div>
                 </div>
 
                 <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">2. Datos de identificación</p>
+                    <p id="caso-identificacion-title" class="text-xs font-bold uppercase tracking-wider text-[#009A84]">2. Datos de identificación del consultante</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Nombre completo / razón social *</label>
-                            <input id="caso-nombre-consultante" type="text" required placeholder="Nombre del consultante o entidad" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label id="lbl-caso-nombre" class="block text-xs font-semibold text-[#0B2442] mb-1">Nombre completo del consultante *</label>
+                            <input id="caso-nombre-consultante" type="text" required placeholder="Nombre completo" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Correo electrónico *</label>
@@ -622,12 +651,12 @@
                             <input id="caso-telefono" type="text" placeholder="Número de contacto" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Documento o NIT</label>
-                            <input id="caso-documento-nit" type="text" placeholder="CC / TI / NIT" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label id="lbl-caso-doc" class="block text-xs font-semibold text-[#0B2442] mb-1">Número de documento de identidad</label>
+                            <input id="caso-documento-nit" type="text" placeholder="CC / TI / CE / Pasaporte" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Edad o cargo / área</label>
-                            <input id="caso-edad-cargo" type="text" placeholder="Ej. 28 años / Talento humano" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label id="lbl-caso-edad-cargo" class="block text-xs font-semibold text-[#0B2442] mb-1">Edad / ocupación</label>
+                            <input id="caso-edad-cargo" type="text" placeholder="Ej. 28 años / Estudiante o empleado" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Ciudad</label>
@@ -643,17 +672,34 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Orientación / enfoque / eje</label>
-                            <input id="caso-orientacion" type="text" placeholder="Enfoque clínico, organizacional o jurídico" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <select id="caso-orientacion" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                <option value="">Selecciona una opción...</option>
+                                <option value="Clínica / emocional">Clínica / emocional</option>
+                                <option value="Cognitivo-conductual">Cognitivo-conductual</option>
+                                <option value="Psicodinámica / relacional">Psicodinámica / relacional</option>
+                                <option value="Sistémica / familiar">Sistémica / familiar</option>
+                                <option value="Organizacional / talento humano">Organizacional / talento humano</option>
+                                <option value="Jurídica / psicojurídica">Jurídica / psicojurídica</option>
+                                <option value="Otra">Otra</option>
+                            </select>
                         </div>
                     </div>
                 </div>
 
                 <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">3. Valoración y registro de historia clínica</p>
+                    <p id="caso-valoracion-title" class="text-xs font-bold uppercase tracking-wider text-[#009A84]">3. Valoración y registro del caso</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Sueño y vigilia</label>
-                            <textarea id="caso-sueno-vigilia" rows="2" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
+                            <select id="caso-sueno-vigilia" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                <option value="">Selecciona una opción...</option>
+                                <option value="Conservado / reparador">Conservado / reparador</option>
+                                <option value="Insomnio de conciliación">Insomnio de conciliación</option>
+                                <option value="Sueño fragmentado / despertares">Sueño fragmentado / despertares</option>
+                                <option value="Hipersomnia / somnolencia diurna">Hipersomnia / somnolencia diurna</option>
+                                <option value="Alteración marcada del ciclo sueño-vigilia">Alteración marcada del ciclo sueño-vigilia</option>
+                                <option value="No aplica / no reportado">No aplica / no reportado</option>
+                            </select>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Alimentación / hábitos / contexto</label>
@@ -661,12 +707,21 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#0B2442] mb-1">Discurso / relato / motivo y hechos del caso</label>
-                        <textarea id="caso-discurso-relato" rows="3" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
+                        <label class="block text-xs font-semibold text-[#0B2442] mb-1">Discurso, relato, motivo y hechos del caso</label>
+                        <textarea id="caso-discurso-relato" rows="3" placeholder="Relato del consultante, motivo de consulta o hechos relevantes..." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-[#0B2442] mb-1">Observación clínica / análisis y concepto profesional</label>
-                        <textarea id="caso-observacion" rows="3" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
+                        <textarea id="caso-observacion" rows="3" placeholder="Observación profesional, análisis del caso y lineamientos..." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
+                    </div>
+                </div>
+
+                <!-- INSTRUMENTOS / PRUEBAS APLICADAS EN SESIÓN Y TRANSCRIPCIÓN -->
+                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-2">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">4. Instrumentos aplicados en el portal de sesión y registro</p>
+                    <p class="text-xs text-[#0B2442]/70">Las pruebas o instrumentos entregados y respondidos por el consultante en la sala de sesión quedan registrados aquí para su revisión.</p>
+                    <div id="caso-session-instruments-container" class="pt-1">
+                        <p class="text-xs text-[#0B2442]/60">Guarda o selecciona un registro existente para consultar los instrumentos de sesión.</p>
                     </div>
                 </div>
 
@@ -680,7 +735,7 @@
                         Cerrar
                     </button>
                     <button type="submit" id="btn-guardar-caso" class="px-5 py-2 rounded-xl brand-btn-primary text-white text-xs font-semibold shadow-sm">
-                        Guardar historia clínica y cita
+                        Guardar registro
                     </button>
                 </div>
             </form>
@@ -835,6 +890,7 @@
         let proConsents = [];
         let proScheduleSlots = [];
         let weeklyAvailabilityRows = [];
+        let recurrentAssignments = [];
         let adminPsychologists = [];
         let platformConfigMap = {};
         let publicContentsMap = {};
@@ -889,12 +945,25 @@
             return val || 'Orientación individual';
         }
 
+        function getRecordBadgeLabel(tipoNormalizado) {
+            if (tipoNormalizado === 'Orientación organizacional') return 'Registro organizacional';
+            if (tipoNormalizado === 'Orientación jurídica') return 'Registro de orientación jurídica';
+            return 'Historia clínica';
+        }
+
         function buildSesionConsultanteUrl(appt) {
             const url = new URL('sesion.html', window.location.href);
             if (appt?.id) url.searchParams.set('historia_id', String(appt.id));
             if (appt?.codigo_caso) url.searchParams.set('codigo_caso', String(appt.codigo_caso).trim());
             const email = (appt?.correo_consultante || appt?.cliente_email || '').trim().toLowerCase();
             if (email) url.searchParams.set('email', email);
+            const asignacion = appt?.detalle_clinico_json?.asignacion_recurrente;
+            if (asignacion && asignacion.activo !== false) {
+                url.searchParams.set('dia_asignado', String(asignacion.dia_semana));
+                url.searchParams.set('hora_inicio', String(asignacion.hora_inicio || ''));
+                url.searchParams.set('hora_fin', String(asignacion.hora_fin || ''));
+                url.searchParams.set('ventana_restringida', '1');
+            }
             return url.toString();
         }
 
@@ -968,12 +1037,12 @@
 
             if (hasSession && isAdminUser) {
                 adminTabBtn.classList.remove('hidden');
-                roleKicker.textContent = 'Panel de Administración';
-                welcomeSub.textContent = 'Gestiona el equipo, reasignación y agenda por profesional, liquidación financiera, contenidos públicos y auditoría.';
+                roleKicker.textContent = 'Administración · Auditoría sin acceso en vivo';
+                welcomeSub.textContent = 'Audita registros, pruebas aplicadas en sesión, reasignaciones, agenda, finanzas y contenidos sin entrar a consultas en vivo.';
             } else {
                 adminTabBtn.classList.add('hidden');
                 roleKicker.textContent = 'Espacio clínico profesional';
-                welcomeSub.textContent = 'Gestiona citas, historias clínicas, disponibilidad horaria, evolución, consentimientos y correos.';
+                welcomeSub.textContent = 'Gestiona citas, historias clínicas, instrumentos de sesión, disponibilidad, evolución y consentimientos.';
             }
             syncAuthUiState(hasSession);
         }
@@ -1001,6 +1070,9 @@
             if (tabName === 'evolucion') {
                 populateEvolutionSelect();
                 renderEvolucionCaso();
+            } else if (tabName === 'agenda') {
+                populateRecurrentCaseSelect();
+                renderRecurrentAssignments();
             } else if (tabName === 'admin' && isAdminUser) {
                 renderAdminSectionAll();
             }
@@ -1161,6 +1233,7 @@
             proConsents = [];
             proScheduleSlots = [];
             weeklyAvailabilityRows = [];
+            recurrentAssignments = [];
             closeCaseModal();
             closeConsentModal();
             closeEmailModal();
@@ -1277,11 +1350,13 @@
             const allPsychologists = psiRows || [];
             adminPsychologists = allPsychologists;
 
-            currentPsychologistRow = allPsychologists.find((p) => {
-                const samePerfil = proUser?.id && String(p.perfil_id || '') === String(proUser.id);
-                const sameEmail = proUser?.email && String(p.email || '').trim().toLowerCase() === String(proUser.email).trim().toLowerCase();
-                return samePerfil || sameEmail;
-            }) || null;
+            currentPsychologistRow = isAdminUser
+                ? null
+                : (allPsychologists.find((p) => {
+                    const samePerfil = proUser?.id && String(p.perfil_id || '') === String(proUser.id);
+                    const sameEmail = proUser?.email && String(p.email || '').trim().toLowerCase() === String(proUser.email).trim().toLowerCase();
+                    return samePerfil || sameEmail;
+                }) || null);
 
             await cargarDisponibilidadSemanal(allPsychologists);
 
@@ -1298,7 +1373,7 @@
             const profilesById = new Map(allProfilesList.map((p) => [String(p.id), p]));
 
             if (hcErr) {
-                apptContainer.innerHTML = `<p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-4">No se pudieron cargar las citas (${escapeHtml(hcErr.message)}).</p>`;
+                apptContainer.innerHTML = `<p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-4">No se pudieron cargar los registros (${escapeHtml(hcErr.message)}).</p>`;
             } else {
                 proAppointments = (hcRows || []).map((row) => {
                     const prof = row.psicologo_id ? profilesById.get(String(row.psicologo_id)) : null;
@@ -1316,16 +1391,31 @@
                         tipo_caso: tipoNormalizado,
                         nombre_consultante: (row.nombre_consultante || consentMatch?.patient_full_name || 'Consultante sin nombre').trim(),
                         correo_consultante: (row.cliente_email || consentMatch?.patient_email || '').trim(),
-                        psicologo_nombre: (prof?.nombre_completo || proProfile?.nombre_completo || 'Profesional').trim(),
+                        psicologo_nombre: (prof?.nombre_completo || 'Profesional asignado').trim(),
                         psicologo_email: (prof?.email || '').trim(),
                         enlace_meet: (row.enlace_meet || row.link_meet || '').trim(),
                         detalle_clinico_json: detalleJson,
                         consentimiento_firmado: consentMatch || null
                     };
                 });
+
+                recurrentAssignments = proAppointments
+                    .filter((a) => a.detalle_clinico_json?.asignacion_recurrente && a.detalle_clinico_json.asignacion_recurrente.activo !== false)
+                    .map((a) => ({
+                        apptId: a.id,
+                        codigo_caso: a.codigo_caso || '',
+                        nombre_consultante: a.nombre_consultante || '',
+                        correo_consultante: a.correo_consultante || '',
+                        psicologo_id: a.psicologo_id || '',
+                        psicologo_nombre: a.psicologo_nombre || '',
+                        ...a.detalle_clinico_json.asignacion_recurrente
+                    }));
+
                 renderAppointmentsTable();
                 populateEvolutionSelect();
                 renderEvolucionCaso();
+                populateRecurrentCaseSelect();
+                renderRecurrentAssignments();
             }
 
             const customSlots = [];
@@ -1382,6 +1472,142 @@
             if (isAdminUser) {
                 await cargarDatosAdmin();
             }
+        }
+
+        function populateRecurrentCaseSelect() {
+            const select = document.getElementById('rec-caso-id');
+            if (!select) return;
+            const prev = select.value;
+            select.innerHTML = '<option value="">Selecciona un consultante / caso...</option>' + proAppointments.map((a) => {
+                const label = `${a.codigo_caso || 'Sin código'} — ${a.nombre_consultante || a.correo_consultante || 'Consultante'}`;
+                return `<option value="${escapeHtml(a.id)}">${escapeHtml(label)}</option>`;
+            }).join('');
+            if (prev && proAppointments.some((a) => String(a.id) === String(prev))) {
+                select.value = prev;
+            }
+        }
+
+        function renderRecurrentAssignments() {
+            const container = document.getElementById('pro-recurrent-assignments-container');
+            if (!container) return;
+
+            if (!recurrentAssignments.length) {
+                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">No hay consultantes con día y hora recurrente asignados todavía.</p>';
+                return;
+            }
+
+            container.innerHTML = recurrentAssignments.map((item) => {
+                const diaLabel = DIAS_SEMANA_LABELS[Number(item.dia_semana)] || `Día ${item.dia_semana}`;
+                const rangoHora = `${formatTimeShort(item.hora_inicio)} – ${formatTimeShort(item.hora_fin)}`;
+                return `
+                    <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                        <div>
+                            <p class="font-extrabold text-[#0B2442]">${escapeHtml(item.nombre_consultante)} · <span class="text-[#00838F]">${escapeHtml(item.codigo_caso)}</span></p>
+                            <p class="text-[#0B2442]/75">Día fijo: <strong>${escapeHtml(diaLabel)}</strong> · Horario bloqueado y permitido: <strong>${escapeHtml(rangoHora)}</strong></p>
+                            <p class="text-[11px] text-[#009A84] font-semibold mt-0.5">Cupo bloqueado en agenda y acceso del consultante restringido a ${escapeHtml(diaLabel)} (${escapeHtml(rangoHora)}).</p>
+                        </div>
+                        <button type="button" onclick="liberarAsignacionRecurrente('${escapeHtml(item.apptId)}')" class="bg-white hover:bg-red-50 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition shrink-0">
+                            Liberar horario
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function guardarAsignacionRecurrente(event) {
+            event.preventDefault();
+            const casoId = document.getElementById('rec-caso-id').value;
+            const diaSemana = Number(document.getElementById('rec-dia-semana').value);
+            const horaInicio = document.getElementById('rec-hora-inicio').value;
+            const horaFin = document.getElementById('rec-hora-fin').value;
+
+            const appt = proAppointments.find((a) => String(a.id) === String(casoId));
+            if (!appt) {
+                showProToast('Selecciona un consultante o caso válido.', true);
+                return;
+            }
+            if (!horaInicio || !horaFin || horaFin <= horaInicio) {
+                showProToast('La hora de fin debe ser posterior a la hora de inicio.', true);
+                return;
+            }
+
+            const diaLabel = DIAS_SEMANA_LABELS[diaSemana] || `Día ${diaSemana}`;
+            const asignacionData = {
+                activo: true,
+                dia_semana: diaSemana,
+                dia_label: diaLabel,
+                hora_inicio: horaInicio,
+                hora_fin: horaFin,
+                acceso_restringido_horario: true,
+                bloquea_agenda: true,
+                actualizado_en: new Date().toISOString()
+            };
+
+            const nextDetalle = {
+                ...(appt.detalle_clinico_json || {}),
+                asignacion_recurrente: asignacionData
+            };
+
+            const { error: hcErr } = await supabaseClient
+                .from('historias_clinicas')
+                .update({
+                    detalle_clinico_json: nextDetalle,
+                    hora_sesion: `${formatTimeShort(horaInicio)} - ${formatTimeShort(horaFin)} (${diaLabel})`,
+                    actualizado_en: new Date().toISOString()
+                })
+                .eq('id', appt.id);
+
+            if (hcErr) {
+                showProToast(`No se pudo asignar el horario recurrente (${hcErr.message}).`, true);
+                return;
+            }
+
+            const targetPsiId = currentPsychologistRow?.id || adminPsychologists.find((p) => String(p.perfil_id) === String(appt.psicologo_id))?.id;
+            if (targetPsiId) {
+                await supabaseClient
+                    .from('disponibilidad_psicologos')
+                    .insert({
+                        psicologo_id: targetPsiId,
+                        dia_semana: diaSemana,
+                        hora_inicio: horaInicio,
+                        hora_fin: horaFin,
+                        activo: false
+                    });
+            }
+
+            await cargarDatosProfesional();
+            showProToast(`Horario ${diaLabel} (${formatTimeShort(horaInicio)}–${formatTimeShort(horaFin)}) bloqueado para ${appt.nombre_consultante}.`);
+        }
+
+        async function liberarAsignacionRecurrente(apptId) {
+            const appt = proAppointments.find((a) => String(a.id) === String(apptId));
+            if (!appt) return;
+
+            const nextDetalle = {
+                ...(appt.detalle_clinico_json || {}),
+                asignacion_recurrente: {
+                    ...(appt.detalle_clinico_json?.asignacion_recurrente || {}),
+                    activo: false,
+                    acceso_restringido_horario: false,
+                    bloquea_agenda: false
+                }
+            };
+
+            const { error } = await supabaseClient
+                .from('historias_clinicas')
+                .update({
+                    detalle_clinico_json: nextDetalle,
+                    actualizado_en: new Date().toISOString()
+                })
+                .eq('id', appt.id);
+
+            if (error) {
+                showProToast(`No se pudo liberar el horario (${error.message}).`, true);
+                return;
+            }
+
+            await cargarDatosProfesional();
+            showProToast('Asignación recurrente liberada.');
         }
 
         async function cargarDisponibilidadSemanal(allPsychologists = []) {
@@ -1441,14 +1667,14 @@
                         <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                             <span class="font-extrabold text-[#0B2442]">${escapeHtml(diaLabel)}</span>
                             <span class="font-semibold text-[#00838F]">${escapeHtml(inicio)} – ${escapeHtml(fin)}</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? 'bg-[#E3F3EE] text-[#009A84]' : 'bg-slate-200 text-slate-700'}">
-                                ${isActive ? 'Activa' : 'Inactiva'}
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? 'bg-[#E3F3EE] text-[#009A84]' : 'bg-amber-100 text-amber-900'}">
+                                ${isActive ? 'Disponible en agenda' : 'Bloqueada / reservada'}
                             </span>
                             ${row.psicologo_nombre ? `<span class="text-xs text-[#0B2442]/60">· ${escapeHtml(row.psicologo_nombre)}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="toggleDisponibilidadSemanal('${safeId}', ${!isActive})" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                                ${isActive ? 'Pausar franja' : 'Activar franja'}
+                                ${isActive ? 'Bloquear franja' : 'Habilitar franja'}
                             </button>
                             <button type="button" onclick="eliminarDisponibilidadSemanal('${safeId}')" class="bg-white hover:bg-red-50 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
                                 Eliminar
@@ -1509,7 +1735,7 @@
             }
 
             await cargarDatosProfesional();
-            showProToast(nextActivo ? 'Franja activada.' : 'Franja pausada.');
+            showProToast(nextActivo ? 'Franja habilitada.' : 'Franja bloqueada.');
         }
 
         async function eliminarDisponibilidadSemanal(id) {
@@ -1748,7 +1974,7 @@
                     const dia = DIAS_SEMANA_LABELS[Number(w.dia_semana)] || w.dia_semana;
                     return `<div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
                         <span><strong>${escapeHtml(w.psicologo_nombre || '')}</strong> · ${escapeHtml(dia)} · <span class="text-[#00838F] font-semibold">${escapeHtml(formatTimeShort(w.hora_inicio))} – ${escapeHtml(formatTimeShort(w.hora_fin))}</span></span>
-                        <span class="px-2 py-0.5 rounded-full font-semibold ${w.activo !== false ? 'bg-[#E3F3EE] text-[#009A84]' : 'bg-slate-200 text-slate-700'}">${w.activo !== false ? 'Activa' : 'Pausada'}</span>
+                        <span class="px-2 py-0.5 rounded-full font-semibold ${w.activo !== false ? 'bg-[#E3F3EE] text-[#009A84]' : 'bg-amber-100 text-amber-900'}">${w.activo !== false ? 'Disponible' : 'Bloqueada'}</span>
                     </div>`;
                 }).join('')
                 : '<p class="text-xs text-[#0B2442]/65">Sin franjas semanales registradas para este filtro.</p>';
@@ -2281,6 +2507,7 @@
                     a.nombre_consultante,
                     a.correo_consultante,
                     a.telefono_consultante,
+                    a.documento_o_nit,
                     a.tipo_caso,
                     a.psicologo_nombre,
                     estadoPagoRow
@@ -2289,7 +2516,7 @@
             });
 
             if (!filtered.length) {
-                container.innerHTML = '<p class="text-sm text-[#0B2442]/65">No hay citas o casos que coincidan con el filtro.</p>';
+                container.innerHTML = '<p class="text-sm text-[#0B2442]/65">No hay registros que coincidan con el filtro.</p>';
                 return;
             }
 
@@ -2300,15 +2527,49 @@
                 const clientName = escapeHtml(appt.nombre_consultante || 'Consultante');
                 const clientEmail = escapeHtml(appt.correo_consultante || '');
                 const clientPhone = escapeHtml(appt.telefono_consultante || '');
-                const proName = escapeHtml(appt.psicologo_nombre || 'Profesional');
+                const docId = escapeHtml(appt.documento_o_nit || '');
+                const proName = escapeHtml(appt.psicologo_nombre || 'Profesional asignado');
                 const fecha = escapeHtml(appt.fecha_sesion || 'Por confirmar');
                 const hora = escapeHtml(appt.hora_sesion || '');
-                const tipo = escapeHtml(normalizeOrientationLabel(appt.tipo_caso));
+                const tipoNormalizado = normalizeOrientationLabel(appt.tipo_caso);
+                const tipo = escapeHtml(tipoNormalizado);
+                const docBadge = escapeHtml(getRecordBadgeLabel(tipoNormalizado));
                 const pagoActual = escapeHtml(String(appt.estado_pago || 'Pendiente').trim());
                 const tieneConsent = Boolean(appt.consentimiento_firmado || appt.consentimiento_aceptado);
-                const tieneHcCompleta = Boolean(
+                const tieneRegistro = Boolean(
                     appt.discurso_relato || appt.observacion_clinica || appt.documento_o_nit || appt.edad_o_cargo
                 );
+                const asignacionRec = appt.detalle_clinico_json?.asignacion_recurrente;
+                const tieneVentanaRec = Boolean(asignacionRec && asignacionRec.activo !== false);
+                const ventanaTexto = tieneVentanaRec
+                    ? `${asignacionRec.dia_label || DIAS_SEMANA_LABELS[Number(asignacionRec.dia_semana)] || ''} ${formatTimeShort(asignacionRec.hora_inicio)}–${formatTimeShort(asignacionRec.hora_fin)}`
+                    : '';
+
+                const sessionAccessHtml = isAdminUser
+                    ? `
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase text-amber-900">Auditoría · Sin acceso en vivo</p>
+                                <p class="text-xs text-amber-900/80">La entrada a consulta en vivo está bloqueada para administración.</p>
+                            </div>
+                        </div>
+                    `
+                    : `
+                        <div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold uppercase text-[#009A84]">Sala WebRTC P2P</p>
+                                <p class="text-xs font-semibold text-[#0B2442] truncate">Ref ${code}${tieneVentanaRec ? ` · ${escapeHtml(ventanaTexto)}` : ''}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="copiarEnlaceConsultante('${safeId}')" class="bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 py-2 rounded-xl text-xs transition" title="Copiar enlace de acceso para el consultante">
+                                    Copiar enlace
+                                </button>
+                                <button type="button" onclick="openConsultationRoom('${safeId}')" class="brand-btn-primary text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition shadow-sm">
+                                    Entrar a consulta
+                                </button>
+                            </div>
+                        </div>
+                    `;
 
                 return `
                     <div class="border border-[#E3F3EE] bg-[#F4F9F7] rounded-2xl p-4 sm:p-5 space-y-4">
@@ -2317,18 +2578,21 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="text-xs font-bold uppercase text-[#00838F]">Ref: ${code}</span>
                                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">${tipo}</span>
-                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${tieneHcCompleta ? 'bg-white text-[#00838F] border border-[#00838F]/25' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
-                                        ${tieneHcCompleta ? 'Historia clínica diligenciada' : 'Historia clínica por diligenciar'}
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#00838F] border border-[#00838F]/25">${docBadge}</span>
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${tieneRegistro ? 'bg-[#E3F3EE] text-[#0B2442]' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
+                                        ${tieneRegistro ? 'Diligenciado' : 'Pendiente de diligenciar'}
                                     </span>
                                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${tieneConsent ? 'bg-[#E3F3EE] text-[#0B2442]' : 'bg-amber-100 text-amber-900'}">
                                         ${tieneConsent ? 'Consentimiento firmado' : 'Consentimiento pendiente'}
                                     </span>
+                                    ${tieneVentanaRec ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#0B2442] text-white">Acceso: ${escapeHtml(ventanaTexto)}</span>` : ''}
                                 </div>
                                 <p class="text-base font-extrabold text-[#0B2442] mt-1">${clientName}</p>
                                 <p class="text-xs text-[#0B2442]/75">
+                                    ${docId ? `Doc/ID: <strong>${docId}</strong> · ` : ''}
                                     ${clientEmail ? `Correo: <strong>${clientEmail}</strong>` : 'Sin correo registrado'}
                                     ${clientPhone ? ` · Tel: ${clientPhone}` : ''}
-                                    · Profesional: <strong>${proName}</strong>
+                                    · Asignado a: <strong>${proName}</strong>
                                 </p>
                                 <p class="text-xs text-[#0B2442]/60 mt-0.5">Fecha/Hora: ${fecha} ${hora}</p>
                             </div>
@@ -2347,26 +2611,10 @@
                                     <option value="Confirmado" ${pagoActual === 'Confirmado' ? 'selected' : ''}>Confirmado</option>
                                 </select>
                             </div>
-                            <div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <p class="text-[11px] font-bold uppercase text-[#009A84]">Sala WebRTC P2P</p>
-                                    <p class="text-xs font-semibold text-[#0B2442] truncate">Sin límite · Ref ${code}</p>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="copiarEnlaceConsultante('${safeId}')" class="bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 py-2 rounded-xl text-xs transition" title="Copiar enlace de acceso para el consultante">
-                                        Copiar enlace
-                                    </button>
-                                    <button type="button" onclick="openConsultationRoom('${safeId}')" class="brand-btn-primary text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition shadow-sm">
-                                        Entrar a consulta
-                                    </button>
-                                </div>
-                            </div>
+                            ${sessionAccessHtml}
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <button type="button" onclick="openConsultationRoom('${safeId}')" class="bg-[#0B2442] hover:bg-[#00838F] text-white font-semibold px-4 py-2 rounded-xl text-xs transition shadow-sm">
-                                Entrar a consulta ahora
-                            </button>
                             <button type="button" onclick="guardarCambiosRapidosCita('${safeId}', true)" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs transition">
                                 Guardar y notificar por correo
                             </button>
@@ -2374,7 +2622,7 @@
                                 Guardar sin correo
                             </button>
                             <button type="button" onclick="openCaseModal('${safeId}')" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
-                                Historia clínica / editar cita
+                                ${isAdminUser ? 'Auditar registro y pruebas' : 'Abrir registro y pruebas'}
                             </button>
                             <button type="button" onclick="irAEvolucionCaso('${safeId}')" class="bg-white hover:bg-[#E3F3EE]/60 text-[#00838F] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
                                 Evolución / seguimiento
@@ -2394,6 +2642,10 @@
         }
 
         function openConsultationRoom(idStr) {
+            if (isAdminUser) {
+                showProToast('El perfil de administración no puede entrar a consultas en vivo.', true);
+                return;
+            }
             const appt = proAppointments.find((a) => String(a.id) === String(idStr));
             if (!appt) {
                 showProToast('No se encontró la cita para abrir la sesión.', true);
@@ -2409,6 +2661,10 @@
         }
 
         async function copiarEnlaceConsultante(idStr) {
+            if (isAdminUser) {
+                showProToast('El acceso a sala en vivo no está habilitado en modo administración.', true);
+                return;
+            }
             const appt = proAppointments.find((a) => String(a.id) === String(idStr));
             if (!appt) return;
             const url = buildSesionConsultanteUrl(appt);
@@ -2417,27 +2673,6 @@
                 showProToast('Enlace de acceso a la sala copiado para el consultante.');
             } catch (_) {
                 showProToast(url);
-            }
-        }
-
-        function closeConsultationRoom() {
-            const modal = document.getElementById('modal-sala-consulta');
-            const wrap = document.getElementById('sala-consulta-frame-wrap');
-            if (wrap) wrap.innerHTML = '';
-            if (modal) modal.classList.add('hidden');
-        }
-
-        async function copiarEnlaceSalaConsulta() {
-            const modal = document.getElementById('modal-sala-consulta');
-            const metaText = document.getElementById('sala-consulta-meta')?.textContent || '';
-            const fallbackUrl = metaText || window.location.href;
-            if (modal && !modal.classList.contains('hidden')) {
-                try {
-                    await navigator.clipboard.writeText(fallbackUrl);
-                    showProToast('Información de sala copiada.');
-                } catch (_) {
-                    showProToast(fallbackUrl);
-                }
             }
         }
 
@@ -2479,16 +2714,59 @@
                         { label: 'Profesional', value: appt.psicologo_nombre || 'Profesional asignado' },
                         { label: 'Fecha / Hora', value: `${appt.fecha_sesion || 'Por confirmar'} ${appt.hora_sesion || ''}`.trim() },
                         { label: 'Estado de pago', value: nuevoPago },
-                        { label: 'Acceso directo a sala', value: roomUrl }
+                        { label: 'Enlace de sesión', value: roomUrl }
                     ]
                 });
             }
 
+            if (isAdminUser) {
+                await registrarBitacoraAdmin('Cambio de estado de pago', `Caso ${appt.codigo_caso || appt.id} · Estado: ${nuevoPago}.`);
+            }
+
             await cargarDatosProfesional();
             if (!notificar) {
-                showProToast('Cambios guardados en la historia clínica.');
+                showProToast('Cambios guardados.');
             } else {
                 showProToast(mailOk ? 'Cambios guardados y correo enviado.' : 'Cambios guardados; revisa el envío de correo.');
+            }
+        }
+
+        function syncCaseModalByLine() {
+            const tipo = normalizeOrientationLabel(document.getElementById('caso-tipo')?.value);
+            const noticeEl = document.getElementById('caso-line-notice');
+            const idTitleEl = document.getElementById('caso-identificacion-title');
+            const valTitleEl = document.getElementById('caso-valoracion-title');
+            const lblNombre = document.getElementById('lbl-caso-nombre');
+            const lblDoc = document.getElementById('lbl-caso-doc');
+            const lblEdadCargo = document.getElementById('lbl-caso-edad-cargo');
+
+            if (tipo === 'Orientación organizacional') {
+                if (noticeEl) {
+                    noticeEl.innerHTML = '<strong class="text-[#00838F]">Línea organizacional:</strong> Este registro se trata como informe/registro organizacional y no como historia clínica asistencial.';
+                }
+                if (idTitleEl) idTitleEl.textContent = '2. Datos de identificación de la organización y contacto';
+                if (valTitleEl) valTitleEl.textContent = '3. Diagnóstico organizacional, contexto y concepto';
+                if (lblNombre) lblNombre.textContent = 'Razón social / nombre del contacto *';
+                if (lblDoc) lblDoc.textContent = 'NIT o documento de identificación';
+                if (lblEdadCargo) lblEdadCargo.textContent = 'Cargo / área / proceso';
+            } else if (tipo === 'Orientación jurídica') {
+                if (noticeEl) {
+                    noticeEl.innerHTML = '<strong class="text-[#009A84]">Línea jurídica:</strong> Registro de orientación jurídica con identificación, hechos del caso y concepto profesional.';
+                }
+                if (idTitleEl) idTitleEl.textContent = '2. Datos de identificación del solicitante';
+                if (valTitleEl) valTitleEl.textContent = '3. Hechos del caso, valoración y concepto jurídico/psicojurídico';
+                if (lblNombre) lblNombre.textContent = 'Nombre completo del solicitante *';
+                if (lblDoc) lblDoc.textContent = 'Documento de identidad o NIT';
+                if (lblEdadCargo) lblEdadCargo.textContent = 'Edad / rol o calidad en el proceso';
+            } else {
+                if (noticeEl) {
+                    noticeEl.innerHTML = '<strong class="text-[#009A84]">Orientación individual:</strong> Historia clínica asistencial con identificación, valoración, relato, observación y pruebas de sesión.';
+                }
+                if (idTitleEl) idTitleEl.textContent = '2. Datos de identificación del consultante';
+                if (valTitleEl) valTitleEl.textContent = '3. Valoración clínica y registro de historia clínica';
+                if (lblNombre) lblNombre.textContent = 'Nombre completo del consultante *';
+                if (lblDoc) lblDoc.textContent = 'Número de documento de identidad';
+                if (lblEdadCargo) lblEdadCargo.textContent = 'Edad / ocupación';
             }
         }
 
@@ -2496,16 +2774,18 @@
             const modal = document.getElementById('modal-caso');
             const titleEl = document.getElementById('modal-caso-title');
             const subEl = document.getElementById('modal-caso-subtitle');
+            const instrumentsContainer = document.getElementById('caso-session-instruments-container');
 
             if (!idStr) {
-                titleEl.textContent = 'Nueva cita y formato de historia clínica';
-                subEl.innerHTML = 'Diligenciamiento obligatorio para citas agendadas por consultante o profesional en <code>historias_clinicas</code>.';
+                titleEl.textContent = 'Nuevo registro / Historia Clínica';
+                subEl.textContent = 'Diligenciamiento inicial según línea de orientación.';
                 document.getElementById('caso-id').value = '';
                 document.getElementById('caso-tipo').value = 'Orientación individual';
                 document.getElementById('caso-codigo').value = '';
                 document.getElementById('caso-fecha').value = '';
                 document.getElementById('caso-hora').value = '';
                 document.getElementById('caso-estado-pago').value = 'Pendiente';
+                document.getElementById('caso-acceso-ventana').value = '';
 
                 document.getElementById('caso-nombre-consultante').value = '';
                 document.getElementById('caso-cliente-email').value = '';
@@ -2521,17 +2801,28 @@
                 document.getElementById('caso-discurso-relato').value = '';
                 document.getElementById('caso-observacion').value = '';
                 document.getElementById('caso-notificar').checked = true;
+                if (instrumentsContainer) {
+                    instrumentsContainer.innerHTML = '<p class="text-xs text-[#0B2442]/60">Una vez creado el caso y realizada la sesión, los instrumentos aplicados aparecerán aquí.</p>';
+                }
             } else {
                 const appt = proAppointments.find((a) => String(a.id) === String(idStr));
                 if (!appt) return;
-                titleEl.textContent = `Historia clínica y cita · ${appt.codigo_caso || ''}`;
-                subEl.textContent = 'Diligenciamiento de historia clínica y datos de sesión.';
+                const tipoNormalizado = normalizeOrientationLabel(appt.tipo_caso);
+                titleEl.textContent = `${getRecordBadgeLabel(tipoNormalizado)} · ${appt.codigo_caso || ''}`;
+                subEl.textContent = isAdminUser
+                    ? 'Vista de auditoría del registro e instrumentos aplicados en sesión (sin ingreso en vivo).'
+                    : 'Revisión y diligenciamiento del registro e instrumentos aplicados en sesión.';
                 document.getElementById('caso-id').value = appt.id;
-                document.getElementById('caso-tipo').value = normalizeOrientationLabel(appt.tipo_caso);
+                document.getElementById('caso-tipo').value = tipoNormalizado;
                 document.getElementById('caso-codigo').value = appt.codigo_caso || '';
                 document.getElementById('caso-fecha').value = appt.fecha_sesion || '';
                 document.getElementById('caso-hora').value = appt.hora_sesion || '';
                 document.getElementById('caso-estado-pago').value = appt.estado_pago || 'Pendiente';
+
+                const rec = appt.detalle_clinico_json?.asignacion_recurrente;
+                document.getElementById('caso-acceso-ventana').value = (rec && rec.activo !== false)
+                    ? `${rec.dia_label || DIAS_SEMANA_LABELS[Number(rec.dia_semana)] || ''} ${formatTimeShort(rec.hora_inicio)} - ${formatTimeShort(rec.hora_fin)}`
+                    : 'Libre / según agenda';
 
                 document.getElementById('caso-nombre-consultante').value = appt.nombre_consultante || '';
                 document.getElementById('caso-cliente-email').value = appt.correo_consultante || '';
@@ -2547,8 +2838,14 @@
                 document.getElementById('caso-discurso-relato').value = appt.discurso_relato || appt.discurso || '';
                 document.getElementById('caso-observacion').value = appt.observacion_clinica || '';
                 document.getElementById('caso-notificar').checked = true;
+
+                if (instrumentsContainer) {
+                    instrumentsContainer.innerHTML = '<p class="text-xs text-[#0B2442]/60">Cargando instrumentos y registro de sesión...</p>';
+                    cargarRegistroSesionEnHistoria(appt.id, instrumentsContainer);
+                }
             }
 
+            syncCaseModalByLine();
             modal.classList.remove('hidden');
         }
 
@@ -2581,18 +2878,19 @@
             const observacion = document.getElementById('caso-observacion').value.trim();
             const notificar = document.getElementById('caso-notificar').checked;
 
+            const currentAppt = existingId
+                ? proAppointments.find((a) => String(a.id) === String(existingId))
+                : null;
+
             const roomUrl = buildSesionConsultanteUrl({
                 id: existingId || '',
                 codigo_caso: codigo,
-                cliente_email: clienteEmail
+                cliente_email: clienteEmail,
+                detalle_clinico_json: currentAppt?.detalle_clinico_json || {}
             });
 
             btn.disabled = true;
             btn.textContent = 'Guardando...';
-
-            const currentAppt = existingId
-                ? proAppointments.find((a) => String(a.id) === String(existingId))
-                : null;
 
             const nextDetalleJson = {
                 ...(currentAppt?.detalle_clinico_json || {}),
@@ -2644,7 +2942,7 @@
                     .from('historias_clinicas')
                     .insert({
                         ...payload,
-                        psicologo_id: proUser?.id || null
+                        psicologo_id: isAdminUser ? null : (proUser?.id || null)
                     })
                     .select()
                     .single();
@@ -2662,10 +2960,10 @@
             }
 
             btn.disabled = false;
-            btn.textContent = 'Guardar historia clínica y cita';
+            btn.textContent = 'Guardar registro';
 
             if (dbError) {
-                showProToast(`Error al guardar la historia clínica (${dbError.message}).`, true);
+                showProToast(`Error al guardar el registro (${dbError.message}).`, true);
                 return;
             }
 
@@ -2675,14 +2973,13 @@
                     clientEmail: clienteEmail,
                     codigoCaso: codigo,
                     historiaClinicaId: savedRecord?.id || existingId || null,
-                    subject: `${existingId ? 'Actualización de cita' : 'Programación de cita'} (${codigo}) — Serena Mente`,
-                    title: existingId ? 'Actualización de tu cita y registro' : 'Nueva cita programada en Serena Mente',
+                    subject: `${existingId ? 'Actualización de registro' : 'Programación de cita'} (${codigo}) — Serena Mente`,
+                    title: existingId ? 'Actualización de tu registro en Serena Mente' : 'Nueva cita programada en Serena Mente',
                     subtitle: 'Estos son los datos vigentes de tu sesión:',
                     rows: [
-                        { label: 'Consultante / Entidad', value: nombreConsultante },
-                        { label: 'Línea de orientación', value: tipoCaso },
+                        { label: 'Consultante / Solicitante', value: nombreConsultante },
+                        { label: 'Línea', value: tipoCaso },
                         { label: 'Código / Referencia', value: codigo },
-                        { label: 'Profesional', value: proProfile?.nombre_completo || 'Profesional asignado' },
                         { label: 'Fecha / Hora', value: `${fechaSesion || 'Por confirmar'} ${horaSesion || ''}`.trim() },
                         { label: 'Estado de pago', value: estadoPago },
                         { label: 'Enlace de sesión', value: finalLink }
@@ -2690,9 +2987,16 @@
                 });
             }
 
+            if (isAdminUser) {
+                await registrarBitacoraAdmin(
+                    existingId ? 'Auditoría / actualización de registro' : 'Creación de registro',
+                    `${tipoCaso} · Ref ${codigo} (${nombreConsultante}).`
+                );
+            }
+
             closeCaseModal();
             await cargarDatosProfesional();
-            showProToast(existingId ? 'Historia clínica y cita actualizadas.' : 'Cita e historia clínica guardadas.');
+            showProToast(existingId ? 'Registro actualizado.' : 'Registro guardado.');
         }
 
         function renderScheduleSlots() {
@@ -2883,22 +3187,31 @@
             container.innerHTML = `
                 <div class="bg-white border border-[#E3F3EE] rounded-2xl p-4 space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs font-bold uppercase text-[#009A84]">Seguimiento del caso · ${escapeHtml(appt.codigo_caso || '')}</p>
+                        <p class="text-xs font-bold uppercase text-[#009A84]">Seguimiento · ${escapeHtml(appt.codigo_caso || '')}</p>
                         <button type="button" onclick="openCaseModal('${escapeHtml(appt.id)}')" class="text-xs font-semibold text-[#00838F] hover:underline">
-                            Abrir / editar historia clínica
+                            Abrir / editar registro completo
                         </button>
                     </div>
                     <h3 class="text-base font-extrabold text-[#0B2442]">${escapeHtml(appt.nombre_consultante || 'Consultante')}</h3>
                     <p class="text-xs text-[#0B2442]/75">Línea: <strong>${escapeHtml(normalizeOrientationLabel(appt.tipo_caso))}</strong> · Correo: ${escapeHtml(appt.correo_consultante || 'N/A')} · Pago: ${escapeHtml(appt.estado_pago || 'Pendiente')}</p>
-                    ${appt.documento_o_nit || appt.edad_o_cargo ? `<p class="text-xs text-[#0B2442]/75">Doc/NIT: ${escapeHtml(appt.documento_o_nit || 'N/A')} · Edad/Cargo: ${escapeHtml(appt.edad_o_cargo || 'N/A')}</p>` : ''}
-                    ${appt.discurso_relato ? `<p class="text-xs text-[#0B2442]/75 pt-1"><strong>Relato / motivo:</strong> ${escapeHtml(appt.discurso_relato)}</p>` : ''}
-                    ${appt.observacion_clinica ? `<p class="text-xs text-[#0B2442]/75 pt-1"><strong>Observación clínica:</strong> ${escapeHtml(appt.observacion_clinica)}</p>` : ''}
+                    ${appt.documento_o_nit || appt.edad_o_cargo ? `<p class="text-xs text-[#0B2442]/75">Doc/ID: ${escapeHtml(appt.documento_o_nit || 'N/A')} · Edad/Cargo: ${escapeHtml(appt.edad_o_cargo || 'N/A')}</p>` : ''}
+                    ${appt.sueno_vigilia ? `<p class="text-xs text-[#0B2442]/75">Sueño y vigilia: ${escapeHtml(appt.sueno_vigilia)}</p>` : ''}
+                    ${appt.discurso_relato ? `<p class="text-xs text-[#0B2442]/75 pt-1"><strong>Relato / motivo / hechos:</strong> ${escapeHtml(appt.discurso_relato)}</p>` : ''}
+                    ${appt.observacion_clinica ? `<p class="text-xs text-[#0B2442]/75 pt-1"><strong>Observación / análisis:</strong> ${escapeHtml(appt.observacion_clinica)}</p>` : ''}
+                </div>
+                <div id="evo-session-log-box" class="bg-white border border-[#E3F3EE] rounded-2xl p-4">
+                    <p class="text-xs text-[#0B2442]/60">Cargando instrumentos aplicados y registro de sesión...</p>
                 </div>
                 <div class="space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/65">Historial de evolución</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/65">Historial de evolución y seguimiento</h4>
                     ${notasHtml}
                 </div>
             `;
+
+            const evoSessionBox = document.getElementById('evo-session-log-box');
+            if (evoSessionBox) {
+                cargarRegistroSesionEnHistoria(appt.id, evoSessionBox);
+            }
         }
 
         async function guardarNotaEvolucion(event) {

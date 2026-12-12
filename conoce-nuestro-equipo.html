@@ -428,15 +428,60 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function normalizeIsoDate(rawDate) {
+            if (!rawDate) return '';
+            const match = String(rawDate).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            return match ? match[1] : String(rawDate).trim();
+        }
+
+        function getDayOfWeekFromIsoDate(isoDate) {
+            const match = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return null;
+            const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+            return d.getUTCDay();
+        }
+
+        function parseHourTo24(rawTime) {
+            if (!rawTime) return null;
+            const text = String(rawTime).trim().toUpperCase();
+            const match = text.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/);
+            if (!match) return null;
+
+            let hour = Number(match[1]);
+            const minute = Number(match[2]);
+            const mer = match[3] || '';
+
+            if (!mer) {
+                return (hour >= 0 && hour <= 23) ? hour + (minute / 60) : null;
+            }
+            if (hour < 1 || hour > 12) return null;
+            if (mer === 'AM') {
+                hour = hour === 12 ? 0 : hour;
+            } else {
+                hour = hour === 12 ? 12 : hour + 12;
+            }
+            return hour + (minute / 60);
+        }
+
+        function slotsInTimeRange(startTime, endTime) {
+            const startVal = parseHourTo24(startTime);
+            const endVal = parseHourTo24(endTime);
+            if (startVal === null || endVal === null) return [];
+            return AGENDA_SLOTS.filter(slot => {
+                const slotVal = parseHourTo24(slot);
+                if (slotVal === null) return false;
+                if (startVal === endVal) return slotVal === startVal;
+                return slotVal >= startVal && slotVal <= endVal;
+            });
+        }
+
         function normalizeSlotLabel(rawSlot) {
             if (!rawSlot) return null;
             const text = String(rawSlot).trim().toUpperCase();
 
-            // Coincidencia directa con etiquetas estándar de AGENDA_SLOTS
             const direct = AGENDA_SLOTS.find(s => s.toUpperCase() === text);
             if (direct) return direct;
 
-            // Soporta formatos tipo "08:00", "8:00", "14:00", "08:00:00", "2:00 PM"
             const match = text.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/);
             if (!match) return null;
 
@@ -471,6 +516,7 @@
 
             const candidateFields = [
                 item.hora_sesion,
+                item.hora_bloqueo_etiqueta,
                 item.hora,
                 item.hora_bloqueo,
                 item.franja,
@@ -496,74 +542,147 @@
                 }
             });
 
+            if (matched.length === 0 && item.hora_inicio && item.hora_fin) {
+                slotsInTimeRange(item.hora_inicio, item.hora_fin).forEach(s => matched.push(s));
+            }
+
             return matched;
         }
 
-        async function fetchOccupiedAndBlockedSlots(proUuid, chosenDate) {
+        async function fetchOccupiedAndBlockedSlots(psi, chosenDate) {
             const occupied = new Set();
-            if (!proUuid || !chosenDate) return occupied;
+            const cleanDate = normalizeIsoDate(chosenDate);
+            const proUuid = psi?.proUuid || null;
+            const proNumericId = psi?.id ?? null;
+
+            if (!cleanDate || (!proUuid && !proNumericId)) return occupied;
+
+            const dayOfWeek = getDayOfWeekFromIsoDate(cleanDate);
 
             // 1. RPC oficial de horarios ocupados / bloqueados en Supabase
-            try {
-                const { data, error } = await supabaseClient.rpc('obtener_horarios_ocupados', {
-                    p_psicologo_id: proUuid,
-                    p_fecha: chosenDate
-                });
-                if (!error && Array.isArray(data)) {
-                    data.forEach(row => {
-                        expandBlockedItemToSlots(row).forEach(s => occupied.add(s));
-                        if (row?.hora_sesion) {
-                            const norm = normalizeSlotLabel(row.hora_sesion);
-                            if (norm) occupied.add(norm);
-                        }
+            if (proUuid) {
+                try {
+                    const { data, error } = await supabaseClient.rpc('obtener_horarios_ocupados', {
+                        p_psicologo_id: proUuid,
+                        p_fecha: cleanDate
                     });
-                }
-            } catch (_) {}
+                    if (!error && Array.isArray(data)) {
+                        data.forEach(row => {
+                            expandBlockedItemToSlots(row).forEach(s => occupied.add(s));
+                            if (row?.hora_sesion) {
+                                const norm = normalizeSlotLabel(row.hora_sesion);
+                                if (norm) occupied.add(norm);
+                            }
+                        });
+                    }
+                } catch (_) {}
+            }
 
-            // 2. Consulta directa a tablas habituales de bloqueos creados desde el portal profesional
-            const blockTables = [
-                { table: 'bloqueos_agenda', dateCols: ['fecha', 'fecha_bloqueo', 'fecha_sesion'] },
-                { table: 'horarios_bloqueados', dateCols: ['fecha', 'fecha_bloqueo', 'fecha_sesion'] },
-                { table: 'disponibilidad_bloqueos', dateCols: ['fecha', 'fecha_sesion'] }
-            ];
+            // 2. Consulta directa a bloqueos_agenda (uuid)
+            if (proUuid) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('bloqueos_agenda')
+                        .select('*')
+                        .eq('psicologo_id', proUuid)
+                        .eq('fecha_especifica', cleanDate);
 
-            for (const cfg of blockTables) {
-                for (const dateCol of cfg.dateCols) {
+                    if (!error && Array.isArray(data) && data.length > 0) {
+                        data.forEach(row => {
+                            if (row.activo === false) return;
+                            const slots = expandBlockedItemToSlots(row);
+                            if (slots.length > 0) {
+                                slots.forEach(s => occupied.add(s));
+                            } else {
+                                AGENDA_SLOTS.forEach(s => occupied.add(s));
+                            }
+                        });
+                    }
+                } catch (_) {}
+
+                if (dayOfWeek !== null) {
                     try {
                         const { data, error } = await supabaseClient
-                            .from(cfg.table)
+                            .from('bloqueos_agenda')
                             .select('*')
                             .eq('psicologo_id', proUuid)
-                            .eq(dateCol, chosenDate);
+                            .eq('dia_semana', dayOfWeek);
 
                         if (!error && Array.isArray(data) && data.length > 0) {
                             data.forEach(row => {
-                                expandBlockedItemToSlots(row).forEach(s => occupied.add(s));
+                                if (row.activo === false) return;
+                                const rowDate = normalizeIsoDate(row.fecha_especifica);
+                                if (!rowDate || rowDate === cleanDate) {
+                                    const slots = expandBlockedItemToSlots(row);
+                                    if (slots.length > 0) {
+                                        slots.forEach(s => occupied.add(s));
+                                    } else {
+                                        AGENDA_SLOTS.forEach(s => occupied.add(s));
+                                    }
+                                }
                             });
-                            break;
                         }
                     } catch (_) {}
                 }
             }
 
-            // 3. Respaldo en tabla de citas para estados activos/bloqueados que no hayan sido cancelados
-            try {
-                const { data, error } = await supabaseClient
-                    .from('citas')
-                    .select('hora_sesion, estado')
-                    .eq('psicologo_id', proUuid)
-                    .eq('fecha_sesion', chosenDate);
+            // 3. Consulta directa a disponibilidad_psicologos (psicologo_id bigint, rango fecha_inicio..fecha_fin o dia_semana)
+            if (proNumericId !== null && proNumericId !== undefined && !Number.isNaN(Number(proNumericId))) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('disponibilidad_psicologos')
+                        .select('*')
+                        .eq('psicologo_id', Number(proNumericId))
+                        .eq('bloqueado', true);
 
-                if (!error && Array.isArray(data)) {
-                    data.forEach(row => {
-                        const estado = String(row?.estado || '').toLowerCase();
-                        if (estado !== 'cancelada' && estado !== 'rechazada') {
-                            const norm = normalizeSlotLabel(row?.hora_sesion);
-                            if (norm) occupied.add(norm);
-                        }
-                    });
-                }
-            } catch (_) {}
+                    if (!error && Array.isArray(data) && data.length > 0) {
+                        data.forEach(row => {
+                            if (row.activo === false) return;
+                            const startDate = normalizeIsoDate(row.fecha_inicio);
+                            const endDate = normalizeIsoDate(row.fecha_fin);
+
+                            let appliesToDate = false;
+                            if (startDate && endDate) {
+                                appliesToDate = cleanDate >= startDate && cleanDate <= endDate;
+                            } else if (startDate) {
+                                appliesToDate = cleanDate === startDate;
+                            } else if (dayOfWeek !== null && row.dia_semana !== null && row.dia_semana !== undefined) {
+                                appliesToDate = Number(row.dia_semana) === dayOfWeek;
+                            }
+
+                            if (!appliesToDate) return;
+
+                            const slots = expandBlockedItemToSlots(row);
+                            if (slots.length > 0) {
+                                slots.forEach(s => occupied.add(s));
+                            } else {
+                                AGENDA_SLOTS.forEach(s => occupied.add(s));
+                            }
+                        });
+                    }
+                } catch (_) {}
+            }
+
+            // 4. Respaldo en historias_clinicas
+            if (proUuid) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('historias_clinicas')
+                        .select('hora_sesion, estado_pago')
+                        .eq('psicologo_id', proUuid)
+                        .eq('fecha_sesion', cleanDate);
+
+                    if (!error && Array.isArray(data)) {
+                        data.forEach(row => {
+                            const estado = String(row?.estado_pago || '').toLowerCase();
+                            if (estado !== 'cancelada' && estado !== 'cancelado' && estado !== 'rechazada' && estado !== 'rechazado') {
+                                const norm = normalizeSlotLabel(row?.hora_sesion);
+                                if (norm) occupied.add(norm);
+                            }
+                        });
+                    }
+                } catch (_) {}
+            }
 
             return occupied;
         }
@@ -1024,10 +1143,9 @@
             const dateInput = document.getElementById('book-date');
             const statusEl = document.getElementById('slots-status');
             const selectEl = document.getElementById('book-time');
-            if (!dateInput || !statusEl || !selectEl) return;
+            if (!psi || !dateInput || !statusEl || !selectEl) return;
 
             const chosenDate = dateInput.value;
-            const proUuid = psi?.proUuid || FALLBACK_PRO_UUIDS[psiId] || null;
             bookedSlotsForModal = new Set();
 
             if (!chosenDate) {
@@ -1036,10 +1154,7 @@
             }
 
             statusEl.textContent = 'Verificando...';
-
-            if (proUuid) {
-                bookedSlotsForModal = await fetchOccupiedAndBlockedSlots(proUuid, chosenDate);
-            }
+            bookedSlotsForModal = await fetchOccupiedAndBlockedSlots(psi, chosenDate);
 
             Array.from(selectEl.options).forEach(opt => {
                 opt.disabled = bookedSlotsForModal.has(opt.value);
@@ -1053,7 +1168,7 @@
             const freeCount = AGENDA_SLOTS.filter(slot => !bookedSlotsForModal.has(slot)).length;
             statusEl.textContent = freeCount > 0
                 ? `${freeCount} de ${AGENDA_SLOTS.length} horarios libres`
-                : 'Sin horarios disponibles en esta fecha';
+                : '0 de 11 horarios libres (Día bloqueado)';
             renderSlotButtons();
         }
 
@@ -1144,15 +1259,14 @@
             submitBtn.disabled = true;
             submitBtn.textContent = 'Verificando disponibilidad...';
 
-            // Revalidación fresca contra Supabase justo antes de subir el comprobante y reservar
-            const latestOccupied = await fetchOccupiedAndBlockedSlots(proUuid, date);
+            const latestOccupied = await fetchOccupiedAndBlockedSlots(psi, date);
             bookedSlotsForModal = latestOccupied;
 
             if (latestOccupied.has(timeLabel)) {
                 await refreshAvailability(psi.id);
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Enviar reserva y comprobante para validación';
-                errorBox.textContent = 'Ese horario acaba de ser bloqueado o reservado en la fecha seleccionada. Elige otro horario disponible.';
+                errorBox.textContent = 'Ese horario o día está bloqueado o ya no está disponible en la fecha seleccionada.';
                 errorBox.classList.remove('hidden');
                 return;
             }

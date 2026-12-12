@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Sala de Sesión — Serena Mente</title>
+    <title>Sala de Sesión | Serena Mente</title>
     <link rel="icon" type="image/png" href="assets/imagotipo.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -21,18 +22,24 @@
                             600: '#009A84',
                             700: '#00838F',
                             800: '#00838F',
-                            900: '#0B2442'
+                            900: '#0B2442',
+                            light: '#E3F3EE',
+                            blue: '#00838F',
+                            darkblue: '#0B2442',
+                            navy: '#0B2442',
+                            teal: '#00838F',
+                            mint: '#009A84',
+                            calm: '#E3F3EE',
+                            harmony: '#F4F9F7',
+                            sand: '#F4F9F7'
                         }
                     }
                 }
             }
-        }
+        };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
             background-color: #F4F9F7;
             color: #0B2442;
         }
@@ -43,108 +50,315 @@
         .brand-btn-primary:hover {
             background: linear-gradient(135deg, #0B2442 0%, #00838F 100%);
         }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(11, 36, 66, 0.2);
+            border-radius: 9999px;
+        }
     </style>
 </head>
-<body class="bg-[#F4F9F7] text-[#0B2442] antialiased min-h-screen flex flex-col">
-
-    <!-- Header -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E3F3EE] shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <a href="index.html" class="flex items-center space-x-2.5 focus:outline-none" aria-label="Serena Mente">
-                    <img src="assets/imagotipo.png" alt="Serena Mente"
-                        onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');"
-                        class="h-9 w-auto object-contain">
-                    <span id="header-logo-fallback" class="hidden text-base font-extrabold text-[#0B2442]">Serena Mente</span>
+<body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased flex flex-col">
+    <header class="bg-white/95 backdrop-blur border-b border-[#E3F3EE] sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <a href="index.html" class="flex items-center gap-2 shrink-0">
+                    <img src="assets/imagotipo.png" alt="Serena Mente" class="h-8 sm:h-9 w-auto">
+                    <span class="font-extrabold text-[#0B2442] text-xs sm:text-base tracking-tight truncate">Serena Mente</span>
                 </a>
-                <span id="badge-rol-vista" class="text-xs font-semibold bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25 px-2.5 py-1 rounded-full">
-                    Verificando acceso...
+                <span id="badge-rol-header" class="hidden md:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25">
+                    Sala de Sesión
+                </span>
+                <span id="badge-codigo-header" class="hidden sm:inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F4F9F7] text-[#00838F] border border-[#E3F3EE]">
+                    --
                 </span>
             </div>
-            <div class="flex items-center gap-2">
-                <a id="btn-volver-portal" href="portal-consultante.html"
-                    class="text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] px-3.5 py-1.5 rounded-xl border border-[#E3F3EE] bg-white transition">
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button
+                    id="btn-toggle-mic"
+                    type="button"
+                    onclick="alternarMicrofonoVdo()"
+                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition"
+                >
+                    Micrófono: Activo
+                </button>
+                <button
+                    id="btn-toggle-cam"
+                    type="button"
+                    onclick="alternarCamaraVdo()"
+                    class="hidden bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition"
+                >
+                    Cámara: Activa
+                </button>
+                <button
+                    id="btn-finalizar-sesion"
+                    type="button"
+                    onclick="finalizarYGuardarEnHistoria()"
+                    class="hidden brand-btn-primary font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs shadow-sm transition whitespace-nowrap"
+                >
+                    Finalizar y guardar en HC
+                </button>
+                <a
+                    id="btn-volver-portal"
+                    href="portal-profesional.html"
+                    class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition whitespace-nowrap"
+                >
                     Volver al portal
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Main -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div id="estado-carga" class="bg-white rounded-3xl border border-[#E3F3EE] p-6 text-sm text-[#0B2442]/70 shadow-sm">
-            Cargando información de la sesión...
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1">
+        <!-- Estado de carga -->
+        <div id="sala-loading" class="bg-white rounded-3xl border border-[#E3F3EE] p-10 text-center shadow-sm max-w-md mx-auto my-12 space-y-3">
+            <div class="w-8 h-8 border-4 border-[#E3F3EE] border-t-[#009A84] rounded-full animate-spin mx-auto"></div>
+            <p class="text-sm font-bold text-[#0B2442]">Preparando sala segura de sesión...</p>
+            <p class="text-xs text-[#0B2442]/65">Validando acceso y cargando datos de la cita.</p>
         </div>
 
-        <div id="contenedor-sesion" class="hidden space-y-6">
-            <!-- Encabezado y enlace de sala -->
-            <section class="bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E3F3EE] pb-4">
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Espacio de consulta</span>
-                        <h1 id="titulo-caso" class="text-2xl font-extrabold text-[#0B2442] mt-0.5">Referencia: --</h1>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span id="badge-area" class="text-xs font-bold px-3 py-1 rounded-full bg-[#E3F3EE] text-[#0B2442] border border-[#009A84]/30">
-                            Área: --
-                        </span>
-                        <span id="badge-pago" class="text-xs font-bold px-3 py-1 rounded-full bg-[#F4F9F7] text-[#00838F] border border-[#E3F3EE]">
-                            Pago: --
-                        </span>
-                    </div>
+        <!-- Estado de error -->
+        <div id="sala-error" class="hidden bg-amber-50 rounded-3xl border border-amber-200 p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto my-12">
+            <h1 class="text-lg font-bold text-amber-900">No fue posible ingresar a la sala</h1>
+            <p id="sala-error-msg" class="text-sm text-amber-800 leading-relaxed">
+                Verifica que hayas accedido desde tu portal con tus datos registrados.
+            </p>
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+                <a href="portal-consultante.html" class="brand-btn-primary text-white font-semibold px-5 py-2.5 rounded-xl text-xs shadow-sm transition">
+                    Ir al Portal del Consultante
+                </a>
+                <a href="portal-profesional.html" class="bg-white text-[#0B2442] border border-[#E3F3EE] font-semibold px-5 py-2.5 rounded-xl text-xs transition">
+                    Ir al Portal Profesional
+                </a>
+            </div>
+        </div>
+
+        <!-- Workspace principal de la sesión -->
+        <div id="sala-workspace" class="hidden space-y-4">
+            <!-- Barra de información de la sesión -->
+            <div class="bg-white rounded-2xl border border-[#E3F3EE] px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+                    <span><strong class="text-[#0B2442]">Caso:</strong> <span id="info-codigo" class="font-semibold text-[#00838F]">--</span></span>
+                    <span><strong class="text-[#0B2442]">Consultante:</strong> <span id="info-consultante">--</span></span>
+                    <span><strong class="text-[#0B2442]">Profesional:</strong> <span id="info-profesional">--</span></span>
+                    <span><strong class="text-[#0B2442]">Horario:</strong> <span id="info-horario">--</span></span>
                 </div>
+                <span id="estado-guardado-hc" class="hidden text-[11px] font-semibold text-[#009A84]"></span>
+            </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm bg-[#F4F9F7] p-4 rounded-2xl border border-[#E3F3EE]">
-                    <div>
-                        <span class="block text-[11px] font-semibold uppercase text-[#0B2442]/60">Profesional asignado</span>
-                        <strong id="info-profesional" class="text-[#0B2442]">--</strong>
+            <!-- Grid Videollamada + Chat / Pruebas -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <!-- Columna Izquierda: Videollamada (7/12) -->
+                <section class="lg:col-span-7 bg-[#0B2442] rounded-3xl border border-[#E3F3EE] overflow-hidden shadow-sm flex flex-col min-h-[460px] lg:min-h-[600px]">
+                    <div class="px-4 py-2.5 bg-[#0B2442] border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/85">
+                        <span class="font-semibold">Videollamada en vivo</span>
                     </div>
-                    <div>
-                        <span class="block text-[11px] font-semibold uppercase text-[#0B2442]/60">Consultante / Evaluado</span>
-                        <strong id="info-consultante" class="text-[#0B2442]">--</strong>
+                    <div class="relative flex-1 w-full bg-[#07182d] min-h-[430px] lg:min-h-[555px] overflow-hidden">
+                        <div id="video-remoto-container" class="w-full h-full"></div>
+                        <div id="video-publisher-hidden" class="w-px h-px opacity-0 pointer-events-none overflow-hidden absolute top-0 left-0"></div>
+                        <div
+                            id="video-local-box"
+                            class="absolute bottom-3 right-3 z-20 w-28 sm:w-36 aspect-video rounded-2xl bg-[#0B2442] border border-white/25 shadow-xl overflow-hidden"
+                        >
+                            <video
+                                id="local-preview-video"
+                                autoplay
+                                muted
+                                playsinline
+                                class="w-full h-full object-cover scale-x-[-1]"
+                            ></video>
+                        </div>
                     </div>
-                    <div>
-                        <span class="block text-[11px] font-semibold uppercase text-[#0B2442]/60">Fecha y hora</span>
-                        <strong id="info-fechahora" class="text-[#0B2442]">--</strong>
-                    </div>
-                    <div>
-                        <span class="block text-[11px] font-semibold uppercase text-[#0B2442]/60">Modalidad / Tipo</span>
-                        <strong id="info-tipo" class="text-[#0B2442]">--</strong>
-                    </div>
-                </div>
+                </section>
 
-                <div class="flex flex-wrap items-center gap-3">
-                    <a id="enlace-videollamada" href="#" target="_blank" rel="noopener noreferrer"
-                        class="hidden inline-flex items-center justify-center brand-btn-primary font-semibold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition">
-                        Abrir enlace de videollamada
-                    </a>
-                    <p id="mensaje-videollamada" class="text-xs text-[#0B2442]/70">
-                        Si cuentas con enlace de reunión asignado, aparecerá disponible aquí.
-                    </p>
-                </div>
-            </section>
+                <!-- Columna Derecha: Chat en vivo + Instrumentos Clínicos (5/12) -->
+                <section class="lg:col-span-5 bg-white rounded-3xl border border-[#E3F3EE] shadow-sm flex flex-col min-h-[480px] lg:min-h-[600px] overflow-hidden">
+                    <div class="flex border-b border-[#E3F3EE] bg-[#F4F9F7] p-1.5 gap-1.5">
+                        <button
+                            type="button"
+                            id="tab-btn-chat"
+                            onclick="cambiarTabLateral('chat')"
+                            class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition"
+                        >
+                            Chat de sesión
+                        </button>
+                        <button
+                            type="button"
+                            id="tab-btn-pruebas"
+                            onclick="cambiarTabLateral('pruebas')"
+                            class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative"
+                        >
+                            Instrumentos / Pruebas
+                            <span id="badge-prueba-pendiente" class="hidden ml-1.5 inline-block w-2 h-2 rounded-full bg-[#009A84]"></span>
+                        </button>
+                    </div>
 
-            <!-- Vista exclusiva del consultante -->
-            <section id="panel-consultante" class="hidden bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm space-y-2">
-                <h2 class="text-lg font-bold text-[#0B2442]">Sala de atención</h2>
-                <p class="text-sm text-[#0B2442]/75">
-                    Este espacio está habilitado para tu sesión. El registro de la sesión es de uso exclusivo del profesional encargado y no se muestra en la vista del consultante.
-                </p>
-            </section>
+                    <!-- Panel Chat -->
+                    <div id="panel-lateral-chat" class="flex-1 flex flex-col min-h-0">
+                        <div id="chat-aviso-db" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800"></div>
 
-            <!-- Vista exclusiva del profesional -->
-            <section id="panel-profesional" class="hidden bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm space-y-6">
+                        <div id="chat-mensajes" class="flex-1 p-4 space-y-3 overflow-y-auto chat-scroll bg-[#F4F9F7]/50 max-h-[430px]">
+                            <p id="chat-empty-msg" class="text-xs text-center text-[#0B2442]/50 py-6">
+                                Inicio del chat seguro de la sesión. Los mensajes quedan registrados en la historia clínica.
+                            </p>
+                        </div>
+
+                        <form onsubmit="enviarMensajeChat(event)" class="p-3 bg-white border-t border-[#E3F3EE] flex items-center gap-2">
+                            <input
+                                type="text"
+                                id="chat-input"
+                                placeholder="Escribe un mensaje en la sesión..."
+                                autocomplete="off"
+                                class="flex-1 bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                            >
+                            <button
+                                type="submit"
+                                id="btn-enviar-chat"
+                                class="brand-btn-primary text-white font-semibold px-4 py-2.5 rounded-xl text-xs shadow-sm transition shrink-0"
+                            >
+                                Enviar
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Panel Instrumentos / Pruebas -->
+                    <div id="panel-lateral-pruebas" class="hidden flex-1 flex flex-col p-4 overflow-y-auto chat-scroll space-y-4">
+                        <div id="pruebas-vista-psicologo" class="hidden space-y-4">
+                            <!-- Selector y activación -->
+                            <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-bold text-[#0B2442]">Enviar cuestionario al consultante en vivo</p>
+                                    <button
+                                        type="button"
+                                        onclick="toggleFormNuevoInstrumento()"
+                                        class="text-[11px] font-bold text-[#00838F] hover:underline"
+                                    >
+                                        + Crear instrumento
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-[#0B2442]/70">
+                                    Al enviarlo, se abrirá en la pantalla del consultante y los resultados quedarán archivados en esta historia clínica.
+                                </p>
+                                <select id="select-instrumento" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]">
+                                    <option value="PHQ9">PHQ-9 — Cuestionario sobre la Salud del Paciente (Depresión)</option>
+                                    <option value="GAD7">GAD-7 — Escala del Trastorno de Ansiedad Generalizada</option>
+                                    <option value="PSS10">PSS-10 — Escala de Estrés Percibido (versión breve 4 ítems)</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    onclick="enviarInstrumentoAConsultante()"
+                                    class="w-full brand-btn-primary text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-sm transition"
+                                >
+                                    Activar instrumento en sala
+                                </button>
+                            </div>
+
+                            <!-- Constructor de nuevo instrumento personalizado -->
+                            <form id="form-nuevo-instrumento" onsubmit="guardarNuevoInstrumento(event)" class="hidden bg-white border border-[#00838F]/30 rounded-2xl p-4 space-y-3 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-bold text-[#0B2442]">Nuevo instrumento clínico</p>
+                                    <button type="button" onclick="toggleFormNuevoInstrumento(false)" class="text-[11px] text-[#0B2442]/60 hover:text-[#0B2442]">
+                                        Cerrar
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">Nombre del instrumento *</label>
+                                    <input
+                                        type="text"
+                                        id="nuevo-inst-titulo"
+                                        required
+                                        placeholder="Ej: Escala de Autoeficacia / Inventario de Sueño"
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">Instrucción para el consultante *</label>
+                                    <input
+                                        type="text"
+                                        id="nuevo-inst-instruccion"
+                                        required
+                                        placeholder="Ej: Indica con qué frecuencia te ocurre cada situación:"
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">
+                                        Opciones de respuesta (una por línea: Texto=Puntaje) *
+                                    </label>
+                                    <textarea
+                                        id="nuevo-inst-opciones"
+                                        rows="4"
+                                        required
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    >Nunca (0)=0
+A veces (1)=1
+Frecuentemente (2)=2
+Siempre (3)=3</textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-[#0B2442] mb-1">
+                                        Preguntas / Ítems (una pregunta por línea) *
+                                    </label>
+                                    <textarea
+                                        id="nuevo-inst-preguntas"
+                                        rows="4"
+                                        required
+                                        placeholder="Escribe aquí cada ítem en una línea separada..."
+                                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs text-[#0B2442]"
+                                    ></textarea>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="w-full brand-btn-primary text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-sm transition"
+                                >
+                                    Guardar instrumento en mi biblioteca
+                                </button>
+                            </form>
+
+                            <div id="estado-instrumento-psicologo" class="hidden bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-2xl p-3.5 space-y-1">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#00838F]">Instrumento activo en esta sesión</p>
+                                <p id="texto-instrumento-activo-psicologo" class="text-xs font-semibold text-[#0B2442]"></p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <p class="text-xs font-bold text-[#0B2442]">Resultados guardados en esta historia clínica</p>
+                                <div id="lista-resultados-pruebas" class="space-y-2 text-xs text-[#0B2442]/75">
+                                    <p class="text-[11px] text-[#0B2442]/55 bg-[#F4F9F7] p-3 rounded-xl border border-[#E3F3EE]">
+                                        Aún no se han completado instrumentos en esta sesión.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="pruebas-vista-consultante" class="hidden space-y-4">
+                            <div id="contenedor-prueba-activa" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 text-xs text-[#0B2442]/75">
+                                Tu psicólogo/a aún no ha activado ningún cuestionario durante esta sesión. Cuando te envíe uno, aparecerá aquí automáticamente.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Sección Exclusiva del Profesional: Registro estructurado por área (oculta para el consultante) -->
+            <section id="panel-registro-profesional" class="hidden bg-white rounded-3xl border border-[#E3F3EE] p-5 sm:p-6 shadow-sm space-y-5">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[#E3F3EE] pb-4">
                     <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Uso exclusivo del profesional</span>
-                        <h2 id="titulo-plantilla-profesional" class="text-xl font-extrabold text-[#0B2442] mt-0.5">
-                            Registro de sesión
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#009A84]">Uso exclusivo del profesional</span>
+                        <h2 id="titulo-estructura-profesional" class="text-lg sm:text-xl font-extrabold text-[#0B2442] mt-0.5">
+                            Registro de Sesión — Orientación Individual
                         </h2>
-                        <p id="subtitulo-plantilla-profesional" class="text-xs text-[#0B2442]/70 mt-1"></p>
+                        <p id="subtitulo-estructura-profesional" class="text-xs text-[#0B2442]/70 mt-0.5"></p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <label for="selector-plantilla-area" class="text-xs font-semibold text-[#0B2442]">Estructura:</label>
-                        <select id="selector-plantilla-area" onchange="cambiarPlantillaManual(this.value)"
+                        <label for="selector-estructura-profesional" class="text-xs font-semibold text-[#0B2442]">Estructura:</label>
+                        <select id="selector-estructura-profesional" onchange="cambiarEstructuraProfesional(this.value)"
                             class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs font-semibold text-[#0B2442] focus:outline-none focus:border-[#00838F]">
                             <option value="orientacion_individual">Orientación Individual (incluye casos clínicos)</option>
                             <option value="organizacional">Psicología Organizacional</option>
@@ -153,21 +367,11 @@
                     </div>
                 </div>
 
-                <div id="aviso-no-registrada" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
-                    <strong>Nota interna del sistema:</strong> Para procesos organizacionales con María Fernanda Quintero, se gestiona como acompañamiento/facilitación organizacional y no se expone en el listado de psicólogos registrados en portales públicos.
+                <div id="aviso-organizacional-reserva" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
+                    Proceso de acompañamiento organizacional: este perfil no se expone en los portales públicos de psicólogos registrados, manteniendo aquí su estructura organizacional de sesión.
                 </div>
 
-                <form id="form-registro-profesional" onsubmit="guardarRegistroProfesional(event)" class="space-y-6">
-                    <div id="campos-estructura-dinamica" class="space-y-6"></div>
-
-                    <div class="pt-4 border-t border-[#E3F3EE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <span id="estado-guardado-profesional" class="text-xs text-[#0B2442]/70"></span>
-                        <button type="submit" id="btn-guardar-registro"
-                            class="brand-btn-primary font-semibold px-6 py-3 rounded-xl text-sm shadow-sm transition disabled:opacity-60">
-                            Guardar registro profesional
-                        </button>
-                    </div>
-                </form>
+                <div id="campos-registro-profesional" class="space-y-4"></div>
             </section>
         </div>
     </main>
@@ -177,9 +381,88 @@
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        let registroActual = null;
-        let areaActiva = 'orientacion_individual';
-        let esProfesionalAutorizado = false;
+        const state = {
+            historiaId: null,
+            codigoCaso: '',
+            emailConsultante: '',
+            emailUsuario: '',
+            userId: null,
+            rol: 'consultante',
+            estructuraActiva: 'orientacion_individual',
+            nombreUsuario: 'Participante',
+            nombreProfesionalSala: 'Profesional',
+            nombreConsultanteSala: 'Consultante',
+            cita: null,
+            mensajesIds: new Set(),
+            historialChat: [],
+            resultadosPruebas: [],
+            pollInterval: null,
+            realtimeChannel: null,
+            pruebaActiva: null,
+            micActivo: true,
+            camActiva: true,
+            localPreviewStream: null
+        };
+
+        const INSTRUMENTOS = {
+            PHQ9: {
+                titulo: 'PHQ-9 (Estado de ánimo últimas 2 semanas)',
+                instruccion: 'Durante las últimas 2 semanas, ¿con qué frecuencia le han molestado los siguientes problemas?',
+                opciones: [
+                    { label: 'Nunca (0)', valor: 0 },
+                    { label: 'Varios días (1)', valor: 1 },
+                    { label: 'Más de la mitad de los días (2)', valor: 2 },
+                    { label: 'Casi todos los días (3)', valor: 3 }
+                ],
+                preguntas: [
+                    'Poco interés o placer en hacer cosas.',
+                    'Se ha sentido decaído(a), deprimido(a) o sin esperanzas.',
+                    'Ha tenido dificultad para quedarse o permanecer dormido(a), o ha dormido demasiado.',
+                    'Se ha sentido cansado(a) o con poca energía.',
+                    'Sin apetito o ha comido en exceso.',
+                    'Se ha sentido mal con usted mismo(a) o que es un fracaso.',
+                    'Ha tenido dificultad para concentrarse en cosas como leer o ver televisión.',
+                    'Se ha movido o hablado tan lento que otras personas podrían haberlo notado, o lo contrario (muy inquieto).',
+                    'Pensamientos de que estaría mejor muerto(a) o de lastimarse de alguna manera.'
+                ]
+            },
+            GAD7: {
+                titulo: 'GAD-7 (Ansiedad últimas 2 semanas)',
+                instruccion: 'Durante las últimas 2 semanas, ¿con qué frecuencia le han molestado los siguientes problemas?',
+                opciones: [
+                    { label: 'Nunca (0)', valor: 0 },
+                    { label: 'Varios días (1)', valor: 1 },
+                    { label: 'Más de la mitad de los días (2)', valor: 2 },
+                    { label: 'Casi todos los días (3)', valor: 3 }
+                ],
+                preguntas: [
+                    'Sentirse nervioso(a), intranquilo(a) o con los nervios de punta.',
+                    'No poder dejar de preocuparse o no poder controlar la preocupación.',
+                    'Preocuparse demasiado por diferentes cosas.',
+                    'Dificultad para relajarse.',
+                    'Estar tan inquieto(a) que es difícil permanecer sentado(a) tranquilamente.',
+                    'Molestarse o ponerse irritable fácilmente.',
+                    'Sentir miedo como si algo terrible pudiera pasar.'
+                ]
+            },
+            PSS10: {
+                titulo: 'Escala Breve de Estrés Percibido (PSS-4)',
+                instruccion: 'En el último mes, ¿con qué frecuencia ha experimentado lo siguiente?',
+                opciones: [
+                    { label: 'Nunca (0)', valor: 0 },
+                    { label: 'Casi nunca (1)', valor: 1 },
+                    { label: 'De vez en cuando (2)', valor: 2 },
+                    { label: 'A menudo (3)', valor: 3 },
+                    { label: 'Muy a menudo (4)', valor: 4 }
+                ],
+                preguntas: [
+                    '¿Con qué frecuencia ha sentido que no podía controlar las cosas importantes de su vida?',
+                    '¿Con qué frecuencia se ha sentido seguro(a) sobre su capacidad para manejar sus problemas personales? (Inverso)',
+                    '¿Con qué frecuencia ha sentido que las cosas le iban bien? (Inverso)',
+                    '¿Con qué frecuencia ha sentido que las dificultades se acumulaban tanto que no podía superarlas?'
+                ]
+            }
+        };
 
         function escapeHtml(value) {
             return String(value ?? '')
@@ -199,31 +482,31 @@
         }
 
         /**
-         * Reglas de estructura por profesional y servicio:
+         * Reglas de estructura para el profesional:
          * - Alexander Sarmiento, Kenny Ariza, Jesús Cervera -> orientacion_individual
          * - Casos clínicos -> orientacion_individual
          * - María Fernanda Quintero o caso organizacional -> organizacional
          * - María Camila Jarma o caso jurídico -> juridica
          */
-        function determinarAreaServicio(item) {
-            const nombrePro = normalizarTexto(item?.psicologo_nombre || '');
-            const tipoCaso = normalizarTexto(item?.tipo_caso || '');
+        function determinarEstructuraProfesional(citaData, nombrePro) {
+            const proNorm = normalizarTexto(nombrePro || citaData?.psicologo_nombre || '');
+            const tipoNorm = normalizarTexto(citaData?.tipo_caso || '');
 
-            if (nombrePro.includes('maria fernanda quintero') || tipoCaso.includes('organizacional')) {
+            if (proNorm.includes('maria fernanda quintero') || tipoNorm.includes('organizacional')) {
                 return 'organizacional';
             }
 
-            if (nombrePro.includes('maria camila jarma') || tipoCaso.includes('juridic') || tipoCaso.includes('forense')) {
+            if (proNorm.includes('maria camila jarma') || tipoNorm.includes('juridic') || tipoNorm.includes('forense')) {
                 return 'juridica';
             }
 
             if (
-                nombrePro.includes('alexander sarmiento') ||
-                nombrePro.includes('kenny ariza') ||
-                nombrePro.includes('jesus cervera') ||
-                tipoCaso.includes('clinic') ||
-                tipoCaso.includes('orientacion') ||
-                tipoCaso.includes('individual')
+                proNorm.includes('alexander sarmiento') ||
+                proNorm.includes('kenny ariza') ||
+                proNorm.includes('jesus cervera') ||
+                tipoNorm.includes('clinic') ||
+                tipoNorm.includes('orientacion') ||
+                tipoNorm.includes('individual')
             ) {
                 return 'orientacion_individual';
             }
@@ -231,16 +514,16 @@
             return 'orientacion_individual';
         }
 
-        function etiquetaArea(areaKey) {
-            const map = {
+        function etiquetaEstructura(areaKey) {
+            const labels = {
                 orientacion_individual: 'Orientación Individual',
                 organizacional: 'Psicología Organizacional',
                 juridica: 'Psicología Jurídica'
             };
-            return map[areaKey] || 'Orientación Individual';
+            return labels[areaKey] || 'Orientación Individual';
         }
 
-        function renderCampo(id, label, placeholder, valor = '', type = 'textarea', rows = 2) {
+        function renderCampoRegistro(id, label, placeholder, valor = '', type = 'textarea', rows = 2) {
             const safeId = escapeHtml(id);
             const safeLabel = escapeHtml(label);
             const safePlaceholder = escapeHtml(placeholder);
@@ -265,9 +548,9 @@
             `;
         }
 
-        function renderSeccion(titulo, camposHtml) {
+        function renderBloqueRegistro(titulo, camposHtml) {
             return `
-                <div class="bg-[#F4F9F7]/70 border border-[#E3F3EE] rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="bg-[#F4F9F7]/75 border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
                     <h3 class="text-sm font-bold text-[#0B2442] border-b border-[#E3F3EE] pb-2">${escapeHtml(titulo)}</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         ${camposHtml}
@@ -276,365 +559,945 @@
             `;
         }
 
-        function construirPlantillaHtml(areaKey, item, savedObj = {}) {
-            const codigo = item?.codigo_caso || '';
-            const consultante = item?.nombre_consultante || item?.cliente_email || '';
-            const profesional = item?.psicologo_nombre || '';
-            const fecha = item?.fecha_sesion || '';
-            const hora = item?.hora_sesion || '';
+        function construirCamposEstructura(areaKey, citaData, savedCampos = {}) {
+            const codigo = citaData?.codigo_caso || state.codigoCaso || '';
+            const consultante = citaData?.nombre_consultante || citaData?.cliente_nombre || citaData?.cliente_email || '';
+            const profesional = state.nombreProfesionalSala || citaData?.psicologo_nombre || '';
+            const fecha = citaData?.fecha_sesion || '';
+            const hora = citaData?.hora_sesion || '';
 
             if (areaKey === 'organizacional') {
                 return [
-                    renderSeccion('1. Encabezado y Datos Generales',
-                        renderCampo('org_codigo_expediente', 'Código de expediente', 'Ej. EXP-ORG-001', savedObj.org_codigo_expediente || codigo, 'input') +
-                        renderCampo('org_modalidad', 'Modalidad', '[ ] Individual   [ ] Grupal / Equipo', savedObj.org_modalidad || '', 'input') +
-                        renderCampo('org_coachee_equipo', 'Nombre del coachee / consultante o nombre del equipo', 'Nombre completo o nombre del equipo', savedObj.org_coachee_equipo || consultante, 'input') +
-                        renderCampo('org_cargo_area', 'Cargo(s) y Área / Departamento', 'Cargo, área o departamento', savedObj.org_cargo_area || '', 'input') +
-                        renderCampo('org_sponsor', 'Patrocinador del proceso (Sponsor)', 'Recursos Humanos, Gerencia de Área, Iniciativa propia', savedObj.org_sponsor || '', 'input') +
-                        renderCampo('org_consultor', 'Consultor / Facilitador a cargo', 'Nombre del consultor o facilitador', savedObj.org_consultor || profesional, 'input') +
-                        renderCampo('org_fecha_inicio', 'Fecha de inicio', 'AAAA-MM-DD', savedObj.org_fecha_inicio || fecha, 'input') +
-                        renderCampo('org_sesiones_proyectadas', 'Cantidad de sesiones proyectadas', 'Ej. 6 sesiones', savedObj.org_sesiones_proyectadas || '', 'input')
+                    renderBloqueRegistro('1. Encabezado y Datos Generales',
+                        renderCampoRegistro('org_codigo_expediente', 'Código de expediente', 'Ej. EXP-ORG-001', savedCampos.org_codigo_expediente || codigo, 'input') +
+                        renderCampoRegistro('org_modalidad', 'Modalidad', '[ ] Individual   [ ] Grupal / Equipo', savedCampos.org_modalidad || '', 'input') +
+                        renderCampoRegistro('org_coachee_equipo', 'Nombre del coachee / consultante o nombre del equipo', 'Nombre completo o nombre del equipo', savedCampos.org_coachee_equipo || consultante, 'input') +
+                        renderCampoRegistro('org_cargo_area', 'Cargo(s) y Área / Departamento', 'Cargo, área o departamento', savedCampos.org_cargo_area || '', 'input') +
+                        renderCampoRegistro('org_sponsor', 'Patrocinador del proceso (Sponsor)', 'Recursos Humanos, Gerencia de Área, Iniciativa propia', savedCampos.org_sponsor || '', 'input') +
+                        renderCampoRegistro('org_consultor', 'Consultor / Facilitador a cargo', 'Nombre del consultor o facilitador', savedCampos.org_consultor || profesional, 'input') +
+                        renderCampoRegistro('org_fecha_inicio', 'Fecha de inicio', 'AAAA-MM-DD', savedCampos.org_fecha_inicio || fecha, 'input') +
+                        renderCampoRegistro('org_sesiones_proyectadas', 'Cantidad de sesiones proyectadas', 'Ej. 6 sesiones', savedCampos.org_sesiones_proyectadas || '', 'input')
                     ),
-                    renderSeccion('2. Encuadre y Acuerdo de Confidencialidad',
-                        renderCampo('org_alcance', 'Alcance del proceso', 'Qué incluye y qué no incluye (aclarando que no es psicoterapia clínica)', savedObj.org_alcance || '', 'textarea', 3) +
-                        renderCampo('org_confidencialidad', 'Límites de confidencialidad', 'Información privada vs. información compartida con el patrocinador', savedObj.org_confidencialidad || '', 'textarea', 3) +
-                        renderCampo('org_consentimiento', 'Consentimiento informado', '[ ] Firmado y archivado', savedObj.org_consentimiento || '', 'input')
+                    renderBloqueRegistro('2. Encuadre y Acuerdo de Confidencialidad',
+                        renderCampoRegistro('org_alcance', 'Alcance del proceso', 'Qué incluye y qué no incluye (aclarando que no es psicoterapia clínica)', savedCampos.org_alcance || '', 'textarea', 3) +
+                        renderCampoRegistro('org_confidencialidad', 'Límites de confidencialidad', 'Información privada vs. información compartida con el patrocinador', savedCampos.org_confidencialidad || '', 'textarea', 3) +
+                        renderCampoRegistro('org_consentimiento', 'Consentimiento informado', '[ ] Firmado y archivado', savedCampos.org_consentimiento || '', 'input')
                     ),
-                    renderSeccion('3. Motivo de Consulta y Línea Base (Diagnóstico)',
-                        renderCampo('org_demanda_sponsor', 'Demanda inicial (Sponsor / Organización)', 'Qué espera la empresa que suceda con este proceso', savedObj.org_demanda_sponsor || '', 'textarea', 2) +
-                        renderCampo('org_demanda_participante', 'Demanda del participante / equipo', 'Qué perciben y qué necesitan quienes reciben el acompañamiento', savedObj.org_demanda_participante || '', 'textarea', 2) +
-                        renderCampo('org_herramientas_diagnostico', 'Herramientas de diagnóstico aplicadas', 'Evaluación 360°, pruebas psicométricas, encuestas de clima, entrevistas, observación', savedObj.org_herramientas_diagnostico || '', 'textarea', 2) +
-                        renderCampo('org_objetivos_generales', 'Objetivo(s) general(es) del proceso', 'Términos observables y medibles (KPIs conductuales o de gestión)', savedObj.org_objetivos_generales || '', 'textarea', 2)
+                    renderBloqueRegistro('3. Motivo de Consulta y Línea Base (Diagnóstico)',
+                        renderCampoRegistro('org_demanda_sponsor', 'Demanda inicial (Sponsor / Organización)', 'Qué espera la empresa que suceda con este proceso', savedCampos.org_demanda_sponsor || '', 'textarea', 2) +
+                        renderCampoRegistro('org_demanda_participante', 'Demanda del participante / equipo', 'Qué perciben y qué necesitan quienes reciben el acompañamiento', savedCampos.org_demanda_participante || '', 'textarea', 2) +
+                        renderCampoRegistro('org_herramientas_diagnostico', 'Herramientas de diagnóstico aplicadas', 'Evaluación 360°, pruebas psicométricas, encuestas de clima, entrevistas, observación', savedCampos.org_herramientas_diagnostico || '', 'textarea', 2) +
+                        renderCampoRegistro('org_objetivos_generales', 'Objetivo(s) general(es) del proceso', 'Términos observables y medibles (KPIs conductuales o de gestión)', savedCampos.org_objetivos_generales || '', 'textarea', 2)
                     ),
-                    renderSeccion('4. Bitácora de Sesiones',
-                        renderCampo('org_bitacora_encabezado', 'Sesión N.º / Fecha / Duración', 'Sesión N.º: ___ | Fecha: //___ | Duración: ___ min.', savedObj.org_bitacora_encabezado || `${fecha} ${hora}`.trim(), 'input') +
-                        renderCampo('org_bitacora_asistentes', 'Asistentes', 'Participantes o asistentes (especialmente en procesos grupales)', savedObj.org_bitacora_asistentes || '', 'input') +
-                        renderCampo('org_bitacora_objetivo', 'Objetivo específico de la sesión', 'Objetivo puntual del encuentro', savedObj.org_bitacora_objetivo || '', 'textarea', 2) +
-                        renderCampo('org_bitacora_temas', 'Temas clave abordados', 'Resumen objetivo y neutral de los puntos tratados', savedObj.org_bitacora_temas || '', 'textarea', 3) +
-                        renderCampo('org_bitacora_metodologia', 'Metodología o herramientas utilizadas', 'Rueda de la vida laboral, matriz RACI, juego de roles, feedback estructurado', savedObj.org_bitacora_metodologia || '', 'textarea', 2) +
-                        renderCampo('org_bitacora_hallazgos', 'Hallazgos u observaciones del consultor', 'Dinámicas observadas, bloqueos identificados, fortalezas', savedObj.org_bitacora_hallazgos || '', 'textarea', 2) +
-                        renderCampo('org_bitacora_compromisos', 'Compromisos y plan de acción', 'Qué hará el participante o el equipo antes de la próxima sesión', savedObj.org_bitacora_compromisos || '', 'textarea', 2)
+                    renderBloqueRegistro('4. Bitácora de Sesiones',
+                        renderCampoRegistro('org_bitacora_encabezado', 'Sesión N.º / Fecha / Duración', 'Sesión N.º: ___ | Fecha: //___ | Duración: ___ min.', savedCampos.org_bitacora_encabezado || `${fecha} ${hora}`.trim(), 'input') +
+                        renderCampoRegistro('org_bitacora_asistentes', 'Asistentes', 'Participantes o asistentes (especialmente en procesos grupales)', savedCampos.org_bitacora_asistentes || '', 'input') +
+                        renderCampoRegistro('org_bitacora_objetivo', 'Objetivo específico de la sesión', 'Objetivo puntual del encuentro', savedCampos.org_bitacora_objetivo || '', 'textarea', 2) +
+                        renderCampoRegistro('org_bitacora_temas', 'Temas clave abordados', 'Resumen objetivo y neutral de los puntos tratados', savedCampos.org_bitacora_temas || '', 'textarea', 3) +
+                        renderCampoRegistro('org_bitacora_metodologia', 'Metodología o herramientas utilizadas', 'Rueda de la vida laboral, matriz RACI, juego de roles, feedback estructurado', savedCampos.org_bitacora_metodologia || '', 'textarea', 2) +
+                        renderCampoRegistro('org_bitacora_hallazgos', 'Hallazgos u observaciones del consultor', 'Dinámicas observadas, bloqueos identificados, fortalezas', savedCampos.org_bitacora_hallazgos || '', 'textarea', 2) +
+                        renderCampoRegistro('org_bitacora_compromisos', 'Compromisos y plan de acción', 'Qué hará el participante o el equipo antes de la próxima sesión', savedCampos.org_bitacora_compromisos || '', 'textarea', 2)
                     ),
-                    renderSeccion('5. Evaluación de Cierre e Impacto',
-                        renderCampo('org_cierre_fecha', 'Fecha de cierre', 'Fecha de cierre del proceso', savedObj.org_cierre_fecha || '', 'input') +
-                        renderCampo('org_cierre_cumplimiento', 'Nivel de cumplimiento de objetivos', '[ ] Alto   [ ] Medio   [ ] Bajo — Justificar brevemente', savedObj.org_cierre_cumplimiento || '', 'textarea', 2) +
-                        renderCampo('org_cierre_logros', 'Principales logros y cambios observados', 'Evidencias concretas en el desempeño o la dinámica grupal', savedObj.org_cierre_logros || '', 'textarea', 2) +
-                        renderCampo('org_cierre_recomendaciones', 'Recomendaciones de seguimiento', 'Acciones para el participante, líder directo o Recursos Humanos', savedObj.org_cierre_recomendaciones || '', 'textarea', 2) +
-                        renderCampo('org_cierre_observaciones', 'Observaciones finales y firma del consultor', 'Observaciones finales y firma', savedObj.org_cierre_observaciones || '', 'textarea', 2)
+                    renderBloqueRegistro('5. Evaluación de Cierre e Impacto',
+                        renderCampoRegistro('org_cierre_fecha', 'Fecha de cierre', 'Fecha de cierre del proceso', savedCampos.org_cierre_fecha || '', 'input') +
+                        renderCampoRegistro('org_cierre_cumplimiento', 'Nivel de cumplimiento de objetivos', '[ ] Alto   [ ] Medio   [ ] Bajo — Justificar brevemente', savedCampos.org_cierre_cumplimiento || '', 'textarea', 2) +
+                        renderCampoRegistro('org_cierre_logros', 'Principales logros y cambios observados', 'Evidencias concretas en el desempeño o la dinámica grupal', savedCampos.org_cierre_logros || '', 'textarea', 2) +
+                        renderCampoRegistro('org_cierre_recomendaciones', 'Recomendaciones de seguimiento', 'Acciones para el participante, líder directo o Recursos Humanos', savedCampos.org_cierre_recomendaciones || '', 'textarea', 2) +
+                        renderCampoRegistro('org_cierre_observaciones', 'Observaciones finales y firma del consultor', 'Observaciones finales y firma', savedCampos.org_cierre_observaciones || '', 'textarea', 2)
                     )
                 ].join('');
             }
 
             if (areaKey === 'juridica') {
                 return [
-                    renderSeccion('1. Datos del Proceso Judicial y Solicitante',
-                        renderCampo('jur_radicado_spoa', 'Número de Radicado / Proceso / SPOA', 'Identificación oficial del caso en juzgado o fiscalía', savedObj.jur_radicado_spoa || codigo, 'input') +
-                        renderCampo('jur_autoridad_solicitante', 'Autoridad o Parte Solicitante', 'Juez, Fiscal, Defensoría, Abogado de parte, Comisaría de Familia, ICBF', savedObj.jur_autoridad_solicitante || '', 'input') +
-                        renderCampo('jur_tipo_proceso', 'Tipo de Proceso', 'Penal, Familia, Civil, Laboral, Administrativo', savedObj.jur_tipo_proceso || '', 'input') +
-                        renderCampo('jur_perito', 'Perito Psicólogo', 'Nombre completo, tarjeta profesional, especialización y contacto', savedObj.jur_perito || profesional, 'input') +
-                        renderCampo('jur_objeto_pericia', 'Objeto de la Pericia (Pregunta Psicolegal)', 'Qué pide el solicitante que se evalúe (daño psíquico, credibilidad, idoneidad parental, imputabilidad, etc.)', savedObj.jur_objeto_pericia || '', 'textarea', 3)
+                    renderBloqueRegistro('1. Datos del Proceso Judicial y Solicitante',
+                        renderCampoRegistro('jur_radicado_spoa', 'Número de Radicado / Proceso / SPOA', 'Identificación oficial del caso en juzgado o fiscalía', savedCampos.jur_radicado_spoa || codigo, 'input') +
+                        renderCampoRegistro('jur_autoridad_solicitante', 'Autoridad o Parte Solicitante', 'Juez, Fiscal, Defensoría, Abogado de parte, Comisaría de Familia, ICBF', savedCampos.jur_autoridad_solicitante || '', 'input') +
+                        renderCampoRegistro('jur_tipo_proceso', 'Tipo de Proceso', 'Penal, Familia, Civil, Laboral, Administrativo', savedCampos.jur_tipo_proceso || '', 'input') +
+                        renderCampoRegistro('jur_perito', 'Perito Psicólogo', 'Nombre completo, tarjeta profesional, especialización y contacto', savedCampos.jur_perito || profesional, 'input') +
+                        renderCampoRegistro('jur_objeto_pericia', 'Objeto de la Pericia (Pregunta Psicolegal)', 'Qué pide el solicitante que se evalúe (daño psíquico, credibilidad, idoneidad parental, imputabilidad, etc.)', savedCampos.jur_objeto_pericia || '', 'textarea', 3)
                     ),
-                    renderSeccion('2. Identificación del Evaluado',
-                        renderCampo('jur_nombre_evaluado', 'Nombres y apellidos completos', 'Nombre completo del evaluado', savedObj.jur_nombre_evaluado || consultante, 'input') +
-                        renderCampo('jur_documento_evaluado', 'Documento de identidad', 'Tipo y número de documento', savedObj.jur_documento_evaluado || '', 'input') +
-                        renderCampo('jur_nacimiento_edad', 'Fecha de nacimiento y edad', 'Fecha de nacimiento y edad actual', savedObj.jur_nacimiento_edad || '', 'input') +
-                        renderCampo('jur_calidad_proceso', 'Calidad en el proceso', 'Presunta víctima, indiciado/imputado, demandante, demandado, testigo', savedObj.jur_calidad_proceso || '', 'input') +
-                        renderCampo('jur_escolaridad_ocupacion_estado', 'Escolaridad, ocupación y estado civil', 'Datos sociodemográficos del evaluado', savedObj.jur_escolaridad_ocupacion_estado || '', 'input') +
-                        renderCampo('jur_representante_acompanante', 'Representante legal o acompañante', 'Obligatorio si es menor de edad o persona con discapacidad cognitiva', savedObj.jur_representante_acompanante || '', 'input')
+                    renderBloqueRegistro('2. Identificación del Evaluado',
+                        renderCampoRegistro('jur_nombre_evaluado', 'Nombres y apellidos completos', 'Nombre completo del evaluado', savedCampos.jur_nombre_evaluado || consultante, 'input') +
+                        renderCampoRegistro('jur_documento_evaluado', 'Documento de identidad', 'Tipo y número de documento', savedCampos.jur_documento_evaluado || '', 'input') +
+                        renderCampoRegistro('jur_nacimiento_edad', 'Fecha de nacimiento y edad', 'Fecha de nacimiento y edad actual', savedCampos.jur_nacimiento_edad || '', 'input') +
+                        renderCampoRegistro('jur_calidad_proceso', 'Calidad en el proceso', 'Presunta víctima, indiciado/imputado, demandante, demandado, testigo', savedCampos.jur_calidad_proceso || '', 'input') +
+                        renderCampoRegistro('jur_escolaridad_ocupacion_estado', 'Escolaridad, ocupación y estado civil', 'Datos sociodemográficos del evaluado', savedCampos.jur_escolaridad_ocupacion_estado || '', 'input') +
+                        renderCampoRegistro('jur_representante_acompanante', 'Representante legal o acompañante', 'Obligatorio si es menor de edad o persona con discapacidad cognitiva', savedCampos.jur_representante_acompanante || '', 'input')
                     ),
-                    renderSeccion('3. Consentimiento Informado Forense y Advertencias Legales',
-                        renderCampo('jur_no_confidencialidad', 'Explicación de la no confidencialidad', 'Constancia de comprensión de que los hallazgos irán en informe pericial dentro del proceso', savedObj.jur_no_confidencialidad || '', 'textarea', 2) +
-                        renderCampo('jur_no_autoincriminacion', 'Derecho a no autoincriminarse', 'Constancia de información sobre guardar silencio o abstenerse de responder preguntas comprometedoras', savedObj.jur_no_autoincriminacion || '', 'textarea', 2) +
-                        renderCampo('jur_autorizacion_grabacion', 'Autorización de grabación', 'Consentimiento explícito si las entrevistas son grabadas en audio o video (Cámara de Gesell / forense)', savedObj.jur_autorizacion_grabacion || '', 'textarea', 2)
+                    renderBloqueRegistro('3. Consentimiento Informado Forense y Advertencias Legales',
+                        renderCampoRegistro('jur_no_confidencialidad', 'Explicación de la no confidencialidad', 'Constancia de comprensión de que los hallazgos irán en informe pericial dentro del proceso', savedCampos.jur_no_confidencialidad || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_no_autoincriminacion', 'Derecho a no autoincriminarse', 'Constancia de información sobre guardar silencio o abstenerse de responder preguntas comprometedoras', savedCampos.jur_no_autoincriminacion || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_autorizacion_grabacion', 'Autorización de grabación', 'Consentimiento explícito si las entrevistas son grabadas en audio o video (Cámara de Gesell / forense)', savedCampos.jur_autorizacion_grabacion || '', 'textarea', 2)
                     ),
-                    renderSeccion('4. Revisión Documental (Análisis de Expediente)',
-                        renderCampo('jur_documentos_analizados', 'Documentos analizados antes de la evaluación', 'Denuncia, historia clínica previa, entrevistas anteriores, Medicina Legal, sentencias', savedObj.jur_documentos_analizados || '', 'textarea', 3) +
-                        renderCampo('jur_sintesis_hechos', 'Síntesis de los hechos investigados', 'Resumen objetivo diferenciando hechos probados de hechos alegados', savedObj.jur_sintesis_hechos || '', 'textarea', 3)
+                    renderBloqueRegistro('4. Revisión Documental (Análisis de Expediente)',
+                        renderCampoRegistro('jur_documentos_analizados', 'Documentos analizados antes de la evaluación', 'Denuncia, historia clínica previa, entrevistas anteriores, Medicina Legal, sentencias', savedCampos.jur_documentos_analizados || '', 'textarea', 3) +
+                        renderCampoRegistro('jur_sintesis_hechos', 'Síntesis de los hechos investigados', 'Resumen objetivo diferenciando hechos probados de hechos alegados', savedCampos.jur_sintesis_hechos || '', 'textarea', 3)
                     ),
-                    renderSeccion('5. Metodología y Registro de Sesiones Periciales',
-                        renderCampo('jur_cronograma', 'Cronograma de actuaciones', 'Fecha, hora de inicio y fin, lugar de cada encuentro', savedObj.jur_cronograma || `${fecha} ${hora}`.trim(), 'textarea', 2) +
-                        renderCampo('jur_tecnicas_entrevista', 'Técnicas de entrevista empleadas', 'Entrevista Forense Cognitiva, Protocolo NICHD, Entrevista Semiestructurada', savedObj.jur_tecnicas_entrevista || '', 'textarea', 2) +
-                        renderCampo('jur_pruebas_forenses', 'Pruebas psicométricas y forenses aplicadas', 'Nombre, versión, baremos, justificación y pruebas de simulación/disimulación (SIMS, MMPI-2-RF, PAI)', savedObj.jur_pruebas_forenses || '', 'textarea', 3) +
-                        renderCampo('jur_fuentes_colaterales', 'Entrevistas a fuentes colaterales', 'Familiares, docentes, compañeros de trabajo si aplica y es pertinente', savedObj.jur_fuentes_colaterales || '', 'textarea', 2)
+                    renderBloqueRegistro('5. Metodología y Registro de Sesiones Periciales',
+                        renderCampoRegistro('jur_cronograma', 'Cronograma de actuaciones', 'Fecha, hora de inicio y fin, lugar de cada encuentro', savedCampos.jur_cronograma || `${fecha} ${hora}`.trim(), 'textarea', 2) +
+                        renderCampoRegistro('jur_tecnicas_entrevista', 'Técnicas de entrevista empleadas', 'Entrevista Forense Cognitiva, Protocolo NICHD, Entrevista Semiestructurada', savedCampos.jur_tecnicas_entrevista || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_pruebas_forenses', 'Pruebas psicométricas y forenses aplicadas', 'Nombre, versión, baremos, justificación y pruebas de simulación/disimulación (SIMS, MMPI-2-RF, PAI)', savedCampos.jur_pruebas_forenses || '', 'textarea', 3) +
+                        renderCampoRegistro('jur_fuentes_colaterales', 'Entrevistas a fuentes colaterales', 'Familiares, docentes, compañeros de trabajo si aplica y es pertinente', savedCampos.jur_fuentes_colaterales || '', 'textarea', 2)
                     ),
-                    renderSeccion('6. Observación Conductual y Examen Mental Forense',
-                        renderCampo('jur_conducta_evaluacion', 'Descripción física y conductual durante la evaluación', 'Actitud frente al perito, colaboración, congruencia verbal y emocional', savedObj.jur_conducta_evaluacion || '', 'textarea', 3) +
-                        renderCampo('jur_examen_mental_forense', 'Estado mental actual', 'Orientación, atención, memoria, pensamiento, lenguaje, afecto y juicio de realidad', savedObj.jur_examen_mental_forense || '', 'textarea', 3)
+                    renderBloqueRegistro('6. Observación Conductual y Examen Mental Forense',
+                        renderCampoRegistro('jur_conducta_evaluacion', 'Descripción física y conductual durante la evaluación', 'Actitud frente al perito, colaboración, congruencia verbal y emocional', savedCampos.jur_conducta_evaluacion || '', 'textarea', 3) +
+                        renderCampoRegistro('jur_examen_mental_forense', 'Estado mental actual', 'Orientación, atención, memoria, pensamiento, lenguaje, afecto y juicio de realidad', savedCampos.jur_examen_mental_forense || '', 'textarea', 3)
                     ),
-                    renderSeccion('7. Resultados, Integración y Análisis Psicolegal',
-                        renderCampo('jur_resultados_pruebas', 'Resultados cuantitativos y cualitativos de las pruebas', 'Puntuaciones directas, percentiles, perfiles clínicos o forenses', savedObj.jur_resultados_pruebas || '', 'textarea', 2) +
-                        renderCampo('jur_credibilidad_testimonio', 'Análisis de credibilidad / validez del testimonio', 'CBCA/SVA u otras técnicas validadas cuando aplique', savedObj.jur_credibilidad_testimonio || '', 'textarea', 2) +
-                        renderCampo('jur_nexo_causalidad', 'Nexo de causalidad', 'Relación técnica entre hechos investigados y secuelas psicológicas, descartando causas previas/concausas', savedObj.jur_nexo_causalidad || '', 'textarea', 3) +
-                        renderCampo('jur_contraste_hipotesis', 'Contraste de hipótesis', 'Evaluación de hipótesis alternativas: síntomas reales, exagerados, simulados o previos', savedObj.jur_contraste_hipotesis || '', 'textarea', 3)
+                    renderBloqueRegistro('7. Resultados, Integración y Análisis Psicolegal',
+                        renderCampoRegistro('jur_resultados_pruebas', 'Resultados cuantitativos y cualitativos de las pruebas', 'Puntuaciones directas, percentiles, perfiles clínicos o forenses', savedCampos.jur_resultados_pruebas || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_credibilidad_testimonio', 'Análisis de credibilidad / validez del testimonio', 'CBCA/SVA u otras técnicas validadas cuando aplique', savedCampos.jur_credibilidad_testimonio || '', 'textarea', 2) +
+                        renderCampoRegistro('jur_nexo_causalidad', 'Nexo de causalidad', 'Relación técnica entre hechos investigados y secuelas psicológicas, descartando causas previas/concausas', savedCampos.jur_nexo_causalidad || '', 'textarea', 3) +
+                        renderCampoRegistro('jur_contraste_hipotesis', 'Contraste de hipótesis', 'Evaluación de hipótesis alternativas: síntomas reales, exagerados, simulados o previos', savedCampos.jur_contraste_hipotesis || '', 'textarea', 3)
                     ),
-                    renderSeccion('8. Conclusiones y Respuesta al Objeto de la Pericia',
-                        renderCampo('jur_respuesta_objeto', 'Respuesta directa y concreta', 'Respuesta puntual a las preguntas formuladas sin emitir juicios legales', savedObj.jur_respuesta_objeto || '', 'textarea', 3) +
-                        renderCampo('jur_limitaciones_firma', 'Limitaciones del estudio, firma del perito y cierre', 'Factores limitantes, firma del perito y cierre del expediente', savedObj.jur_limitaciones_firma || '', 'textarea', 3)
+                    renderBloqueRegistro('8. Conclusiones y Respuesta al Objeto de la Pericia',
+                        renderCampoRegistro('jur_respuesta_objeto', 'Respuesta directa y concreta', 'Respuesta puntual a las preguntas formuladas sin emitir juicios legales', savedCampos.jur_respuesta_objeto || '', 'textarea', 3) +
+                        renderCampoRegistro('jur_limitaciones_firma', 'Limitaciones del estudio, firma del perito y cierre', 'Factores limitantes, firma del perito y cierre del expediente', savedCampos.jur_limitaciones_firma || '', 'textarea', 3)
                     )
                 ].join('');
             }
 
             // Orientación Individual (incluye casos clínicos)
             return [
-                renderSeccion('1. Identificación y Datos del Proceso de Orientación Individual',
-                    renderCampo('ori_codigo_caso', 'Código de caso / expediente', 'Ej. HC-2026-2592', savedObj.ori_codigo_caso || codigo, 'input') +
-                    renderCampo('ori_consultante', 'Nombre completo o identificador del consultante', 'Nombre completo o correo del consultante', savedObj.ori_consultante || consultante, 'input') +
-                    renderCampo('ori_orientador', 'Profesional a cargo', 'Nombre del profesional de orientación individual', savedObj.ori_orientador || profesional, 'input') +
-                    renderCampo('ori_fecha_hora', 'Fecha y hora de la sesión', 'Fecha y hora programada', savedObj.ori_fecha_hora || `${fecha} ${hora}`.trim(), 'input') +
-                    renderCampo('ori_datos_contacto', 'Datos de contacto / ubicación / emergencia', 'Teléfono, ubicación y contacto de emergencia si aplica', savedObj.ori_datos_contacto || item?.cliente_email || '', 'input') +
-                    renderCampo('ori_consentimiento_estado', 'Consentimiento informado', 'Estado de firma y encuadre de confidencialidad', savedObj.ori_consentimiento_estado || (item?.consentimiento_aceptado ? 'Firmado' : 'Pendiente'), 'input')
+                renderBloqueRegistro('1. Identificación y Datos del Proceso de Orientación Individual',
+                    renderCampoRegistro('ori_codigo_caso', 'Código de caso / expediente', 'Ej. HC-2026-2592', savedCampos.ori_codigo_caso || codigo, 'input') +
+                    renderCampoRegistro('ori_consultante', 'Nombre completo o identificador del consultante', 'Nombre completo o correo del consultante', savedCampos.ori_consultante || consultante, 'input') +
+                    renderCampoRegistro('ori_orientador', 'Profesional a cargo', 'Nombre del profesional de orientación individual', savedCampos.ori_orientador || profesional, 'input') +
+                    renderCampoRegistro('ori_fecha_hora', 'Fecha y hora de la sesión', 'Fecha y hora programada', savedCampos.ori_fecha_hora || `${fecha} ${hora}`.trim(), 'input') +
+                    renderCampoRegistro('ori_datos_contacto', 'Datos de contacto / ubicación / emergencia', 'Teléfono, ubicación y contacto de emergencia si aplica', savedCampos.ori_datos_contacto || citaData?.cliente_email || '', 'input') +
+                    renderCampoRegistro('ori_consentimiento_estado', 'Consentimiento informado', 'Estado de firma y encuadre de confidencialidad', savedCampos.ori_consentimiento_estado || (citaData?.consentimiento_aceptado ? 'Firmado' : 'Pendiente'), 'input')
                 ),
-                renderSeccion('2. Demanda, Contexto y Objetivos de Orientación',
-                    renderCampo('ori_motivo_demanda', 'Motivo o demanda principal', 'Situación o inquietud que motiva el proceso', savedObj.ori_motivo_demanda || '', 'textarea', 3) +
-                    renderCampo('ori_contexto_actual', 'Contexto, antecedentes y recursos actuales', 'Aspectos relevantes del contexto, antecedentes y apoyos disponibles', savedObj.ori_contexto_actual || '', 'textarea', 3) +
-                    renderCampo('ori_observacion_estado', 'Observación general y estado actual', 'Observaciones de la entrevista y estado emocional/mental actual', savedObj.ori_observacion_estado || '', 'textarea', 3) +
-                    renderCampo('ori_objetivos_orientacion', 'Objetivos acordados del proceso', 'Metas y acuerdos establecidos con el consultante', savedObj.ori_objetivos_orientacion || '', 'textarea', 3)
+                renderBloqueRegistro('2. Demanda, Contexto y Objetivos de Orientación',
+                    renderCampoRegistro('ori_motivo_demanda', 'Motivo o demanda principal', 'Situación o inquietud que motiva el proceso', savedCampos.ori_motivo_demanda || '', 'textarea', 3) +
+                    renderCampoRegistro('ori_contexto_actual', 'Contexto, antecedentes y recursos actuales', 'Aspectos relevantes del contexto, antecedentes y apoyos disponibles', savedCampos.ori_contexto_actual || '', 'textarea', 3) +
+                    renderCampoRegistro('ori_observacion_estado', 'Observación general y estado actual', 'Observaciones de la entrevista y estado emocional/mental actual', savedCampos.ori_observacion_estado || '', 'textarea', 3) +
+                    renderCampoRegistro('ori_objetivos_orientacion', 'Objetivos acordados del proceso', 'Metas y acuerdos establecidos con el consultante', savedCampos.ori_objetivos_orientacion || '', 'textarea', 3)
                 ),
-                renderSeccion('3. Desarrollo de Sesión, Acuerdos y Seguimiento',
-                    renderCampo('ori_desarrollo_sesion', 'Desarrollo de la sesión y abordaje', 'Puntos trabajados, técnicas/herramientas empleadas y análisis del proceso', savedObj.ori_desarrollo_sesion || '', 'textarea', 3) +
-                    renderCampo('ori_acuerdos_compromisos', 'Acuerdos, tareas o plan de acción', 'Compromisos o acciones acordadas para el seguimiento', savedObj.ori_acuerdos_compromisos || '', 'textarea', 3) +
-                    renderCampo('ori_remision_cierre', 'Remisión, seguimiento o cierre', 'Siguiente paso, frecuencia de seguimiento o remisión si aplica', savedObj.ori_remision_cierre || '', 'textarea', 2)
+                renderBloqueRegistro('3. Desarrollo de Sesión, Acuerdos y Seguimiento',
+                    renderCampoRegistro('ori_desarrollo_sesion', 'Desarrollo de la sesión y abordaje', 'Puntos trabajados, técnicas/herramientas empleadas y análisis del proceso', savedCampos.ori_desarrollo_sesion || '', 'textarea', 3) +
+                    renderCampoRegistro('ori_acuerdos_compromisos', 'Acuerdos, tareas o plan de acción', 'Compromisos o acciones acordadas para el seguimiento', savedCampos.ori_acuerdos_compromisos || '', 'textarea', 3) +
+                    renderCampoRegistro('ori_remision_cierre', 'Remisión, seguimiento o cierre', 'Siguiente paso, frecuencia de seguimiento o remisión si aplica', savedCampos.ori_remision_cierre || '', 'textarea', 2)
                 )
             ].join('');
         }
 
-        function recolectarValoresFormulario(areaKey) {
-            const container = document.getElementById('campos-estructura-dinamica');
-            if (!container) return { estructurado: {}, textoPlano: '' };
+        function recolectarRegistroProfesional(areaKey) {
+            const container = document.getElementById('campos-registro-profesional');
+            if (!container) return { campos: {}, textoResumen: '' };
 
-            const fields = container.querySelectorAll('input[id], textarea[id], select[id]');
-            const estructurado = {};
-            const lineasTexto = [`Área de registro: ${etiquetaArea(areaKey)}`];
+            const inputs = container.querySelectorAll('input[id], textarea[id], select[id]');
+            const campos = {};
+            const lineas = [`Área: ${etiquetaEstructura(areaKey)}`];
 
-            fields.forEach((el) => {
+            inputs.forEach((el) => {
                 const val = String(el.value || '').trim();
-                estructurado[el.id] = val;
+                campos[el.id] = val;
                 const labelText = container.querySelector(`label[for="${el.id}"]`)?.textContent?.trim() || el.id;
                 if (val) {
-                    lineasTexto.push(`${labelText}: ${val}`);
+                    lineas.push(`${labelText}: ${val}`);
                 }
             });
 
             return {
-                estructurado,
-                textoPlano: lineasTexto.join('\n')
+                campos,
+                textoResumen: lineas.join('\n')
             };
         }
 
-        function aplicarPlantillaArea(areaKey, item, savedObj = {}) {
-            areaActiva = areaKey;
-            const selector = document.getElementById('selector-plantilla-area');
-            if (selector) selector.value = areaKey;
+        function aplicarEstructuraProfesional(areaKey, citaData, savedCampos = {}) {
+            if (state.rol !== 'psicologo') return;
+            const normalArea = areaKey === 'clinica' ? 'orientacion_individual' : areaKey;
+            state.estructuraActiva = normalArea;
 
-            document.getElementById('badge-area').textContent = `Área: ${etiquetaArea(areaKey)}`;
-            document.getElementById('titulo-plantilla-profesional').textContent = `Registro — ${etiquetaArea(areaKey)}`;
+            const selector = document.getElementById('selector-estructura-profesional');
+            if (selector) selector.value = normalArea;
 
-            const subtituloEl = document.getElementById('subtitulo-plantilla-profesional');
-            if (areaKey === 'organizacional') {
+            document.getElementById('titulo-estructura-profesional').textContent =
+                `Registro de Sesión — ${etiquetaEstructura(normalArea)}`;
+
+            const subtituloEl = document.getElementById('subtitulo-estructura-profesional');
+            if (normalArea === 'organizacional') {
                 subtituloEl.textContent = 'Estructura de acompañamiento y consultoría organizacional (encabezado, encuadre, diagnóstico, bitácora y cierre).';
-            } else if (areaKey === 'juridica') {
+            } else if (normalArea === 'juridica') {
                 subtituloEl.textContent = 'Estructura pericial / forense (proceso judicial, evaluado, advertencias legales, expediente, metodología, examen forense, análisis psicolegal y conclusiones).';
             } else {
                 subtituloEl.textContent = 'Estructura de orientación individual (incluye casos clínicos: identificación, demanda/contexto, observación/objetivos y desarrollo/seguimiento).';
             }
 
-            const avisoNoReg = document.getElementById('aviso-no-registrada');
-            const esMariaFernanda = normalizarTexto(item?.psicologo_nombre || '').includes('maria fernanda quintero');
-            if (avisoNoReg) {
-                avisoNoReg.classList.toggle('hidden', areaKey !== 'organizacional' && !esMariaFernanda);
+            const avisoOrg = document.getElementById('aviso-organizacional-reserva');
+            const esMariaFernanda = normalizarTexto(state.nombreProfesionalSala || citaData?.psicologo_nombre || '').includes('maria fernanda quintero');
+            if (avisoOrg) {
+                avisoOrg.classList.toggle('hidden', normalArea !== 'organizacional' && !esMariaFernanda);
             }
 
-            document.getElementById('campos-estructura-dinamica').innerHTML = construirPlantillaHtml(areaKey, item, savedObj);
+            document.getElementById('campos-registro-profesional').innerHTML =
+                construirCamposEstructura(normalArea, citaData, savedCampos);
         }
 
-        function cambiarPlantillaManual(nuevaArea) {
-            if (!registroActual || !esProfesionalAutorizado) return;
-            const actual = recolectarValoresFormulario(areaActiva).estructurado;
-            aplicarPlantillaArea(nuevaArea, registroActual, actual);
+        function cambiarEstructuraProfesional(nuevaArea) {
+            if (state.rol !== 'psicologo' || !state.cita) return;
+            const actual = recolectarRegistroProfesional(state.estructuraActiva).campos;
+            aplicarEstructuraProfesional(nuevaArea, state.cita, actual);
         }
 
-        async function verificarEsProfesional(item, emailParam) {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            const userEmail = normalizarTexto(session?.user?.email || '');
-            const proEmail = normalizarTexto(item?.psicologo_email || '');
-            const paramEmail = normalizarTexto(emailParam || '');
+        function mostrarAvisoChat(texto) {
+            const aviso = document.getElementById('chat-aviso-db');
+            if (!aviso) return;
+            if (!texto) {
+                aviso.textContent = '';
+                aviso.classList.add('hidden');
+                return;
+            }
+            aviso.textContent = texto;
+            aviso.classList.remove('hidden');
+        }
 
-            if (session?.user) {
-                const { data: perfil } = await supabaseClient
-                    .from('perfiles')
-                    .select('rol, email')
-                    .eq('id', session.user.id)
-                    .maybeSingle();
+        function mostrarErrorSala(mensaje) {
+            document.getElementById('sala-loading').classList.add('hidden');
+            document.getElementById('sala-workspace').classList.add('hidden');
+            document.getElementById('sala-error-msg').textContent = mensaje;
+            document.getElementById('sala-error').classList.remove('hidden');
+        }
 
-                const rolNorm = normalizarTexto(perfil?.rol || '');
-                if (
-                    rolNorm.includes('psicolog') ||
-                    rolNorm.includes('admin') ||
-                    rolNorm.includes('profesional') ||
-                    rolNorm.includes('consultor') ||
-                    rolNorm.includes('orientador')
-                ) {
-                    return true;
+        function generarIdentificadoresSalaVdo(cita) {
+            const codigoBase = String(cita.codigo_caso || state.codigoCaso || 'SALA')
+                .replace(/[^a-zA-Z0-9]/g, '')
+                .toLowerCase();
+            let hash = 0;
+            const semilla = `${codigoBase}_serenamente_2026`;
+            for (let i = 0; i < semilla.length; i++) {
+                hash = ((hash << 5) - hash) + semilla.charCodeAt(i);
+                hash |= 0;
+            }
+            const sufijo = Math.abs(hash).toString(36).toLowerCase();
+            const roomName = `sm_${codigoBase}_${sufijo}`;
+            const roomPass = `p${sufijo}`;
+            const streamIdPsicologo = `prof_${codigoBase}_${sufijo}`;
+            const streamIdConsultante = `cons_${codigoBase}_${sufijo}`;
+            return { roomName, roomPass, streamIdPsicologo, streamIdConsultante };
+        }
+
+        async function iniciarVistaPreviaMiniaturaLocal() {
+            const videoEl = document.getElementById('local-preview-video');
+            if (!videoEl || !navigator.mediaDevices?.getUserMedia) return;
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                state.localPreviewStream = stream;
+                videoEl.srcObject = stream;
+            } catch (err) {
+                console.warn('No se pudo abrir vista previa local nativa:', err);
+            }
+        }
+
+        function iniciarVideollamadaVdoNinja() {
+            const remotoContainer = document.getElementById('video-remoto-container');
+            const publisherContainer = document.getElementById('video-publisher-hidden');
+            if (!remotoContainer || !publisherContainer || !state.cita) return;
+
+            const { roomName, roomPass, streamIdPsicologo, streamIdConsultante } = generarIdentificadoresSalaVdo(state.cita);
+            const esPsicologo = state.rol === 'psicologo';
+
+            const miStreamId = esPsicologo ? streamIdPsicologo : streamIdConsultante;
+            const streamRemotoId = esPsicologo ? streamIdConsultante : streamIdPsicologo;
+
+            const viewUrl = new URL('https://vdo.ninja/');
+            viewUrl.searchParams.set('room', roomName);
+            viewUrl.searchParams.set('password', roomPass);
+            viewUrl.searchParams.set('view', streamRemotoId);
+            viewUrl.searchParams.set('autostart', '1');
+            viewUrl.searchParams.set('cleanoutput', '1');
+            viewUrl.searchParams.set('noheader', '1');
+            const viewSrc = `${viewUrl.toString()}&solo`;
+
+            remotoContainer.innerHTML = `
+                <iframe
+                    id="vdo-remoto-frame"
+                    src="${escapeHtml(viewSrc)}"
+                    allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen"
+                    allowfullscreen
+                    class="w-full h-full min-h-[430px] lg:min-h-[555px] border-0 block"
+                    title="Videollamada en vivo"
+                ></iframe>
+            `;
+
+            const pushUrl = new URL('https://vdo.ninja/');
+            pushUrl.searchParams.set('push', miStreamId);
+            pushUrl.searchParams.set('room', roomName);
+            pushUrl.searchParams.set('password', roomPass);
+            pushUrl.searchParams.set('webcam', '1');
+            pushUrl.searchParams.set('autostart', '1');
+            pushUrl.searchParams.set('cleanoutput', '1');
+            pushUrl.searchParams.set('noheader', '1');
+            const pushSrc = `${pushUrl.toString()}&nopreview`;
+
+            publisherContainer.innerHTML = `
+                <iframe
+                    id="vdo-local-frame"
+                    src="${escapeHtml(pushSrc)}"
+                    allow="camera; microphone; autoplay; clipboard-write; fullscreen"
+                    class="w-full h-full border-0 block"
+                    title="Emisor de cámara y micrófono"
+                ></iframe>
+            `;
+
+            iniciarVistaPreviaMiniaturaLocal();
+
+            state.micActivo = true;
+            state.camActiva = true;
+            actualizarBotonMic();
+            actualizarBotonCam();
+        }
+
+        function actualizarBotonMic() {
+            const btn = document.getElementById('btn-toggle-mic');
+            if (!btn) return;
+            btn.textContent = state.micActivo ? 'Micrófono: Activo' : 'Micrófono: Apagado';
+        }
+
+        function actualizarBotonCam() {
+            const btn = document.getElementById('btn-toggle-cam');
+            if (!btn) return;
+            btn.textContent = state.camActiva ? 'Cámara: Activa' : 'Cámara: Apagada';
+        }
+
+        function alternarMicrofonoVdo() {
+            const localFrame = document.getElementById('vdo-local-frame');
+            state.micActivo = !state.micActivo;
+            if (localFrame && localFrame.contentWindow) {
+                localFrame.contentWindow.postMessage({ mic: state.micActivo }, '*');
+            }
+            actualizarBotonMic();
+        }
+
+        function alternarCamaraVdo() {
+            const localFrame = document.getElementById('vdo-local-frame');
+            state.camActiva = !state.camActiva;
+            if (localFrame && localFrame.contentWindow) {
+                localFrame.contentWindow.postMessage({ camera: state.camActiva }, '*');
+            }
+            if (state.localPreviewStream) {
+                state.localPreviewStream.getVideoTracks().forEach(track => {
+                    track.enabled = state.camActiva;
+                });
+            }
+            actualizarBotonCam();
+        }
+
+        function toggleFormNuevoInstrumento(forzar) {
+            const form = document.getElementById('form-nuevo-instrumento');
+            if (!form) return;
+            if (typeof forzar === 'boolean') {
+                form.classList.toggle('hidden', !forzar);
+            } else {
+                form.classList.toggle('hidden');
+            }
+        }
+
+        async function cargarInstrumentosPersonalizados() {
+            const { data, error } = await supabaseClient
+                .from('instrumentos_clinicos')
+                .select('id, titulo, instruccion, opciones, preguntas')
+                .order('creado_en', { ascending: false });
+
+            if (error || !Array.isArray(data)) return;
+
+            const select = document.getElementById('select-instrumento');
+            data.forEach(item => {
+                const key = `CUSTOM_${item.id}`;
+                INSTRUMENTOS[key] = {
+                    titulo: item.titulo,
+                    instruccion: item.instruccion,
+                    opciones: Array.isArray(item.opciones) ? item.opciones : [],
+                    preguntas: Array.isArray(item.preguntas) ? item.preguntas : []
+                };
+
+                if (select && !select.querySelector(`option[value="${key}"]`)) {
+                    const opt = document.createElement('option');
+                    opt.value = key;
+                    opt.textContent = `${item.titulo} (Personalizado · ${INSTRUMENTOS[key].preguntas.length} ítems)`;
+                    select.prepend(opt);
+                }
+            });
+        }
+
+        async function guardarNuevoInstrumento(event) {
+            event.preventDefault();
+            if (state.rol !== 'psicologo') return;
+
+            const titulo = (document.getElementById('nuevo-inst-titulo')?.value || '').trim();
+            const instruccion = (document.getElementById('nuevo-inst-instruccion')?.value || '').trim();
+            const opcionesRaw = (document.getElementById('nuevo-inst-opciones')?.value || '').trim();
+            const preguntasRaw = (document.getElementById('nuevo-inst-preguntas')?.value || '').trim();
+
+            const opciones = opcionesRaw
+                .split('\n')
+                .map(linea => linea.trim())
+                .filter(Boolean)
+                .map((linea, idx) => {
+                    const partes = linea.split('=');
+                    const label = (partes[0] || '').trim();
+                    const valor = partes.length > 1 && !Number.isNaN(Number(partes[1])) ? Number(partes[1]) : idx;
+                    return { label, valor };
+                });
+
+            const preguntas = preguntasRaw
+                .split('\n')
+                .map(linea => linea.trim())
+                .filter(Boolean);
+
+            if (!titulo || !instruccion || opciones.length === 0 || preguntas.length === 0) {
+                mostrarAvisoChat('Completa el título, la instrucción, al menos una opción y al menos una pregunta.');
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from('instrumentos_clinicos')
+                .insert({
+                    psicologo_id: state.userId,
+                    titulo,
+                    instruccion,
+                    opciones,
+                    preguntas
+                })
+                .select('id, titulo, instruccion, opciones, preguntas')
+                .single();
+
+            if (error || !data) {
+                mostrarAvisoChat(`No se pudo guardar el instrumento (${error?.message || 'error'}).`);
+                return;
+            }
+
+            const key = `CUSTOM_${data.id}`;
+            INSTRUMENTOS[key] = {
+                titulo: data.titulo,
+                instruccion: data.instruccion,
+                opciones: data.opciones,
+                preguntas: data.preguntas
+            };
+
+            const select = document.getElementById('select-instrumento');
+            if (select) {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = `${data.titulo} (Personalizado · ${data.preguntas.length} ítems)`;
+                select.prepend(opt);
+                select.value = key;
+            }
+
+            document.getElementById('nuevo-inst-titulo').value = '';
+            document.getElementById('nuevo-inst-preguntas').value = '';
+            toggleFormNuevoInstrumento(false);
+        }
+
+        function cambiarTabLateral(tab) {
+            const btnChat = document.getElementById('tab-btn-chat');
+            const btnPruebas = document.getElementById('tab-btn-pruebas');
+            const panelChat = document.getElementById('panel-lateral-chat');
+            const panelPruebas = document.getElementById('panel-lateral-pruebas');
+
+            if (tab === 'chat') {
+                btnChat.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition';
+                btnPruebas.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition relative';
+                panelChat.classList.remove('hidden');
+                panelPruebas.classList.add('hidden');
+            } else {
+                btnPruebas.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#0B2442] shadow-sm transition relative';
+                btnChat.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-[#0B2442]/70 hover:text-[#0B2442] transition';
+                panelPruebas.classList.remove('hidden');
+                panelChat.classList.add('hidden');
+                document.getElementById('badge-prueba-pendiente')?.classList.add('hidden');
+            }
+        }
+
+        function actualizarEstadoInstrumentoPsicologo(instKey) {
+            const inst = INSTRUMENTOS[instKey];
+            if (!inst) return;
+            state.pruebaActiva = instKey;
+            const box = document.getElementById('estado-instrumento-psicologo');
+            const txt = document.getElementById('texto-instrumento-activo-psicologo');
+            if (box && txt) {
+                txt.textContent = `${inst.titulo} (${inst.preguntas.length} preguntas)`;
+                box.classList.remove('hidden');
+            }
+        }
+
+        function extraerFechaMensaje(msg) {
+            return msg?.creado_en || msg?.created_at || null;
+        }
+
+        function obtenerNombreRemitente(msg) {
+            const rolMsg = msg?.remitente_rol || msg?.rol || '';
+            if (rolMsg === 'psicologo') return state.nombreProfesionalSala || 'Psicólogo/a';
+            return state.nombreConsultanteSala || msg?.remitente_email || 'Consultante';
+        }
+
+        async function renderMensajeEnChat(msg) {
+            const fechaRaw = extraerFechaMensaje(msg);
+            const rolMsg = msg?.remitente_rol || msg?.rol || '';
+            const texto = String(msg?.contenido ?? msg?.mensaje ?? '');
+            const key = msg.id ?? `${fechaRaw || ''}_${rolMsg}_${texto}`;
+            if (state.mensajesIds.has(key)) return;
+            state.mensajesIds.add(key);
+
+            if (texto.startsWith('[INSTRUMENTO_ACTIVO]:')) {
+                const instKey = texto.replace('[INSTRUMENTO_ACTIVO]:', '').trim();
+                if (!INSTRUMENTOS[instKey] && instKey.startsWith('CUSTOM_')) {
+                    await cargarInstrumentosPersonalizados();
+                }
+                if (INSTRUMENTOS[instKey]) {
+                    if (state.rol === 'consultante') {
+                        mostrarFormularioPruebaConsultante(instKey);
+                    } else {
+                        actualizarEstadoInstrumentoPsicologo(instKey);
+                    }
+                }
+                return;
+            }
+
+            if (texto.startsWith('[RESULTADO_INSTRUMENTO]:')) {
+                const payloadRaw = texto.replace('[RESULTADO_INSTRUMENTO]:', '').trim();
+                state.resultadosPruebas.push({
+                    fecha: fechaRaw || new Date().toISOString(),
+                    detalle: payloadRaw
+                });
+                if (state.rol === 'psicologo') {
+                    agregarResultadoListaPsicologo(payloadRaw, fechaRaw);
+                }
+                return;
+            }
+
+            state.historialChat.push({
+                id: msg.id || null,
+                rol: rolMsg,
+                autor: obtenerNombreRemitente(msg),
+                email: msg?.remitente_email || '',
+                contenido: texto,
+                fecha: fechaRaw || new Date().toISOString()
+            });
+
+            const box = document.getElementById('chat-mensajes');
+            if (!box) return;
+
+            document.getElementById('chat-empty-msg')?.remove();
+
+            const esMio = (state.rol === 'psicologo' && rolMsg === 'psicologo') ||
+                          (state.rol === 'consultante' && rolMsg === 'consultante');
+
+            const hora = fechaRaw
+                ? new Date(fechaRaw).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+                : new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex flex-col ${esMio ? 'items-end' : 'items-start'}`;
+            wrapper.innerHTML = `
+                <span class="text-[10px] font-semibold text-[#0B2442]/55 mb-0.5 px-1">
+                    ${escapeHtml(obtenerNombreRemitente(msg))} · ${escapeHtml(hora)}
+                </span>
+                <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-sm ${
+                    esMio
+                        ? 'bg-[#00838F] text-white rounded-br-sm'
+                        : 'bg-white text-[#0B2442] border border-[#E3F3EE] rounded-bl-sm'
+                }">
+                    ${escapeHtml(texto)}
+                </div>
+            `;
+            box.appendChild(wrapper);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function cargarMensajesSala() {
+            if (!state.historiaId) return;
+
+            const { data, error } = await supabaseClient
+                .from('mensajes_sesion')
+                .select('id, historia_id, remitente_rol, remitente_email, contenido, creado_en')
+                .eq('historia_id', state.historiaId)
+                .order('creado_en', { ascending: true });
+
+            if (error) {
+                mostrarAvisoChat(`No se pudo sincronizar el historial del chat (${error.message}).`);
+                return;
+            }
+
+            mostrarAvisoChat('');
+
+            if (Array.isArray(data)) {
+                for (const item of data) {
+                    await renderMensajeEnChat(item);
                 }
             }
-
-            if (userEmail && proEmail && userEmail === proEmail) {
-                return true;
-            }
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const rolQuery = normalizarTexto(urlParams.get('rol') || '');
-            if (rolQuery === 'profesional' && paramEmail && proEmail && paramEmail === proEmail) {
-                return true;
-            }
-
-            return false;
         }
 
-        async function guardarRegistroProfesional(event) {
-            event.preventDefault();
-            if (!registroActual || !esProfesionalAutorizado) return;
+        function suscribirTiempoRealMensajes() {
+            if (!state.historiaId) return;
 
-            const btn = document.getElementById('btn-guardar-registro');
-            const estadoEl = document.getElementById('estado-guardado-profesional');
-            btn.disabled = true;
-            btn.textContent = 'Guardando...';
-            estadoEl.textContent = 'Guardando registro...';
-            estadoEl.className = 'text-xs text-[#0B2442]/70';
+            if (state.realtimeChannel) {
+                supabaseClient.removeChannel(state.realtimeChannel);
+                state.realtimeChannel = null;
+            }
 
-            const { estructurado, textoPlano } = recolectarValoresFormulario(areaActiva);
-            const payloadRegistro = {
-                area: areaActiva,
-                area_etiqueta: etiquetaArea(areaActiva),
-                actualizado_en: new Date().toISOString(),
-                campos: estructurado
+            state.realtimeChannel = supabaseClient
+                .channel(`chat_sesion_${String(state.historiaId)}`)
+                .on(
+                    'postgres_changes',
+                    {
+                        event: 'INSERT',
+                        schema: 'public',
+                        table: 'mensajes_sesion'
+                    },
+                    async (payload) => {
+                        const nuevo = payload?.new;
+                        if (!nuevo) return;
+                        if (String(nuevo.historia_id) === String(state.historiaId)) {
+                            await renderMensajeEnChat(nuevo);
+                        }
+                    }
+                )
+                .subscribe();
+        }
+
+        async function enviarTextoASala(textoPlano) {
+            if (!textoPlano || !state.historiaId) return false;
+
+            const payloadDb = {
+                historia_id: state.historiaId,
+                remitente_rol: state.rol,
+                remitente_email: state.emailUsuario || null,
+                contenido: textoPlano
+            };
+
+            const { data, error } = await supabaseClient
+                .from('mensajes_sesion')
+                .insert(payloadDb)
+                .select('id, historia_id, remitente_rol, remitente_email, contenido, creado_en')
+                .maybeSingle();
+
+            if (error) {
+                mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}).`);
+                await renderMensajeEnChat(payloadDb);
+                return false;
+            }
+
+            mostrarAvisoChat('');
+            await renderMensajeEnChat(data || payloadDb);
+            await cargarMensajesSala();
+            return true;
+        }
+
+        async function enviarMensajeChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const texto = (input?.value || '').trim();
+            if (!texto) return;
+
+            input.value = '';
+            await enviarTextoASala(texto);
+        }
+
+        async function enviarInstrumentoAConsultante() {
+            const select = document.getElementById('select-instrumento');
+            const instKey = select?.value;
+            if (!instKey || !INSTRUMENTOS[instKey]) return;
+
+            actualizarEstadoInstrumentoPsicologo(instKey);
+            await enviarTextoASala(`[INSTRUMENTO_ACTIVO]:${instKey}`);
+            await enviarTextoASala(`He activado el cuestionario "${INSTRUMENTOS[instKey].titulo}" en la pestaña "Instrumentos / Pruebas".`);
+        }
+
+        function mostrarFormularioPruebaConsultante(instKey) {
+            const inst = INSTRUMENTOS[instKey];
+            if (!inst) return;
+
+            state.pruebaActiva = instKey;
+            document.getElementById('badge-prueba-pendiente')?.classList.remove('hidden');
+
+            const contenedor = document.getElementById('contenedor-prueba-activa');
+            if (!contenedor) return;
+
+            const preguntasHtml = inst.preguntas.map((preg, idx) => `
+                <div class="bg-white border border-[#E3F3EE] rounded-xl p-3 space-y-2">
+                    <p class="font-semibold text-[#0B2442]">${idx + 1}. ${escapeHtml(preg)}</p>
+                    <select name="preg_${idx}" required class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-2.5 py-1.5 text-xs text-[#0B2442]">
+                        <option value="">Selecciona una opción...</option>
+                        ${inst.opciones.map(op => `<option value="${op.valor}">${escapeHtml(op.label)}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+
+            contenedor.innerHTML = `
+                <form onsubmit="enviarRespuestasPrueba(event, '${instKey}')" class="space-y-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#009A84]">Cuestionario asignado</span>
+                        <h3 class="text-sm font-bold text-[#0B2442]">${escapeHtml(inst.titulo)}</h3>
+                        <p class="text-[11px] text-[#0B2442]/70 mt-1">${escapeHtml(inst.instruccion)}</p>
+                    </div>
+                    <div class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                        ${preguntasHtml}
+                    </div>
+                    <button type="submit" class="w-full brand-btn-primary text-white font-semibold py-2.5 px-4 rounded-xl text-xs shadow-sm transition">
+                        Enviar respuestas al profesional
+                    </button>
+                </form>
+            `;
+        }
+
+        async function enviarRespuestasPrueba(e, instKey) {
+            e.preventDefault();
+            const inst = INSTRUMENTOS[instKey];
+            if (!inst) return;
+
+            const form = e.target;
+            let total = 0;
+            const detalle = [];
+
+            for (let i = 0; i < inst.preguntas.length; i++) {
+                const selectEl = form.elements[`preg_${i}`];
+                const val = parseInt(selectEl.value, 10);
+                if (Number.isNaN(val)) return;
+                const opcionTexto = selectEl.options[selectEl.selectedIndex]?.text || val;
+                total += val;
+                detalle.push(`P${i + 1} (${inst.preguntas[i]}): ${opcionTexto}`);
+            }
+
+            const resumen = `${inst.titulo} | Puntaje total: ${total} || ${detalle.join(' ; ')}`;
+            await enviarTextoASala(`[RESULTADO_INSTRUMENTO]:${resumen}`);
+            await enviarTextoASala(`He completado el cuestionario ${inst.titulo} (Puntaje total: ${total}).`);
+
+            const contenedor = document.getElementById('contenedor-prueba-activa');
+            if (contenedor) {
+                contenedor.innerHTML = `
+                    <div class="bg-[#E3F3EE] border border-[#009A84]/30 rounded-xl p-4 text-xs text-[#0B2442] font-medium">
+                        Tus respuestas de <strong>${escapeHtml(inst.titulo)}</strong> fueron enviadas y guardadas en tu historia clínica.
+                    </div>
+                `;
+            }
+        }
+
+        function agregarResultadoListaPsicologo(resumen, fechaIso) {
+            const lista = document.getElementById('lista-resultados-pruebas');
+            if (!lista) return;
+
+            if (lista.querySelector('p')) {
+                lista.innerHTML = '';
+            }
+
+            const hora = fechaIso
+                ? new Date(fechaIso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+                : new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+            const [cabecera, itemsRaw] = resumen.split('||');
+            const itemsLista = itemsRaw
+                ? itemsRaw.split(';').map(x => `<li class="text-[11px] text-[#0B2442]/80">• ${escapeHtml(x.trim())}</li>`).join('')
+                : '';
+
+            const card = document.createElement('div');
+            card.className = 'bg-[#E3F3EE]/60 border border-[#009A84]/30 rounded-xl p-3 space-y-1.5';
+            card.innerHTML = `
+                <div class="flex items-center justify-between text-[10px] font-bold text-[#00838F]">
+                    <span>RESULTADO ARCHIVADO EN HC</span>
+                    <span>${escapeHtml(hora)}</span>
+                </div>
+                <p class="text-xs font-semibold text-[#0B2442]">${escapeHtml((cabecera || resumen).trim())}</p>
+                ${itemsLista ? `<ul class="space-y-1 pt-1 border-t border-[#009A84]/20">${itemsLista}</ul>` : ''}
+            `;
+            lista.prepend(card);
+        }
+
+        async function finalizarYGuardarEnHistoria() {
+            if (state.rol !== 'psicologo' || !state.historiaId) return;
+
+            const btn = document.getElementById('btn-finalizar-sesion');
+            const estadoEl = document.getElementById('estado-guardado-hc');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Guardando en HC...';
+            }
+
+            await cargarMensajesSala();
+
+            const registroArea = recolectarRegistroProfesional(state.estructuraActiva);
+
+            const consolidado = {
+                fecha_cierre: new Date().toISOString(),
+                codigo_caso: state.codigoCaso,
+                area_registro: state.estructuraActiva,
+                area_registro_etiqueta: etiquetaEstructura(state.estructuraActiva),
+                campos_registro: registroArea.campos,
+                total_mensajes: state.historialChat.length,
+                mensajes: state.historialChat,
+                instrumentos_aplicados: state.resultadosPruebas
+            };
+
+            const updatePayload = {
+                registro_sesion: consolidado,
+                notas_clinicas: registroArea.textoResumen || state.cita?.notas_clinicas || null
             };
 
             const { error } = await supabaseClient
                 .from('historias_clinicas')
-                .update({
-                    notas_clinicas: textoPlano,
-                    detalle_clinico_json: {
-                        ...(registroActual.detalle_clinico_json || {}),
-                        registro_profesional: payloadRegistro
-                    },
-                    registro_sesion: payloadRegistro,
-                    actualizado_en: new Date().toISOString()
-                })
-                .eq('id', registroActual.id);
+                .update(updatePayload)
+                .eq('id', state.historiaId);
 
-            btn.disabled = false;
-            btn.textContent = 'Guardar registro profesional';
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Finalizar y guardar en HC';
+            }
 
             if (error) {
-                estadoEl.textContent = `No se pudo guardar el registro (${error.message}).`;
-                estadoEl.className = 'text-xs text-amber-700 font-semibold';
+                mostrarAvisoChat(`No se pudo consolidar en historias_clinicas (${error.message}). Verifica que la columna registro_sesion exista.`);
                 return;
             }
 
-            registroActual.notas_clinicas = textoPlano;
-            registroActual.registro_sesion = payloadRegistro;
-            registroActual.detalle_clinico_json = {
-                ...(registroActual.detalle_clinico_json || {}),
-                registro_profesional: payloadRegistro
-            };
-
-            estadoEl.textContent = 'Registro profesional guardado correctamente.';
-            estadoEl.className = 'text-xs text-[#009A84] font-semibold';
+            if (estadoEl) {
+                estadoEl.textContent = `Sesión archivada en Historia Clínica (${etiquetaEstructura(state.estructuraActiva)}, ${state.historialChat.length} mensajes, ${state.resultadosPruebas.length} pruebas).`;
+                estadoEl.classList.remove('hidden');
+            }
         }
 
-        async function iniciarSala() {
-            const params = new URLSearchParams(window.location.search);
-            const historiaId = (params.get('historia_id') || '').trim();
-            const codigoCaso = (params.get('ref') || params.get('codigo_caso') || params.get('codigo') || '').trim().toUpperCase();
-            const email = (params.get('email') || params.get('correo') || '').trim().toLowerCase();
-
-            const estadoEl = document.getElementById('estado-carga');
-
-            let query = supabaseClient.from('historias_clinicas').select('*');
-            if (historiaId) {
-                query = query.eq('id', historiaId);
-            } else if (codigoCaso) {
-                query = query.ilike('codigo_caso', codigoCaso);
-            } else {
-                estadoEl.textContent = 'Falta el identificador de la cita o código de caso en la URL.';
-                return;
+        async function obtenerUsuarioActivo() {
+            const { data: sessData } = await supabaseClient.auth.getSession();
+            if (sessData?.session?.user) {
+                return sessData.session.user;
             }
+            const { data: userData } = await supabaseClient.auth.getUser();
+            return userData?.user || null;
+        }
 
-            const { data, error } = await query.maybeSingle();
+        async function resolverNombreProfesional(citaData, userSession) {
+            if (citaData?.psicologo_nombre) return citaData.psicologo_nombre;
 
-            if (error || !data) {
-                estadoEl.textContent = 'No se encontró la información de la sesión.';
-                return;
-            }
-
-            let psicologoNombre = data.psicologo_nombre || '';
-            let psicologoEmail = data.psicologo_email || '';
-            if (data.psicologo_id) {
-                const { data: perfilPro } = await supabaseClient
+            if (citaData?.psicologo_id) {
+                const { data: perfil } = await supabaseClient
                     .from('perfiles')
                     .select('nombre_completo, email')
-                    .eq('id', data.psicologo_id)
+                    .eq('id', citaData.psicologo_id)
                     .maybeSingle();
-                if (perfilPro) {
-                    psicologoNombre = perfilPro.nombre_completo || psicologoNombre;
-                    psicologoEmail = perfilPro.email || psicologoEmail;
-                }
+                if (perfil?.nombre_completo) return perfil.nombre_completo;
             }
 
-            registroActual = {
-                ...data,
-                psicologo_nombre: psicologoNombre,
-                psicologo_email: psicologoEmail
-            };
-
-            esProfesionalAutorizado = await verificarEsProfesional(registroActual, email);
-
-            document.getElementById('badge-rol-vista').textContent = esProfesionalAutorizado
-                ? 'Vista Profesional'
-                : 'Vista Consultante';
-
-            document.getElementById('titulo-caso').textContent = `Referencia: ${registroActual.codigo_caso || codigoCaso || '--'}`;
-            document.getElementById('badge-pago').textContent = `Pago: ${registroActual.estado_pago || 'Pendiente'}`;
-            document.getElementById('info-profesional').textContent = registroActual.psicologo_nombre || 'Profesional asignado';
-            document.getElementById('info-consultante').textContent = registroActual.nombre_consultante || registroActual.cliente_email || email || '--';
-            document.getElementById('info-fechahora').textContent = `${registroActual.fecha_sesion || '--'} ${registroActual.hora_sesion ? '· ' + registroActual.hora_sesion : ''}`;
-            document.getElementById('info-tipo').textContent = registroActual.tipo_caso || 'Modalidad virtual';
-
-            const linkMeet = registroActual.enlace_meet || registroActual.link_meet || '';
-            if (linkMeet) {
-                const linkEl = document.getElementById('enlace-videollamada');
-                linkEl.href = linkMeet;
-                linkEl.classList.remove('hidden');
-                document.getElementById('mensaje-videollamada').textContent = 'Enlace de videollamada listo para abrir en una nueva pestaña.';
+            if (userSession?.id) {
+                const { data: perfilAuth } = await supabaseClient
+                    .from('perfiles')
+                    .select('nombre_completo, email')
+                    .eq('id', userSession.id)
+                    .maybeSingle();
+                if (perfilAuth?.nombre_completo) return perfilAuth.nombre_completo;
             }
 
-            estadoEl.classList.add('hidden');
-            document.getElementById('contenedor-sesion').classList.remove('hidden');
-
-            if (esProfesionalAutorizado) {
-                document.getElementById('panel-profesional').classList.remove('hidden');
-                document.getElementById('panel-consultante').classList.add('hidden');
-
-                const savedRegistro =
-                    registroActual.registro_sesion?.campos ||
-                    registroActual.detalle_clinico_json?.registro_profesional?.campos ||
-                    {};
-
-                const rawArea =
-                    registroActual.registro_sesion?.area ||
-                    registroActual.detalle_clinico_json?.registro_profesional?.area ||
-                    determinarAreaServicio(registroActual);
-
-                const areaDetectada = rawArea === 'clinica' ? 'orientacion_individual' : rawArea;
-                aplicarPlantillaArea(areaDetectada, registroActual, savedRegistro);
-            } else {
-                document.getElementById('panel-profesional').classList.add('hidden');
-                document.getElementById('panel-consultante').classList.remove('hidden');
-            }
+            return userSession?.email || 'Profesional asignado';
         }
 
-        window.addEventListener('DOMContentLoaded', iniciarSala);
+        async function inicializarSala() {
+            const params = new URLSearchParams(window.location.search);
+            const historiaId = (params.get('historia_id') || params.get('id') || '').trim();
+            const rolParam = (params.get('rol') || '').trim().toLowerCase();
+            const codigoParam = (params.get('codigo_caso') || params.get('codigo') || params.get('ref') || '').trim().toUpperCase();
+            const emailParam = (params.get('email') || '').trim().toLowerCase();
+
+            if (!historiaId && !codigoParam) {
+                mostrarErrorSala('Falta el identificador de la cita. Ingresa desde "Entrar a consulta" en tu portal.');
+                return;
+            }
+
+            const userSession = await obtenerUsuarioActivo();
+            const esAccesoProfesional = (Boolean(userSession) || rolParam === 'psicologo' || rolParam === 'admin') && rolParam !== 'consultante';
+
+            if (esAccesoProfesional) {
+                state.rol = 'psicologo';
+                state.userId = userSession?.id || null;
+
+                let query = supabaseClient.from('historias_clinicas').select('*');
+                if (historiaId) {
+                    query = query.eq('id', historiaId);
+                } else {
+                    query = query.eq('codigo_caso', codigoParam);
+                }
+
+                const { data: citaData, error: citaErr } = await query.maybeSingle();
+
+                if (citaErr || !citaData) {
+                    mostrarErrorSala(
+                        citaErr?.message
+                            ? `No se pudo abrir la historia clínica (${citaErr.message}). Verifica tu sesión en el Portal Profesional.`
+                            : 'No se encontró la historia clínica o no tienes permisos para abrir esta sala.'
+                    );
+                    return;
+                }
+
+                state.cita = citaData;
+                state.historiaId = String(citaData.id);
+                state.codigoCaso = (citaData.codigo_caso || codigoParam || `HC-${citaData.id}`).toUpperCase();
+                state.emailUsuario = userSession?.email || 'psicoalexandersarmiento@gmail.com';
+                state.nombreUsuario = await resolverNombreProfesional(citaData, userSession);
+
+                document.getElementById('btn-volver-portal').href = 'portal-profesional.html';
+                document.getElementById('badge-rol-header').textContent = 'Sala Profesional · Serena Mente';
+                document.getElementById('pruebas-vista-psicologo').classList.remove('hidden');
+                document.getElementById('btn-finalizar-sesion').classList.remove('hidden');
+                document.getElementById('panel-registro-profesional').classList.remove('hidden');
+            } else {
+                state.rol = 'consultante';
+                if (!emailParam || !codigoParam) {
+                    mostrarErrorSala('Para ingresar como consultante debes hacerlo desde el botón "Entrar a mi consulta" en el Portal del Consultante.');
+                    return;
+                }
+
+                const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('consultar_cita_consultante', {
+                    p_email: emailParam,
+                    p_codigo_caso: codigoParam
+                });
+
+                if (rpcErr || !rpcData || rpcData.length === 0) {
+                    mostrarErrorSala('No pudimos validar tu cita con el correo y código proporcionados.');
+                    return;
+                }
+
+                const citaEncontrada = (historiaId ? rpcData.find(c => String(c.id) === String(historiaId)) : null) || rpcData[0];
+                state.cita = citaEncontrada;
+                state.historiaId = String(citaEncontrada.id);
+                state.codigoCaso = (citaEncontrada.codigo_caso || codigoParam).toUpperCase();
+                state.emailConsultante = emailParam;
+                state.emailUsuario = emailParam;
+                state.nombreUsuario = citaEncontrada.nombre_consultante || citaEncontrada.cliente_nombre || emailParam.split('@')[0] || 'Consultante';
+
+                document.getElementById('btn-volver-portal').href = 'portal-consultante.html';
+                document.getElementById('badge-rol-header').textContent = 'Sala del Consultante · Serena Mente';
+                document.getElementById('pruebas-vista-consultante').classList.remove('hidden');
+                document.getElementById('panel-registro-profesional')?.classList.add('hidden');
+            }
+
+            const nombreConsultante = state.cita.nombre_consultante || state.cita.cliente_nombre || state.cita.cliente_email || state.emailConsultante || 'Consultante';
+            const nombreProfesional = state.cita.psicologo_nombre || (state.rol === 'psicologo' ? state.nombreUsuario : 'Profesional asignado');
+            state.nombreConsultanteSala = nombreConsultante;
+            state.nombreProfesionalSala = nombreProfesional;
+
+            document.getElementById('badge-codigo-header').textContent = state.codigoCaso;
+            document.getElementById('info-codigo').textContent = state.codigoCaso;
+            document.getElementById('info-consultante').textContent = nombreConsultante;
+            document.getElementById('info-profesional').textContent = nombreProfesional;
+            document.getElementById('info-horario').textContent = `${state.cita.fecha_sesion || 'Hoy'} ${state.cita.hora_sesion ? '· ' + state.cita.hora_sesion : ''}`;
+
+            if (state.rol === 'psicologo') {
+                const regPrevio = state.cita?.registro_sesion || {};
+                const areaGuardada = regPrevio.area_registro || determinarEstructuraProfesional(state.cita, nombreProfesional);
+                aplicarEstructuraProfesional(areaGuardada, state.cita, regPrevio.campos_registro || {});
+            }
+
+            document.getElementById('sala-loading').classList.add('hidden');
+            document.getElementById('sala-workspace').classList.remove('hidden');
+            document.getElementById('btn-toggle-mic').classList.remove('hidden');
+            document.getElementById('btn-toggle-cam').classList.remove('hidden');
+
+            await cargarInstrumentosPersonalizados();
+            iniciarVideollamadaVdoNinja();
+            await cargarMensajesSala();
+            suscribirTiempoRealMensajes();
+
+            if (state.pollInterval) clearInterval(state.pollInterval);
+            state.pollInterval = setInterval(cargarMensajesSala, 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', inicializarSala);
     </script>
 </body>
 </html>

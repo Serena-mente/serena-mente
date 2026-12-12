@@ -222,6 +222,72 @@
             return normalizeRateCop(psi?.rateCop, DEFAULT_RATE_COP);
         }
 
+        function normalizeTimeToMinutes(rawTime) {
+            if (!rawTime) return null;
+            const s = String(rawTime).trim();
+
+            const match24 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+            if (match24) {
+                const h = Number(match24[1]);
+                const m = Number(match24[2]);
+                if (h >= 0 && h <= 23 && m >= 0 && m <= 59) return h * 60 + m;
+            }
+
+            const match12 = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM|A\.M\.|P\.M\.)$/i);
+            if (match12) {
+                let h = Number(match12[1]);
+                const m = match12[2] ? Number(match12[2]) : 0;
+                const mer = match12[3].toUpperCase();
+                if (h < 1 || h > 12 || m < 0 || m > 59) return null;
+                if (mer.startsWith('P') && h !== 12) h += 12;
+                if (mer.startsWith('A') && h === 12) h = 0;
+                return h * 60 + m;
+            }
+
+            return null;
+        }
+
+        function getDayOfWeekFromIsoDate(isoDate) {
+            const parts = String(isoDate || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+            const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            return Number.isNaN(dt.getTime()) ? null : dt.getDay();
+        }
+
+        async function getPsychologistDbIds(psi, psiId) {
+            const proUuid = psi?.proUuid || FALLBACK_PRO_UUIDS[psiId] || null;
+            const email = String(psi?.email || '').trim().toLowerCase();
+            const psicologoTableIds = new Set();
+
+            if (psi?.id !== undefined && psi?.id !== null && typeof psi.id === 'number') {
+                psicologoTableIds.add(psi.id);
+            }
+
+            try {
+                const { data: psiRows } = await supabaseClient
+                    .from('psicologos')
+                    .select('id, perfil_id, email');
+
+                if (Array.isArray(psiRows)) {
+                    psiRows.forEach((row) => {
+                        const samePerfil = proUuid && String(row.perfil_id || '').toLowerCase() === String(proUuid).toLowerCase();
+                        const sameEmail = email && String(row.email || '').trim().toLowerCase() === email;
+                        const sameId = psi?.id !== undefined && String(row.id) === String(psi.id);
+                        if (samePerfil || sameEmail || sameId) {
+                            if (row.id !== undefined && row.id !== null) {
+                                psicologoTableIds.add(row.id);
+                            }
+                        }
+                    });
+                }
+            } catch (_) {}
+
+            return {
+                proUuid,
+                psicologoTableIds: Array.from(psicologoTableIds)
+            };
+        }
+
         function updateHeaderBaseRate() {
             const baseRateEl = document.getElementById('header-base-rate');
             if (!baseRateEl) return;
@@ -859,7 +925,7 @@
             if (!dateInput || !statusEl || !selectEl) return;
 
             const chosenDate = dateInput.value;
-            const proUuid = psi?.proUuid || FALLBACK_PRO_UUIDS[psiId] || null;
+            const bookedMinutes = new Set();
             bookedSlotsForModal = new Set();
 
             if (!chosenDate) {
@@ -869,6 +935,10 @@
 
             statusEl.textContent = 'Verificando...';
 
+            const { proUuid, psicologoTableIds } = await getPsychologistDbIds(psi, psiId);
+            const targetDayOfWeek = getDayOfWeekFromIsoDate(chosenDate);
+
+            // 1. Horarios ocupados puntuales en la fecha elegida (RPC)
             if (proUuid) {
                 const { data, error } = await supabaseClient.rpc('obtener_horarios_ocupados', {
                     p_psicologo_id: proUuid,
@@ -876,10 +946,46 @@
                 });
                 if (!error && Array.isArray(data)) {
                     data.forEach(row => {
-                        if (row?.hora_sesion) bookedSlotsForModal.add(row.hora_sesion.trim());
+                        const mins = normalizeTimeToMinutes(row?.hora_sesion);
+                        if (mins !== null) bookedMinutes.add(mins);
                     });
                 }
             }
+
+            // 2. Horarios recurrentes bloqueados/asignados en disponibilidad_psicologos
+            if (targetDayOfWeek !== null && psicologoTableIds.length > 0) {
+                const { data: recData, error: recError } = await supabaseClient
+                    .from('disponibilidad_psicologos')
+                    .select('psicologo_id, dia_semana, hora_inicio, hora_fin, activo')
+                    .in('psicologo_id', psicologoTableIds)
+                    .eq('dia_semana', targetDayOfWeek)
+                    .eq('activo', true);
+
+                if (!recError && Array.isArray(recData)) {
+                    recData.forEach(row => {
+                        const startMins = normalizeTimeToMinutes(row?.hora_inicio);
+                        const endMins = normalizeTimeToMinutes(row?.hora_fin);
+                        if (startMins !== null) {
+                            if (endMins !== null && endMins > startMins) {
+                                for (let m = startMins; m < endMins; m += 30) {
+                                    bookedMinutes.add(m);
+                                }
+                                bookedMinutes.add(startMins);
+                            } else {
+                                bookedMinutes.add(startMins);
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Mapear minutos bloqueados a los slots visibles de AGENDA_SLOTS
+            AGENDA_SLOTS.forEach(slot => {
+                const slotMins = normalizeTimeToMinutes(slot);
+                if (slotMins !== null && bookedMinutes.has(slotMins)) {
+                    bookedSlotsForModal.add(slot);
+                }
+            });
 
             Array.from(selectEl.options).forEach(opt => {
                 opt.disabled = bookedSlotsForModal.has(opt.value);

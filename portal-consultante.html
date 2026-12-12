@@ -1,124 +1,206 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal del Consultante | Serena Mente</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Portal del Consultante — Serena Mente</title>
+    <link rel="icon" type="image/png" href="assets/imagotipo.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        serena: {
+                            50: '#F4F9F7',
+                            100: '#E3F3EE',
+                            500: '#009A84',
+                            600: '#009A84',
+                            700: '#00838F',
+                            800: '#00838F',
+                            900: '#0B2442',
+                            light: '#E3F3EE',
+                            blue: '#00838F',
+                            darkblue: '#0B2442',
+                            navy: '#0B2442',
+                            teal: '#00838F',
+                            mint: '#009A84',
+                            calm: '#E3F3EE',
+                            harmony: '#F4F9F7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F4F9F7;
+            color: #0B2442;
+        }
+        .firma-canvas {
+            touch-action: none;
+        }
+        .brand-btn-primary {
+            background: linear-gradient(135deg, #00838F 0%, #009A84 100%);
+            color: #ffffff;
+        }
+        .brand-btn-primary:hover {
+            background: linear-gradient(135deg, #0B2442 0%, #00838F 100%);
+        }
+    </style>
 </head>
-<body class="bg-[#F4F9F7] text-[#0B2442] min-h-screen antialiased">
-    <main class="max-w-2xl mx-auto px-4 py-8 space-y-6">
-        <!-- Buscador de cita / consultante -->
-        <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Portal del Consultante</p>
-                    <h1 class="text-xl font-extrabold text-[#0B2442]">Consultar sesión</h1>
-                </div>
+<body class="bg-[#F4F9F7] text-[#0B2442] antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E3F3EE] shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="flex items-center space-x-2.5 focus:outline-none" aria-label="Serena Mente">
+                    <img src="assets/imagotipo.png" alt="Serena Mente"
+                        onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');"
+                        class="h-9 w-auto object-contain">
+                    <span id="header-logo-fallback" class="hidden flex items-center gap-2">
+                        <img src="assets/isotipo.png" alt="Isotipo Serena Mente" class="h-8 w-8 object-contain" onerror="this.style.display='none'">
+                    </span>
+                </a>
+                <span class="text-xs font-semibold bg-[#E3F3EE] text-[#009A84] border border-[#009A84]/25 px-2.5 py-1 rounded-full">
+                    Portal del Consultante
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
                 <button
                     id="btn-nueva-busqueda"
                     type="button"
                     onclick="limpiarBusqueda()"
-                    class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#00838F] border border-[#E3F3EE] transition"
+                    class="hidden text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-xl bg-[#F4F9F7] hover:bg-[#E3F3EE] text-[#00838F] border border-[#E3F3EE] transition"
                 >
                     Buscar otra cita
                 </button>
+                <a href="index.html" class="text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] px-3.5 py-1.5 rounded-xl border border-[#E3F3EE] bg-white transition">
+                    Volver a Inicio
+                </a>
             </div>
-
-            <form id="form-buscar-cita" onsubmit="manejarBusquedaCita(event)" class="space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="input-correo" class="block text-xs font-bold text-[#0B2442] mb-1">
-                            Correo del consultante *
-                        </label>
-                        <input
-                            type="email"
-                            id="input-correo"
-                            required
-                            placeholder="correo@ejemplo.com"
-                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl px-3.5 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
-                        >
-                    </div>
-                    <div>
-                        <label for="input-codigo" class="block text-xs font-bold text-[#0B2442] mb-1">
-                            Código de referencia / HC *
-                        </label>
-                        <input
-                            type="text"
-                            id="input-codigo"
-                            required
-                            placeholder="Ej: HC-2026-2592"
-                            class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl px-3.5 py-2.5 text-sm text-[#0B2442] uppercase focus:outline-none focus:bg-white focus:border-[#00838F]"
-                        >
-                    </div>
-                </div>
-
-                <button
-                    type="submit"
-                    id="btn-buscar-cita"
-                    class="w-full py-2.5 px-5 rounded-2xl font-bold text-white text-sm transition shadow-sm"
-                    style="background: linear-gradient(135deg, #00838F 0%, #009A84 100%);"
-                >
-                    Buscar sesión
-                </button>
-            </form>
-
-            <p id="busqueda-estado" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5"></p>
         </div>
+    </header>
 
-        <!-- Tarjeta de acceso a la sesión encontrada -->
-        <div id="tarjeta-sesion" class="hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
+    <!-- Main Content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+
+        <!-- Intro & Access Form -->
+        <section class="bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="flex items-center gap-3">
+                <img src="assets/isotipo.png" alt="Isotipo Serena Mente" class="w-11 h-11 object-contain shrink-0" onerror="this.style.display='none'">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Acceso a tu sesión</p>
-                    <h2 id="ref-title" class="text-xl font-extrabold text-[#0B2442]">Referencia: --</h2>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2442]">
+                        Tu espacio de consulta
+                    </h1>
                 </div>
-                <span id="pago-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#F4F9F7] border border-[#E3F3EE] text-[#0B2442]">
-                    Estado de pago: Consultando...
-                </span>
             </div>
 
-            <div id="cita-detalles" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm">
-                <p><strong>Consultante:</strong> <span id="cita-consultante">--</span></p>
-                <p><strong>Psicólogo/a:</strong> <span id="psi-nombre">Psi. Alexander Sarmiento</span></p>
-                <p><strong>Correo profesional:</strong> <span id="psi-correo">psicoalexandersarmiento@gmail.com</span></p>
-                <p><strong>Modalidad / Tipo:</strong> <span id="cita-modalidad">--</span></p>
-                <p><strong>Fecha y hora:</strong> <span id="cita-fecha-hora">--</span></p>
-            </div>
+            <p class="text-sm text-[#0B2442]/75 leading-relaxed">
+                Ingresa el correo con el que agendaste y la clave o código de tu cita para revisar los detalles de tu sesión, firmar tu consentimiento informado y acceder a tu consulta en la plataforma.
+            </p>
 
-            <button
-                id="btn-entrar-sesion"
-                type="button"
-                onclick="irASesion()"
-                class="w-full py-3 px-5 rounded-2xl font-bold text-white text-sm transition shadow-sm"
-                style="background: linear-gradient(135deg, #00838F 0%, #009A84 100%);"
-            >
-                Entrar a mi consulta
-            </button>
-            <p class="text-xs text-[#009A84] font-medium">Tu sala de consulta ya está disponible para ingresar.</p>
-        </div>
+            <form id="form-buscar-cita" onsubmit="consultarCita(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div>
+                    <label for="consultante-email" class="block text-xs font-semibold text-[#0B2442] uppercase mb-1">
+                        Correo electrónico registrado *
+                    </label>
+                    <input
+                        type="email"
+                        id="consultante-email"
+                        required
+                        placeholder="tu.correo@ejemplo.com"
+                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-2.5 text-sm text-[#0B2442] focus:outline-none focus:bg-white focus:border-[#00838F]"
+                    >
+                </div>
+                <div>
+                    <label for="consultante-codigo" class="block text-xs font-semibold text-[#0B2442] uppercase mb-1">
+                        Clave o código de tu cita *
+                    </label>
+                    <input
+                        type="text"
+                        id="consultante-codigo"
+                        required
+                        placeholder="Ej. HC-2026-2592"
+                        class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-2.5 text-sm text-[#0B2442] uppercase focus:outline-none focus:bg-white focus:border-[#00838F]"
+                    >
+                </div>
+                <div class="sm:col-span-2 pt-1">
+                    <button
+                        type="submit"
+                        id="btn-consultar-cita"
+                        class="w-full sm:w-auto brand-btn-primary text-white font-semibold px-7 py-3 rounded-xl text-sm shadow-sm transition"
+                    >
+                        Ver mi sesión
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Session Result Container -->
+        <section id="sesion-resultado" class="hidden space-y-4">
+            <div id="sesion-contenido"></div>
+        </section>
+
     </main>
+
+    <!-- Footer centrado y limpio -->
+    <footer class="bg-white border-t border-[#E3F3EE] py-6 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center gap-3 text-xs text-[#0B2442]/70 text-center">
+            <a href="index.html" class="inline-flex items-center justify-center shrink-0" aria-label="Serena Mente">
+                <img src="assets/imagotipo.png" alt="Serena Mente"
+                    onerror="this.style.display='none'; document.getElementById('footer-iso-fallback').classList.remove('hidden');"
+                    class="h-8 w-auto object-contain mx-auto">
+                <img id="footer-iso-fallback" src="assets/isotipo.png" alt="Isotipo Serena Mente"
+                    class="hidden h-7 w-auto object-contain mx-auto" onerror="this.style.display='none'">
+            </a>
+            <nav aria-label="Enlaces institucionales" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                <a href="quienes-somos.html" class="hover:text-[#009A84] transition">Quiénes Somos</a>
+                <a href="conoce-nuestro-equipo.html" class="hover:text-[#009A84] transition">Conoce Nuestro Equipo</a>
+                <a href="faq.html" class="hover:text-[#009A84] transition">Preguntas Frecuentes</a>
+                <a href="contacto.html" class="hover:text-[#009A84] transition">Contacto</a>
+                <a href="legal.html" class="text-[#009A84] hover:underline font-semibold">Términos y Condiciones</a>
+            </nav>
+        </div>
+    </footer>
 
     <script>
         const SUPABASE_URL = 'https://wrtqrefgcbaywmufgvia.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHFyZWZnY2JheXdtdWZndmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTMxNzQsImV4cCI6MjExMDYyOTE3NH0.x_1ZQhRVhas0x1zB8o072_HGjNzmc7O-6Ro7jsc00-c';
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx99j2dNkuSaKoqLNQTf7-Jpbv9sYBPYL_wq89yWh9O1JyxLF2ZBIePYGsMxJRzBLVX/exec';
+        const COORDINACION_EMAIL = 'serenelyserenamente@gmail.com';
+        const BRAND_LOGO_URL = new URL('assets/imagotipo.png', window.location.href).href;
+
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const signaturePads = {};
+        window.citasCargadas = {};
+        let ventanaSesionInterval = null;
 
-        let citaSeleccionada = null;
-        let codigoActualSeleccionado = '';
-        let correoActualSeleccionado = '';
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
-        function mostrarEstadoBusqueda(mensaje) {
-            const el = document.getElementById('busqueda-estado');
-            if (!el) return;
-            if (!mensaje) {
-                el.textContent = '';
-                el.classList.add('hidden');
-                return;
+        function isSafeUrl(url) {
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'https:';
+            } catch {
+                return false;
             }
-            el.textContent = mensaje;
-            el.classList.remove('hidden');
         }
 
         function getParamsFromUrl() {
@@ -128,118 +210,1300 @@
             return { ref, email };
         }
 
-        function buildSessionUrl(refCode, email, historiaId = '') {
-            const url = new URL('sesion.html', window.location.href);
-            if (refCode) {
-                url.searchParams.set('ref', refCode);
-                url.searchParams.set('codigo_caso', refCode);
-            }
-            if (email) {
-                url.searchParams.set('email', email);
-            }
-            if (historiaId) {
-                url.searchParams.set('historia_id', String(historiaId));
-            }
-            return url.toString();
-        }
-
-        function irASesion() {
-            const refCode = (codigoActualSeleccionado || document.getElementById('input-codigo')?.value || '').trim().toUpperCase();
-            const email = (correoActualSeleccionado || document.getElementById('input-correo')?.value || '').trim().toLowerCase();
-            const historiaId = citaSeleccionada?.id || '';
-            if (!refCode) return;
-            window.location.href = buildSessionUrl(refCode, email, historiaId);
-        }
-
         function limpiarBusqueda() {
-            citaSeleccionada = null;
-            codigoActualSeleccionado = '';
-            correoActualSeleccionado = '';
-            document.getElementById('input-correo').value = '';
-            document.getElementById('input-codigo').value = '';
-            document.getElementById('tarjeta-sesion').classList.add('hidden');
+            window.citasCargadas = {};
+            document.getElementById('consultante-email').value = '';
+            document.getElementById('consultante-codigo').value = '';
+            document.getElementById('sesion-contenido').innerHTML = '';
+            document.getElementById('sesion-resultado').classList.add('hidden');
             document.getElementById('btn-nueva-busqueda').classList.add('hidden');
-            mostrarEstadoBusqueda('');
 
             const urlSinParams = new URL(window.location.href);
             urlSinParams.search = '';
             window.history.replaceState({}, '', urlSinParams.toString());
-            document.getElementById('input-correo').focus();
+            document.getElementById('consultante-email').focus();
         }
 
-        function pintarCitaEncontrada(data, codigoLimpio, correoLimpio) {
-            citaSeleccionada = data;
-            codigoActualSeleccionado = (data.codigo_caso || codigoLimpio).toUpperCase();
-            correoActualSeleccionado = correoLimpio || (data.cliente_email || data.correo || '').trim().toLowerCase();
+        function parsearFechaHoraCita(fechaStr, horaStr) {
+            if (!fechaStr) return null;
+            const fechaMatch = String(fechaStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!fechaMatch) return null;
 
-            document.getElementById('ref-title').textContent = `Referencia: ${codigoActualSeleccionado}`;
-            document.getElementById('cita-consultante').textContent =
-                data.nombre_consultante || data.cliente_nombre || correoActualSeleccionado || 'Consultante';
-            document.getElementById('pago-badge').textContent = `Estado de pago: ${data.estado_pago || 'Pendiente'}`;
-            document.getElementById('cita-modalidad').textContent = data.tipo_caso
-                ? String(data.tipo_caso).replace(/^Orientación\s+/i, '').toLowerCase()
-                : 'individual';
-            document.getElementById('cita-fecha-hora').textContent =
-                `${data.fecha_sesion || ''} ${data.hora_sesion ? '· ' + data.hora_sesion : ''}`.trim() || 'Por confirmar';
+            const year = parseInt(fechaMatch[1], 10);
+            const month = parseInt(fechaMatch[2], 10) - 1;
+            const day = parseInt(fechaMatch[3], 10);
 
-            document.getElementById('tarjeta-sesion').classList.remove('hidden');
-            document.getElementById('btn-nueva-busqueda').classList.remove('hidden');
+            let hours = 9;
+            let minutes = 0;
+
+            if (horaStr) {
+                const rawHora = String(horaStr).trim();
+                const ampmMatch = rawHora.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
+                const h24Match = rawHora.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+
+                if (ampmMatch) {
+                    hours = parseInt(ampmMatch[1], 10);
+                    minutes = ampmMatch[2] ? parseInt(ampmMatch[2], 10) : 0;
+                    const meridiano = ampmMatch[3].toUpperCase();
+                    if (meridiano === 'PM' && hours < 12) hours += 12;
+                    if (meridiano === 'AM' && hours === 12) hours = 0;
+                } else if (h24Match) {
+                    hours = parseInt(h24Match[1], 10);
+                    minutes = parseInt(h24Match[2], 10);
+                }
+            }
+
+            const dt = new Date(year, month, day, hours, minutes, 0, 0);
+            return Number.isNaN(dt.getTime()) ? null : dt;
         }
 
-        async function cargarCitaPorCorreoYCodigo(emailInput, refCode) {
-            const correoLimpio = String(emailInput || '').trim().toLowerCase();
-            const codigoLimpio = String(refCode || '').trim().toUpperCase();
-            if (!correoLimpio || !codigoLimpio) return;
+        function evaluarVentanaSesion(item, ahora = new Date()) {
+            const inicioCita = parsearFechaHoraCita(item?.fecha_sesion, item?.hora_sesion);
+            if (!inicioCita) {
+                return {
+                    habilitado: true,
+                    estado: 'sin_hora',
+                    mensaje: 'El botón se habilita 5 minutos antes de la hora programada.'
+                };
+            }
 
-            mostrarEstadoBusqueda('');
+            const apertura = new Date(inicioCita.getTime() - 5 * 60 * 1000);
+            const cierre = new Date(inicioCita.getTime() + 75 * 60 * 1000);
 
-            const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('consultar_cita_consultante', {
-                p_email: correoLimpio,
-                p_codigo_caso: codigoLimpio
+            if (ahora >= apertura && ahora <= cierre) {
+                return {
+                    habilitado: true,
+                    estado: 'abierta',
+                    mensaje: 'Tu sala de consulta ya está disponible para ingresar.'
+                };
+            }
+
+            if (ahora < apertura) {
+                const minutosRestantes = Math.max(1, Math.ceil((apertura.getTime() - ahora.getTime()) / 60000));
+                const horaAperturaStr = apertura.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+                return {
+                    habilitado: false,
+                    estado: 'pendiente',
+                    mensaje: `Disponible 5 minutos antes de tu cita (se habilita a las ${horaAperturaStr}, en ~${minutosRestantes} min).`
+                };
+            }
+
+            return {
+                habilitado: false,
+                estado: 'finalizada',
+                mensaje: 'La ventana de acceso para este horario ya finalizó. Si necesitas reprogramar, contacta a coordinación.'
+            };
+        }
+
+        function buildSesionUrl(item, codigoFallback, emailFallback) {
+            const url = new URL('sesion.html', window.location.href);
+            url.searchParams.set('historia_id', String(item.id));
+            const cod = (item.codigo_caso || codigoFallback || '').trim().toUpperCase();
+            const mail = (item.cliente_email || emailFallback || '').trim().toLowerCase();
+            if (cod) {
+                url.searchParams.set('ref', cod);
+                url.searchParams.set('codigo_caso', cod);
+            }
+            if (mail) url.searchParams.set('email', mail);
+            return url.toString();
+        }
+
+        function renderBloqueAccesoSesion(item, codigoFallback, emailFallback) {
+            const safeId = escapeHtml(item.id);
+            const info = evaluarVentanaSesion(item);
+            const sesionUrl = escapeHtml(buildSesionUrl(item, codigoFallback, emailFallback));
+
+            if (info.habilitado) {
+                return `
+                    <a
+                        id="btn-entrar-sesion-${safeId}"
+                        href="${sesionUrl}"
+                        class="inline-flex items-center justify-center w-full sm:w-auto brand-btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm shadow-sm transition"
+                    >
+                        Entrar a mi consulta
+                    </a>
+                    <p id="estado-ventana-sesion-${safeId}" class="text-xs text-[#009A84] font-medium">${escapeHtml(info.mensaje)}</p>
+                `;
+            }
+
+            return `
+                <button
+                    type="button"
+                    id="btn-entrar-sesion-${safeId}"
+                    disabled
+                    class="inline-flex items-center justify-center w-full sm:w-auto bg-[#E3F3EE] text-[#0B2442]/50 border border-[#009A84]/20 font-semibold px-6 py-3 rounded-xl text-sm cursor-not-allowed transition"
+                >
+                    Entrar a mi consulta (habilitado -5 min)
+                </button>
+                <p id="estado-ventana-sesion-${safeId}" class="text-xs text-[#0B2442]/70">${escapeHtml(info.mensaje)}</p>
+            `;
+        }
+
+        function refrescarBotonesSesion() {
+            const entries = Object.values(window.citasCargadas || {});
+            entries.forEach((item) => {
+                const container = document.getElementById(`acceso-sesion-box-${item.id}`);
+                if (container) {
+                    container.innerHTML = renderBloqueAccesoSesion(
+                        item,
+                        item.codigo_caso || '',
+                        item.cliente_email || ''
+                    );
+                }
+            });
+        }
+
+        function iniciarMonitorVentanaSesion() {
+            if (ventanaSesionInterval) {
+                clearInterval(ventanaSesionInterval);
+            }
+            ventanaSesionInterval = setInterval(refrescarBotonesSesion, 30000);
+        }
+
+        function calcularEdadDesdeFecha(fechaStr) {
+            if (!fechaStr) return null;
+            const fecha = new Date(`${fechaStr}T00:00:00`);
+            if (Number.isNaN(fecha.getTime())) return null;
+            const hoy = new Date();
+            let edad = hoy.getFullYear() - fecha.getFullYear();
+            const mesDiff = hoy.getMonth() - fecha.getMonth();
+            if (mesDiff < 0 || (mesDiff === 0 && hoy.getDate() < fecha.getDate())) {
+                edad--;
+            }
+            return edad >= 0 ? edad : null;
+        }
+
+        function evaluarMinoridad(recordId) {
+            const fechaInput = document.getElementById(`ci-fnac-${recordId}`);
+            const edadInput = document.getElementById(`ci-edad-${recordId}`);
+            const tipoDocSelect = document.getElementById(`ci-tipo-doc-${recordId}`);
+            const menorBox = document.getElementById(`bloque-menores-${recordId}`);
+            const badgeMenor = document.getElementById(`badge-menor-${recordId}`);
+
+            let edad = null;
+            if (fechaInput?.value) {
+                edad = calcularEdadDesdeFecha(fechaInput.value);
+                if (edad !== null && edadInput) {
+                    edadInput.value = String(edad);
+                }
+            } else if (edadInput?.value !== '') {
+                const parsedEdad = parseInt(edadInput.value, 10);
+                if (!Number.isNaN(parsedEdad) && parsedEdad >= 0) {
+                    edad = parsedEdad;
+                }
+            }
+
+            const docMenor = ['TI', 'RC'].includes(tipoDocSelect?.value || '');
+            const esMenor = (edad !== null && edad < 18) || (edad === null && docMenor);
+
+            if (menorBox) {
+                menorBox.classList.toggle('hidden', !esMenor);
+            }
+            if (badgeMenor) {
+                badgeMenor.classList.toggle('hidden', !esMenor);
+            }
+            if (esMenor) {
+                initSignaturePad(`acudiente-${recordId}`);
+                initSignaturePad(`menor-${recordId}`);
+            }
+        }
+
+        function toggleConsentimientoPanel(recordId, forceOpen = null) {
+            const citaActual = window.citasCargadas?.[String(recordId)];
+            if (citaActual?.consentimiento_aceptado) return;
+
+            const panel = document.getElementById(`consent-panel-${recordId}`);
+            const btnText = document.getElementById(`consent-toggle-label-${recordId}`);
+            if (!panel) return;
+
+            const shouldOpen = forceOpen !== null ? forceOpen : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldOpen);
+            if (btnText) {
+                btnText.textContent = shouldOpen
+                    ? 'Ocultar consentimiento informado'
+                    : 'Desplegar y firmar consentimiento informado';
+            }
+            if (shouldOpen) {
+                initSignaturePad(recordId);
+                evaluarMinoridad(recordId);
+            }
+        }
+
+        function bloquearConsentimientoYaEnviado(recordId) {
+            const citaActual = window.citasCargadas?.[String(recordId)];
+            if (citaActual) {
+                citaActual.consentimiento_aceptado = true;
+            }
+
+            const formBox = document.getElementById(`consent-form-box-${recordId}`);
+            const completedBox = document.getElementById(`consent-completed-box-${recordId}`);
+            if (formBox) {
+                formBox.classList.add('hidden');
+            }
+            if (completedBox) {
+                completedBox.classList.remove('hidden');
+            }
+        }
+
+        function initSignaturePad(padKey) {
+            const canvas = document.getElementById(`firma-canvas-${padKey}`);
+            if (!canvas) return;
+
+            if (signaturePads[padKey]?.initialized) {
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            const width = Math.max(rect.width || 480, 260);
+            const height = 150;
+
+            canvas.width = width * ratio;
+            canvas.height = height * ratio;
+            ctx.scale(ratio, ratio);
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0B2442';
+
+            let drawing = false;
+            let hasDrawn = false;
+
+            function getPoint(e) {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - r.left,
+                    y: clientY - r.top
+                };
+            }
+
+            function startDraw(e) {
+                e.preventDefault();
+                drawing = true;
+                const pt = getPoint(e);
+                ctx.beginPath();
+                ctx.moveTo(pt.x, pt.y);
+            }
+
+            function draw(e) {
+                if (!drawing) return;
+                e.preventDefault();
+                const pt = getPoint(e);
+                ctx.lineTo(pt.x, pt.y);
+                ctx.stroke();
+                hasDrawn = true;
+            }
+
+            function stopDraw() {
+                if (!drawing) return;
+                drawing = false;
+                ctx.closePath();
+            }
+
+            canvas.addEventListener('pointerdown', startDraw);
+            canvas.addEventListener('pointermove', draw);
+            window.addEventListener('pointerup', stopDraw);
+
+            signaturePads[padKey] = {
+                initialized: true,
+                canvas,
+                ctx,
+                width,
+                height,
+                isEmpty: () => !hasDrawn,
+                clear: () => {
+                    ctx.save();
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+                    hasDrawn = false;
+                },
+                toDataUrl: () => canvas.toDataURL('image/png')
+            };
+        }
+
+        function limpiarFirma(padKey) {
+            initSignaturePad(padKey);
+            signaturePads[padKey]?.clear();
+        }
+
+        function obtenerTextoIntegroConsentimiento(recordId, codigoCaso, email) {
+            const docEl = document.getElementById(`ci-documento-integro-${recordId}`);
+            if (!docEl) {
+                return `Referencia de cita: ${codigoCaso}\nCorreo registrado: ${email}\nFecha y hora de firma: ${new Date().toLocaleString('es-CO')}`;
+            }
+
+            const clone = docEl.cloneNode(true);
+            const inputs = clone.querySelectorAll('input, select, textarea');
+            inputs.forEach((el) => {
+                const liveEl = document.getElementById(el.id);
+                const val = liveEl ? liveEl.value : el.value;
+                const span = document.createElement('span');
+                span.textContent = val ? ` [${val}] ` : ' [No diligenciado] ';
+                el.replaceWith(span);
             });
 
-            if (!rpcErr && Array.isArray(rpcData) && rpcData.length > 0) {
-                pintarCitaEncontrada(rpcData[0], codigoLimpio, correoLimpio);
-                return;
-            }
+            const baseText = clone.innerText
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
 
-            const { data, error } = await supabaseClient
-                .from('historias_clinicas')
-                .select('id, codigo_caso, nombre_consultante, tipo_caso, fecha_sesion, hora_sesion, estado_pago')
-                .ilike('codigo_caso', codigoLimpio)
-                .maybeSingle();
-
-            if (error) {
-                mostrarEstadoBusqueda(`No se pudo consultar la cita (${error.message}).`);
-                return;
-            }
-
-            if (!data) {
-                document.getElementById('tarjeta-sesion').classList.add('hidden');
-                mostrarEstadoBusqueda(`No se encontró ninguna cita para el correo "${correoLimpio}" y código "${codigoLimpio}". Verifica ambos datos.`);
-                return;
-            }
-
-            pintarCitaEncontrada(data, codigoLimpio, correoLimpio);
+            return `${baseText}\n\nReferencia de cita: ${codigoCaso}\nCorreo registrado: ${email}\nFecha y hora de firma: ${new Date().toLocaleString('es-CO')}`;
         }
 
-        async function manejarBusquedaCita(event) {
-            event.preventDefault();
-            const correoInput = document.getElementById('input-correo')?.value || '';
-            const codigoInput = document.getElementById('input-codigo')?.value || '';
-            await cargarCitaPorCorreoYCodigo(correoInput, codigoInput);
+        async function loadLogoBase64() {
+            if (!isSafeUrl(BRAND_LOGO_URL)) return null;
+            try {
+                const resp = await fetch(BRAND_LOGO_URL);
+                if (!resp.ok) return null;
+                const blob = await resp.blob();
+                return await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(blob);
+                });
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function generarConsentimientoPdfBase64(payload) {
+            const jsPdfCtor = window.jspdf?.jsPDF;
+            if (!jsPdfCtor) return null;
+
+            const doc = new jsPdfCtor({ unit: 'pt', format: 'a4' });
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 42;
+            const contentWidth = pageWidth - margin * 2;
+            let y = 40;
+
+            function ensureSpace(needed) {
+                if (y + needed > pageHeight - 40) {
+                    doc.addPage();
+                    y = 42;
+                }
+            }
+
+            const logoDataUrl = await loadLogoBase64();
+            if (logoDataUrl) {
+                try {
+                    const imgFormat = logoDataUrl.includes('image/jpeg') ? 'JPEG' : 'PNG';
+                    doc.addImage(logoDataUrl, imgFormat, margin, y, 130, 34);
+                } catch (_) {
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(15);
+                    doc.setTextColor(11, 36, 66);
+                    doc.text('Serena Mente', margin, y + 20);
+                }
+            } else {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(15);
+                doc.setTextColor(11, 36, 66);
+                doc.text('Serena Mente', margin, y + 20);
+            }
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Ref: ${payload.codigoCaso || payload.appointment_reference || ''}`, pageWidth - margin, y + 14, { align: 'right' });
+            doc.text(`Fecha: ${new Date().toLocaleString('es-CO')}`, pageWidth - margin, y + 27, { align: 'right' });
+
+            y += 50;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(13);
+            doc.setTextColor(0, 154, 132);
+            doc.text('CONSENTIMIENTO INFORMADO FIRMADO', margin, y);
+
+            y += 16;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.setTextColor(71, 85, 105);
+            const subtitleLines = doc.splitTextToSize(
+                'Constancia de lectura, aceptación y firma en modalidad de atención psicológica virtual en Serena Mente.',
+                contentWidth
+            );
+            doc.text(subtitleLines, margin, y);
+            y += subtitleLines.length * 13 + 10;
+
+            const infoRows = [
+                ['Referencia de cita', payload.codigoCaso || payload.appointment_reference || 'N/A'],
+                ['Consultante', payload.patient_full_name || 'N/A'],
+                ['Documento', payload.patient_document || 'N/A'],
+                ['Correo consultante', payload.patient_email || 'N/A'],
+                ['Teléfono consultante', payload.patient_phone || 'No indicado'],
+                ['Edad / Fecha nacimiento', `${payload.patient_age || 'N/A'} años (${payload.patient_birthdate || 'N/A'})`],
+                ['Ciudad / Dirección', `${payload.patient_city || 'N/A'} · ${payload.patient_address || 'N/A'}`],
+                ['Contacto de emergencia', `${payload.emergency_contact_name || 'N/A'} (${payload.emergency_contact_relationship || 'N/A'}) · ${payload.emergency_contact_phone || 'N/A'}`],
+                ['Profesional asignado', payload.psychologistName || 'Profesional asignado'],
+                ['Menor de edad', payload.esMenor ? 'Sí' : 'No']
+            ];
+
+            if (payload.esMenor) {
+                infoRows.push(
+                    ['Acudiente / Representante', `${payload.guardianName || 'N/A'} · Doc: ${payload.guardianDoc || 'N/A'}`],
+                    ['Parentesco / Teléfono acudiente', `${payload.guardianRelationship || 'N/A'} · ${payload.guardianPhone || 'N/A'}`]
+                );
+            }
+
+            doc.setFillColor(244, 249, 247);
+            doc.setDrawColor(227, 243, 238);
+            const boxHeight = infoRows.length * 16 + 14;
+            ensureSpace(boxHeight + 12);
+            doc.roundedRect(margin, y, contentWidth, boxHeight, 6, 6, 'FD');
+
+            let rowY = y + 16;
+            infoRows.forEach(([label, val]) => {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.setTextColor(11, 36, 66);
+                doc.text(`${label}:`, margin + 12, rowY);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(51, 65, 85);
+                const valText = doc.splitTextToSize(String(val), contentWidth - 165)[0] || '';
+                doc.text(valText, margin + 152, rowY);
+                rowY += 16;
+            });
+
+            y += boxHeight + 18;
+
+            const fullText = String(payload.consent_document_html || '').trim();
+            if (fullText) {
+                ensureSpace(24);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(11, 36, 66);
+                doc.text('DOCUMENTO COMPLETO DEL CONSENTIMIENTO INFORMADO', margin, y);
+                y += 14;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.8);
+                doc.setTextColor(51, 65, 85);
+
+                const paragraphs = fullText.split('\n');
+                paragraphs.forEach((para) => {
+                    const trimmed = para.trim();
+                    if (!trimmed) {
+                        y += 6;
+                        return;
+                    }
+                    const lines = doc.splitTextToSize(trimmed, contentWidth);
+                    lines.forEach((line) => {
+                        ensureSpace(12);
+                        doc.text(line, margin, y);
+                        y += 11.5;
+                    });
+                    y += 3;
+                });
+                y += 10;
+            }
+
+            const signatures = [
+                { title: 'Firma en trazo del consultante', dataUrl: payload.signature_data_url },
+                ...(payload.esMenor && payload.guardianSignatureUrl
+                    ? [{ title: 'Firma en trazo del padre, madre o representante legal', dataUrl: payload.guardianSignatureUrl }]
+                    : []),
+                ...(payload.esMenor && payload.minorAssentSignatureUrl
+                    ? [{ title: 'Firma / asentimiento del niño, niña o adolescente', dataUrl: payload.minorAssentSignatureUrl }]
+                    : [])
+            ];
+
+            signatures.forEach((sig) => {
+                if (!sig.dataUrl) return;
+                ensureSpace(105);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(11, 36, 66);
+                doc.text(sig.title, margin, y);
+                y += 8;
+
+                doc.setDrawColor(227, 243, 238);
+                doc.setFillColor(255, 255, 255);
+                doc.roundedRect(margin, y, 220, 72, 6, 6, 'FD');
+                try {
+                    doc.addImage(sig.dataUrl, 'PNG', margin + 8, y + 6, 204, 60);
+                } catch (_) {}
+                y += 86;
+            });
+
+            const dataUri = doc.output('datauristring');
+            const base64 = dataUri.split(',')[1] || '';
+            const safeRef = String(payload.codigoCaso || 'CONSENTIMIENTO').replace(/[^a-zA-Z0-9_-]/g, '_');
+            return {
+                base64,
+                filename: `Consentimiento_Informado_${safeRef}.pdf`
+            };
+        }
+
+        function buildConsentEmailHtml(payload) {
+            const safeLogo = isSafeUrl(BRAND_LOGO_URL)
+                ? `<img src="${escapeHtml(BRAND_LOGO_URL)}" alt="Serena Mente" style="max-height: 44px; width: auto; display: block; border: 0;">`
+                : `<span style="font-size: 18px; font-weight: 800; color: #0B2442;">Serena Mente</span>`;
+
+            const rows = [
+                { label: 'Referencia de cita', value: payload.codigoCaso || payload.appointment_reference },
+                { label: 'Consultante', value: payload.patient_full_name },
+                { label: 'Documento', value: payload.patient_document },
+                { label: 'Correo consultante', value: payload.patient_email },
+                { label: 'Teléfono consultante', value: payload.patient_phone || 'No indicado' },
+                { label: 'Edad / Fecha nacimiento', value: `${payload.patient_age || 'N/A'} años (${payload.patient_birthdate || 'N/A'})` },
+                { label: 'Ciudad / Dirección', value: `${payload.patient_city || 'N/A'} · ${payload.patient_address || 'N/A'}` },
+                { label: 'Contacto de emergencia', value: `${payload.emergency_contact_name || 'N/A'} (${payload.emergency_contact_relationship || 'N/A'}) · ${payload.emergency_contact_phone || 'N/A'}` },
+                { label: 'Profesional asignado', value: payload.psychologistName || 'Profesional asignado' },
+                { label: 'Menor de edad', value: payload.esMenor ? 'Sí' : 'No' }
+            ];
+
+            if (payload.esMenor) {
+                rows.push(
+                    { label: 'Acudiente / Representante', value: `${payload.guardianName || 'N/A'} · Doc: ${payload.guardianDoc || 'N/A'}` },
+                    { label: 'Parentesco / Teléfono acudiente', value: `${payload.guardianRelationship || 'N/A'} · ${payload.guardianPhone || 'N/A'}` }
+                );
+            }
+
+            const rowsHtml = rows
+                .map((r) => `<p style="margin: 5px 0;"><strong>${escapeHtml(r.label)}:</strong> ${escapeHtml(r.value)}</p>`)
+                .join('');
+
+            const fullTextHtml = payload.consent_document_html
+                ? `<div style="margin-top: 16px; background-color: #ffffff; border: 1px solid #E3F3EE; border-radius: 12px; padding: 14px; font-size: 12px; color: #0B2442; white-space: pre-line;">${escapeHtml(payload.consent_document_html)}</div>`
+                : '';
+
+            return `
+                <div style="background-color: #F4F9F7; padding: 24px 12px; font-family: Arial, Helvetica, sans-serif; color: #0B2442;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="max-width: 640px; margin: 0 auto; background-color: #ffffff; border: 1px solid #E3F3EE; border-radius: 16px; overflow: hidden;">
+                        <tr>
+                            <td style="padding: 20px 24px; background-color: #F4F9F7; border-bottom: 1px solid #E3F3EE;">
+                                ${safeLogo}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 24px; line-height: 1.6; font-size: 14px;">
+                                <h2 style="margin: 0 0 6px 0; font-size: 18px; color: #009A84;">Consentimiento informado firmado</h2>
+                                <p style="margin: 0 0 16px 0; color: #475569; font-size: 13px;">Adjuntamos el documento completo en formato PDF con el consentimiento informado, los datos registrados y las firmas.</p>
+                                <div style="background-color: #F4F9F7; border: 1px solid #E3F3EE; border-radius: 12px; padding: 16px;">
+                                    ${rowsHtml}
+                                </div>
+                                ${fullTextHtml}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 14px 24px; background-color: #0B2442; color: #E3F3EE; font-size: 12px;">
+                                Serena Mente · Constancia completa de consentimiento informado en PDF
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function postToAppsScript({ toEmail, replyTo, subject, htmlBody, pdfBase64, pdfFilename }) {
+            if (!toEmail || !APPS_SCRIPT_URL) {
+                return { sent: false, reason: 'Destinatario o URL de Apps Script faltante' };
+            }
+
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify({
+                        modulo: 'consentimiento_informado',
+                        to_email: toEmail,
+                        reply_to: replyTo || '',
+                        subject: subject,
+                        html_body: htmlBody,
+                        pdf_base64: pdfBase64 || '',
+                        pdf_filename: pdfFilename || 'Consentimiento_Informado.pdf'
+                    })
+                });
+
+                const rawText = await response.text();
+                let parsed = {};
+                try {
+                    parsed = JSON.parse(rawText);
+                } catch (_) {
+                    parsed = {};
+                }
+
+                if (parsed && parsed.ok === false) {
+                    return { sent: false, reason: parsed.error || 'Error reportado por Apps Script' };
+                }
+
+                return { sent: true };
+            } catch (err) {
+                console.error('Error enviando a Google Apps Script:', err);
+                return { sent: false, reason: err?.message || 'Error de red' };
+            }
+        }
+
+        async function enviarConsentimientoPorCorreo(payload) {
+            const htmlBody = buildConsentEmailHtml(payload);
+            const subject = `Consentimiento informado firmado (${payload.codigoCaso}) — Serena Mente`;
+            const pdfDoc = await generarConsentimientoPdfBase64(payload);
+
+            const recipients = [
+                { to: payload.patient_email, replyTo: COORDINACION_EMAIL },
+                { to: COORDINACION_EMAIL, replyTo: payload.patient_email }
+            ];
+
+            const results = await Promise.all(
+                recipients.map((r) => postToAppsScript({
+                    toEmail: r.to,
+                    replyTo: r.replyTo,
+                    subject: subject,
+                    htmlBody: htmlBody,
+                    pdfBase64: pdfDoc?.base64 || '',
+                    pdfFilename: pdfDoc?.filename || `Consentimiento_Informado_${payload.codigoCaso}.pdf`
+                }))
+            );
+
+            return {
+                sent: results.every((res) => res.sent),
+                results
+            };
+        }
+
+        async function guardarConsentimientoFirmado(recordId, email, codigoCaso) {
+            const citaActual = window.citasCargadas?.[String(recordId)] || {};
+            const statusEl = document.getElementById(`consent-status-${recordId}`);
+            const saveBtn = document.getElementById(`btn-guardar-consentimiento-${recordId}`);
+
+            if (citaActual.consentimiento_aceptado) {
+                bloquearConsentimientoYaEnviado(recordId);
+                return;
+            }
+
+            const consentCheck = document.getElementById(`consent-check-${recordId}`);
+            const consentimiento = Boolean(consentCheck?.checked);
+
+            if (!consentimiento) {
+                toggleConsentimientoPanel(recordId, true);
+                statusEl.textContent = 'Marca la casilla de aceptación del consentimiento informado para continuar.';
+                statusEl.className = 'text-xs text-amber-700 font-medium';
+                return;
+            }
+
+            const patientFullName = (document.getElementById(`ci-nombre-${recordId}`)?.value || '').trim();
+            const docType = (document.getElementById(`ci-tipo-doc-${recordId}`)?.value || '').trim();
+            const docNumber = (document.getElementById(`ci-num-doc-${recordId}`)?.value || '').trim();
+            const patientDocument = docType && docNumber ? `${docType} ${docNumber}` : docNumber;
+            const patientBirthdate = (document.getElementById(`ci-fnac-${recordId}`)?.value || '').trim();
+            const patientAge = (document.getElementById(`ci-edad-${recordId}`)?.value || '').trim();
+            const patientPhone = (document.getElementById(`ci-tel-${recordId}`)?.value || '').trim();
+            const patientCity = (document.getElementById(`ci-ciudad-${recordId}`)?.value || '').trim();
+            const patientAddress = (document.getElementById(`ci-dir-${recordId}`)?.value || '').trim();
+            const emergencyName = (document.getElementById(`ci-emerg-nombre-${recordId}`)?.value || '').trim();
+            const emergencyRelationship = (document.getElementById(`ci-emerg-parentesco-${recordId}`)?.value || '').trim();
+            const emergencyPhone = (document.getElementById(`ci-emerg-tel-${recordId}`)?.value || '').trim();
+
+            const menorBox = document.getElementById(`bloque-menores-${recordId}`);
+            const esMenor = menorBox && !menorBox.classList.contains('hidden');
+            const guardianName = (document.getElementById(`ci-acudiente-nombre-${recordId}`)?.value || '').trim();
+            const guardianDoc = (document.getElementById(`ci-acudiente-doc-${recordId}`)?.value || '').trim();
+            const guardianRelationship = (document.getElementById(`ci-acudiente-parentesco-${recordId}`)?.value || '').trim();
+            const guardianPhone = (document.getElementById(`ci-acudiente-tel-${recordId}`)?.value || '').trim();
+
+            if (!patientFullName || !docType || !docNumber) {
+                toggleConsentimientoPanel(recordId, true);
+                statusEl.textContent = 'Completa el nombre completo, el tipo de documento y el número de documento.';
+                statusEl.className = 'text-xs text-amber-700 font-medium';
+                return;
+            }
+
+            if (esMenor && (!guardianName || !guardianDoc)) {
+                toggleConsentimientoPanel(recordId, true);
+                statusEl.textContent = 'Por tratarse de un menor de edad, completa los datos de la madre, padre o representante legal.';
+                statusEl.className = 'text-xs text-amber-700 font-medium';
+                return;
+            }
+
+            initSignaturePad(recordId);
+            const pad = signaturePads[recordId];
+            if (!pad || pad.isEmpty()) {
+                toggleConsentimientoPanel(recordId, true);
+                statusEl.textContent = 'Realiza tu firma en el espacio de trazo antes de guardar.';
+                statusEl.className = 'text-xs text-amber-700 font-medium';
+                return;
+            }
+
+            if (esMenor) {
+                initSignaturePad(`acudiente-${recordId}`);
+                const acudientePad = signaturePads[`acudiente-${recordId}`];
+                if (!acudientePad || acudientePad.isEmpty()) {
+                    toggleConsentimientoPanel(recordId, true);
+                    statusEl.textContent = 'Falta la firma en trazo del padre, madre o representante legal del menor.';
+                    statusEl.className = 'text-xs text-amber-700 font-medium';
+                    return;
+                }
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Enviando...';
+            }
+            statusEl.textContent = 'Guardando consentimiento informado y generando PDF...';
+            statusEl.className = 'text-xs text-[#0B2442]/65';
+
+            const signatureDataUrl = pad.toDataUrl();
+            const guardianSignatureUrl = esMenor ? signaturePads[`acudiente-${recordId}`]?.toDataUrl() : null;
+            const minorAssentSignatureUrl = esMenor && signaturePads[`menor-${recordId}`] && !signaturePads[`menor-${recordId}`].isEmpty()
+                ? signaturePads[`menor-${recordId}`].toDataUrl()
+                : null;
+
+            const consentPayload = {
+                appointment_reference: codigoCaso,
+                consent_version: 'v1.0-2026',
+                session_modality: citaActual.tipo_caso || 'Virtual',
+                patient_full_name: patientFullName,
+                patient_document: patientDocument,
+                patient_birthdate: patientBirthdate || null,
+                patient_age: patientAge || null,
+                patient_email: email,
+                patient_phone: patientPhone || null,
+                patient_city: patientCity || null,
+                patient_address: patientAddress || null,
+                emergency_contact_name: emergencyName || null,
+                emergency_contact_relationship: emergencyRelationship || null,
+                emergency_contact_phone: emergencyPhone || null,
+                psychologist_full_name: citaActual.psicologo_nombre || null,
+                psychologist_email: citaActual.psicologo_email || null,
+                is_minor: Boolean(esMenor),
+                guardian_name: esMenor ? (guardianName || null) : null,
+                guardian_document: esMenor ? (guardianDoc || null) : null,
+                guardian_relationship: esMenor ? (guardianRelationship || null) : null,
+                guardian_phone: esMenor ? (guardianPhone || null) : null,
+                guardian_signature_data_url: guardianSignatureUrl || null,
+                minor_assent_signature_data_url: minorAssentSignatureUrl || null,
+                consent_document_html: obtenerTextoIntegroConsentimiento(recordId, codigoCaso, email),
+                signature_data_url: signatureDataUrl,
+                signed_at: new Date().toISOString()
+            };
+
+            const { error: insertError } = await supabaseClient
+                .from('informed_consents')
+                .insert(consentPayload);
+
+            if (insertError) {
+                if (insertError.code === '23505') {
+                    await supabaseClient.rpc('actualizar_mensaje_consultante', {
+                        p_email: email,
+                        p_codigo_caso: codigoCaso,
+                        p_mensaje: '',
+                        p_consentimiento: true
+                    });
+                    bloquearConsentimientoYaEnviado(recordId);
+                    return;
+                }
+
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Guardar consentimiento informado';
+                }
+                statusEl.textContent = `No se pudo guardar el consentimiento (${insertError.message}).`;
+                statusEl.className = 'text-xs text-amber-700 font-medium';
+                return;
+            }
+
+            const { error: rpcError } = await supabaseClient.rpc('actualizar_mensaje_consultante', {
+                p_email: email,
+                p_codigo_caso: codigoCaso,
+                p_mensaje: '',
+                p_consentimiento: true
+            });
+
+            if (rpcError) {
+                console.warn('No se pudo actualizar bandera de cita:', rpcError.message);
+            }
+
+            const mailResult = await enviarConsentimientoPorCorreo({
+                ...consentPayload,
+                psychologistName: citaActual.psicologo_nombre || 'Profesional asignado',
+                psychologistEmail: citaActual.psicologo_email || '',
+                docType,
+                docNumber,
+                patientBirthdate,
+                patientAge,
+                patientAddress,
+                esMenor,
+                guardianName,
+                guardianDoc,
+                guardianRelationship,
+                guardianPhone,
+                guardianSignatureUrl,
+                minorAssentSignatureUrl,
+                codigoCaso
+            });
+
+            if (mailResult.sent) {
+                bloquearConsentimientoYaEnviado(recordId);
+            } else {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Guardar consentimiento informado';
+                }
+                statusEl.textContent = 'Consentimiento guardado, pero hubo un error de red al enviar el correo.';
+                statusEl.className = 'text-xs text-amber-700 font-medium';
+            }
+        }
+
+        async function consultarCita(e) {
+            if (e && typeof e.preventDefault === 'function') {
+                e.preventDefault();
+            }
+
+            const email = document.getElementById('consultante-email').value.trim().toLowerCase();
+            const codigoCaso = document.getElementById('consultante-codigo').value.trim().toUpperCase();
+            const resultSection = document.getElementById('sesion-resultado');
+            const contentEl = document.getElementById('sesion-contenido');
+            const btn = document.getElementById('btn-consultar-cita');
+
+            if (!email || !codigoCaso) return;
+
+            resultSection.classList.remove('hidden');
+            contentEl.innerHTML = `
+                <div class="bg-white rounded-3xl border border-[#E3F3EE] p-6 text-sm text-[#0B2442]/65 shadow-sm">
+                    Buscando los datos de tu sesión...
+                </div>
+            `;
+
+            btn.disabled = true;
+            btn.textContent = 'Consultando...';
+
+            const { data, error } = await supabaseClient.rpc('consultar_cita_consultante', {
+                p_email: email,
+                p_codigo_caso: codigoCaso
+            });
+
+            btn.disabled = false;
+            btn.textContent = 'Ver mi sesión';
+
+            if (error) {
+                contentEl.innerHTML = `
+                    <div class="bg-amber-50 rounded-3xl border border-amber-200 p-6 text-sm text-amber-800 shadow-sm">
+                        No fue posible consultar tu sesión en este momento (${escapeHtml(error.message)}).
+                    </div>
+                `;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                contentEl.innerHTML = `
+                    <div class="bg-amber-50 rounded-3xl border border-amber-200 p-6 text-sm text-amber-800 shadow-sm space-y-1">
+                        <p class="font-bold">No encontramos una sesión con esos datos.</p>
+                        <p class="text-xs">Revisa que el correo electrónico y la clave de tu cita estén bien escritos.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            window.citasCargadas = {};
+            document.getElementById('btn-nueva-busqueda').classList.remove('hidden');
+
+            contentEl.innerHTML = data.map(item => {
+                const citaNormalizada = {
+                    ...item,
+                    codigo_caso: item.codigo_caso || codigoCaso,
+                    cliente_email: item.cliente_email || email
+                };
+                window.citasCargadas[String(item.id)] = citaNormalizada;
+
+                const safeId = escapeHtml(item.id);
+                const safeCode = escapeHtml(citaNormalizada.codigo_caso);
+                const safeProName = escapeHtml(item.psicologo_nombre || 'Profesional asignado');
+                const safeProEmail = escapeHtml(item.psicologo_email || 'Por confirmar');
+                const safeTipo = escapeHtml(item.tipo_caso || 'Modalidad virtual');
+                const safeFecha = escapeHtml(item.fecha_sesion || 'Por confirmar');
+                const safeHora = item.hora_sesion ? `· ${escapeHtml(item.hora_sesion)}` : '';
+                const rawPago = (item.estado_pago || 'Pendiente').trim();
+                const safePago = escapeHtml(rawPago);
+                const esPagado = ['pagado', 'confirmado', 'verificado', 'aprobado'].includes(rawPago.toLowerCase());
+                const badgePagoClass = esPagado
+                    ? 'bg-[#E3F3EE] text-[#0B2442] border-[#009A84]/35'
+                    : 'bg-[#F4F9F7] text-[#00838F] border-[#E3F3EE]';
+                const yaFirmado = Boolean(item.consentimiento_aceptado);
+
+                return `
+                    <div class="bg-white rounded-3xl border border-[#E3F3EE] p-6 sm:p-8 shadow-sm space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E3F3EE] pb-4">
+                            <div class="flex items-center gap-2.5">
+                                <img src="assets/isotipo.png" alt="Isotipo Serena Mente" class="w-8 h-8 object-contain shrink-0" onerror="this.style.display='none'">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Cita encontrada</span>
+                                    <h2 class="text-xl font-bold text-[#0B2442] mt-0.5">Referencia: ${safeCode}</h2>
+                                </div>
+                            </div>
+                            <span id="estado-pago-badge-${safeId}" class="inline-block self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold border ${badgePagoClass}">
+                                Estado de pago: ${safePago}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-[#0B2442]/80 bg-[#F4F9F7] p-4 rounded-2xl border border-[#E3F3EE]">
+                            <p><strong class="text-[#0B2442]">Psicólogo/a:</strong> ${safeProName}</p>
+                            <p><strong class="text-[#0B2442]">Correo profesional:</strong> ${safeProEmail}</p>
+                            <p><strong class="text-[#0B2442]">Modalidad / Tipo:</strong> ${safeTipo}</p>
+                            <p><strong class="text-[#0B2442]">Fecha y hora:</strong> ${safeFecha} ${safeHora}</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/65">Acceso a tu sesión</p>
+                            <div id="acceso-sesion-box-${safeId}" class="space-y-2">
+                                ${renderBloqueAccesoSesion(citaNormalizada, codigoCaso, email)}
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-[#E3F3EE] space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-sm font-bold text-[#0B2442]">Consentimiento informado</h3>
+                            </div>
+
+                            <div id="consent-completed-box-${safeId}" class="${yaFirmado ? '' : 'hidden '}bg-[#E3F3EE] border border-[#009A84]/30 rounded-2xl p-4 text-xs sm:text-sm text-[#0B2442] font-medium">
+                                Consentimiento informado firmado y enviado. Ya no es necesario realizar otro envío para esta cita.
+                            </div>
+
+                            <div id="consent-form-box-${safeId}" class="${yaFirmado ? 'hidden ' : ''}space-y-4">
+                                <div class="flex justify-end">
+                                    <button
+                                        type="button"
+                                        onclick="toggleConsentimientoPanel('${safeId}')"
+                                        class="text-xs font-semibold text-[#00838F] hover:text-[#0B2442] underline"
+                                    >
+                                        <span id="consent-toggle-label-${safeId}">Desplegar y firmar consentimiento informado</span>
+                                    </button>
+                                </div>
+
+                                <label class="flex items-start gap-2.5 text-xs sm:text-sm text-[#0B2442]/85 cursor-pointer bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl p-3.5">
+                                    <input
+                                        type="checkbox"
+                                        id="consent-check-${safeId}"
+                                        onchange="if(this.checked){ toggleConsentimientoPanel('${safeId}', true); }"
+                                        class="mt-0.5 w-4 h-4 accent-[#009A84] rounded"
+                                    >
+                                    <span>Confirmo que he leído y acepto el consentimiento informado para la prestación de servicios de atención psicológica en modalidad virtual en Serena Mente.</span>
+                                </label>
+
+                                <div id="consent-panel-${safeId}" class="hidden bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 sm:p-6 space-y-5">
+                                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3F3EE] pb-4">
+                                        <div class="flex items-center gap-3">
+                                            <img src="assets/imagotipo.png" alt="Serena Mente" class="h-9 w-auto object-contain" onerror="this.style.display='none'">
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span id="badge-menor-${safeId}" class="hidden text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                                                Menor de edad detectado
+                                            </span>
+                                            <span class="text-xs font-semibold text-[#0B2442]/65">Ref: ${safeCode}</span>
+                                        </div>
+                                    </div>
+
+                                    <div id="ci-documento-integro-${safeId}" class="max-h-96 overflow-y-auto bg-white border border-[#E3F3EE] rounded-xl p-5 text-xs text-[#0B2442]/80 space-y-4 leading-relaxed">
+                                        <div class="space-y-1">
+                                            <p class="font-bold text-sm text-[#0B2442]">CONSENTIMIENTO INFORMADO PARA LA PRESTACIÓN DE SERVICIOS DE ATENCIÓN PSICOLÓGICA EN MODALIDAD VIRTUAL</p>
+                                            <p>Documento de información, aceptación y autorización para la atención psicológica mediante tecnologías de la información y la comunicación.</p>
+                                        </div>
+
+                                        <div class="space-y-2">
+                                            <p class="font-bold text-[#0B2442]">1. DATOS DE IDENTIFICACIÓN</p>
+                                            <p class="font-semibold text-[#0B2442]">DATOS DEL PROFESIONAL DE PSICOLOGÍA</p>
+                                            <p>Nombre completo: ${safeProName}</p>
+                                            <p>Tipo y número de documento: Por confirmar</p>
+                                            <p>Tarjeta profesional: Por confirmar</p>
+                                            <p>Registro en RETHUS, cuando corresponda: Por confirmar</p>
+                                            <p>Prestador o institución, si aplica: Serena Mente</p>
+                                            <p>Correo electrónico: ${safeProEmail}</p>
+                                            <p>Número de contacto: Por confirmar</p>
+                                            <p>Dirección profesional: Modalidad virtual</p>
+
+                                            <p class="font-semibold text-[#0B2442] pt-2">DATOS DEL CONSULTANTE</p>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Nombre completo *</label>
+                                                    <input type="text" id="ci-nombre-${safeId}" placeholder="Nombre completo" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                    <div>
+                                                        <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Tipo de documento *</label>
+                                                        <select id="ci-tipo-doc-${safeId}" onchange="evaluarMinoridad('${safeId}')" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-2.5 py-1.5 text-xs">
+                                                            <option value="">Selecciona</option>
+                                                            <option value="CC">Cédula de Ciudadanía (CC)</option>
+                                                            <option value="TI">Tarjeta de Identidad (TI)</option>
+                                                            <option value="CE">Cédula de Extranjería (CE)</option>
+                                                            <option value="PA">Pasaporte (PA)</option>
+                                                            <option value="RC">Registro Civil (RC)</option>
+                                                            <option value="PPT">PPT</option>
+                                                            <option value="PEP">PEP</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Número de documento *</label>
+                                                        <input type="text" id="ci-num-doc-${safeId}" placeholder="Número" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Fecha de nacimiento</label>
+                                                    <input type="date" id="ci-fnac-${safeId}" onchange="evaluarMinoridad('${safeId}')" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Edad</label>
+                                                    <input type="number" min="0" max="120" id="ci-edad-${safeId}" oninput="evaluarMinoridad('${safeId}')" placeholder="Edad" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Correo electrónico</label>
+                                                    <input type="text" value="${escapeHtml(email)}" readonly class="w-full bg-[#E3F3EE]/60 border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs text-[#0B2442]/75">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Número de contacto</label>
+                                                    <input type="text" id="ci-tel-${safeId}" placeholder="Número de contacto" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Ciudad y departamento de residencia</label>
+                                                    <input type="text" id="ci-ciudad-${safeId}" placeholder="Ciudad y departamento de residencia" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Dirección o ubicación habitual</label>
+                                                    <input type="text" id="ci-dir-${safeId}" placeholder="Dirección o ubicación habitual" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                            </div>
+
+                                            <p class="font-semibold text-[#0B2442] pt-2">CONTACTO DE EMERGENCIA</p>
+                                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Nombre completo</label>
+                                                    <input type="text" id="ci-emerg-nombre-${safeId}" placeholder="Nombre completo" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Parentesco o relación</label>
+                                                    <input type="text" id="ci-emerg-parentesco-${safeId}" placeholder="Parentesco o relación" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-semibold text-[#0B2442]/75 mb-1">Número de contacto</label>
+                                                    <input type="text" id="ci-emerg-tel-${safeId}" placeholder="Número de contacto" class="w-full bg-[#F4F9F7] border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">2. FUNDAMENTO LEGAL Y NORMATIVO</p>
+                                            <p>El presente consentimiento informado se fundamenta en la legislación colombiana vigente, especialmente en las disposiciones que regulan el ejercicio profesional de la psicología, el derecho a la salud, la prestación de servicios mediante tecnologías de la información y la comunicación, la confidencialidad, la protección de datos personales y el manejo de la historia clínica.</p>
+                                            <p>Se consideran, entre otras, las siguientes disposiciones:</p>
+                                            <p>2.1. Constitución Política de Colombia de 1991: Artículo 15 (protege el derecho a la intimidad personal y familiar, al buen nombre y al conocimiento, actualización y rectificación de la información personal) y Artículo 49 (reconoce la salud como un servicio público a cargo del Estado y establece garantías para el acceso a los servicios de promoción, protección y recuperación de la salud).</p>
+                                            <p>2.2. Ley 1090 de 2006: Reglamenta el ejercicio de la profesión de Psicología y establece el Código Deontológico y Bioético del psicólogo en Colombia. Contempla los principios de responsabilidad, competencia profesional, respeto por la dignidad humana, confidencialidad, secreto profesional y deberes frente a los usuarios.</p>
+                                            <p>2.3. Ley 1419 de 2010: Establece los lineamientos para el desarrollo de la telesalud en Colombia y promueve el uso de las tecnologías de la información y la comunicación para mejorar el acceso a los servicios de salud.</p>
+                                            <p>2.4. Ley 1581 de 2012: Establece el régimen general de protección de datos personales y las disposiciones aplicables al tratamiento de datos sensibles, incluyendo información relacionada con la salud y la vida personal de los consultantes.</p>
+                                            <p>2.5. Decreto 1074 de 2015: Reglamenta disposiciones relacionadas con la protección de datos personales y desarrolla aspectos del régimen de autorización, tratamiento y responsabilidad en el manejo de información personal.</p>
+                                            <p>2.6. Ley 1616 de 2013: Establece disposiciones para garantizar el ejercicio pleno del derecho a la salud mental de la población colombiana, mediante acciones de promoción, prevención, diagnóstico, tratamiento y rehabilitación.</p>
+                                            <p>2.7. Ley 1751 de 2015: Regula el derecho fundamental a la salud y establece garantías relacionadas con el acceso oportuno, continuo, integral y de calidad a los servicios de salud.</p>
+                                            <p>2.8. Ley 2460 de 2025: Modifica y fortalece disposiciones de la Ley 1616 de 2013 en materia de salud mental, promoción, prevención, atención integral y garantía de derechos en salud mental.</p>
+                                            <p>2.9. Ley 527 de 1999: Regula el reconocimiento jurídico de los mensajes de datos, el comercio electrónico y las firmas digitales, aspectos relevantes para el uso de medios electrónicos en la documentación y aceptación de procedimientos.</p>
+                                            <p>2.10. Resolución 1995 de 1999: Establece las normas para el manejo, diligenciamiento, conservación, custodia y confidencialidad de la historia clínica.</p>
+                                            <p>2.11. Resolución 3100 de 2019 y sus modificaciones: Establece los procedimientos y condiciones de inscripción de los prestadores de servicios de salud y de habilitación de los servicios de salud en Colombia.</p>
+                                            <p>2.12. Resolución 1644 del 31 de julio de 2026: Establece los requisitos y condiciones para el desarrollo de actividades de telesalud y la prestación de servicios de salud en modalidad de telemedicina en el Sistema General de Seguridad Social en Salud. Esta resolución derogó la Resolución 2654 de 2019 y contempla disposiciones sobre consentimiento informado, privacidad, confidencialidad, protección de datos personales, responsabilidades de las partes y procedimientos ante fallas tecnológicas y emergencias.</p>
+                                            <p>Las anteriores disposiciones se aplicarán de acuerdo con su ámbito de aplicación y con las características del servicio efectivamente prestado.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">3. OBJETO Y DESCRIPCIÓN DEL SERVICIO</p>
+                                            <p>Manifiesto que he recibido información clara, suficiente y comprensible sobre la prestación de servicios de atención psicológica en modalidad virtual, también denominada telepsicología. Esta modalidad consiste en la prestación de servicios de atención psicológica mediante el uso de tecnologías de la información y la comunicación, que permiten la interacción entre el profesional de psicología y el consultante sin necesidad de compartir un mismo espacio físico. La atención psicológica podrá comprender entrevistas psicológicas, evaluación y valoración psicológica, orientación y asesoramiento psicológico, acompañamiento e intervención psicoterapéutica, seguimiento de procesos psicológicos, psicoeducación, intervenciones para la promoción de la salud mental y el bienestar emocional, y remisión a otros profesionales o servicios especializados cuando sea necesario, conforme a las competencias, conocimientos científicos, principios éticos y disposiciones legales vigentes.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">4. CARACTERÍSTICAS Y CONDICIONES DE LA ATENCIÓN VIRTUAL</p>
+                                            <p>Declaro que comprendo y acepto que: (1) las sesiones se realizarán mediante plataformas digitales de videoconferencia o herramientas tecnológicas autorizadas para tal finalidad; (2) la plataforma se informará en la sesión/cita; (3) las sesiones tendrán la duración acordada; (4) la frecuencia será acordada entre el profesional y el consultante; (5) es necesario contar con conexión estable a internet y dispositivo con cámara y micrófono; (6) me comprometo a conectarme puntualmente; (7) procuraré disponer de un espacio privado, tranquilo y libre de interrupciones; (8) informaré al profesional si no puedo garantizar mi privacidad o seguridad; (9) me comprometo a informar mi ubicación cuando resulte necesario para gestionar una eventual emergencia; y (10) el profesional podrá recomendar atención presencial, remisión o valoración especializada cuando considere que la modalidad virtual no es adecuada.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">5. BENEFICIOS Y POSIBLES LIMITACIONES DE LA ATENCIÓN VIRTUAL</p>
+                                            <p>Comprendo que la atención psicológica virtual facilita el acceso, reduce barreras geográficas y desplazamientos, favorece la continuidad del proceso, permite atención desde distintos lugares y facilita el seguimiento. Asimismo, comprendo limitaciones y riesgos como fallas o interrupciones de conexión o plataformas, limitaciones para observar expresiones no verbales, dificultades para intervenir directamente en crisis, riesgos de privacidad y seguridad digital y limitaciones para valoraciones o procedimientos que requieren presencialidad.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">6. CONFIDENCIALIDAD Y SECRETO PROFESIONAL</p>
+                                            <p>La información suministrada durante las sesiones y los registros derivados están protegidos por el deber de confidencialidad y secreto profesional conforme a la Ley 1090 de 2006 y normas aplicables. No será divulgada a terceros sin autorización del consultante, salvo en las excepciones legales aplicables (obligación legal, requerimiento de autoridad competente o riesgo grave para la vida o integridad del consultante o de terceras personas), limitándose a lo estrictamente necesario.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">7. PROTECCIÓN DE DATOS PERSONALES Y MANEJO DE LA HISTORIA CLÍNICA</p>
+                                            <p>Los datos personales y sensibles (salud, antecedentes personales, familiares, emocionales, psicológicos y sociales) se tratan conforme a la Ley 1581 de 2012 y normativa vigente para identificación, prestación y seguimiento del servicio, historia clínica, registro de intervenciones, gestión administrativa, obligaciones legales y remisiones. El consultante puede ejercer sus derechos de conocer, actualizar, rectificar, suprimir cuando proceda y revocar la autorización en los términos legales, sin que ello implique la eliminación de la historia clínica sujeta a custodia legal.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">8. SEGURIDAD Y PRIVACIDAD DE LOS MEDIOS TECNOLÓGICOS</p>
+                                            <p>Reconozco los riesgos inherentes a los medios digitales (acceso no autorizado, interceptación, fallas de plataforma, presencia de terceros en el espacio físico o pérdida temporal de información). Me comprometo a usar dispositivos personales o de confianza, evitar redes públicas cuando sea posible, no compartir enlaces de acceso, proteger mis cuentas y dispositivos e informar si terceros escuchan o participan.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">9. GRABACIÓN Y REGISTRO DE LAS SESIONES</p>
+                                            <p>Las sesiones psicológicas no serán grabadas en audio o video de manera automática. Si existiera una finalidad profesional, académica, investigativa o asistencial que justifique una grabación, deberá informarse previamente y solicitar autorización expresa, específica e independiente, sin que la negativa implique pérdida automática del derecho a la atención. Los registros clínicos se realizarán conforme a la normatividad vigente.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">10. PROCEDIMIENTO ANTE FALLAS TECNOLÓGICAS</p>
+                                            <p>Ante dificultades técnicas: (1) se intentará restablecer la comunicación en la plataforma; (2) si no es posible, se establecerá contacto mediante el número telefónico registrado; (3) si la interrupción impide desarrollar adecuadamente la sesión, se acordará su reprogramación; y (4) si compromete la seguridad o continuidad, el profesional podrá recomendar una modalidad alternativa.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">11. PROCEDIMIENTO ANTE SITUACIONES DE CRISIS O EMERGENCIA</p>
+                                            <p>La atención virtual tiene limitaciones para responder directamente a situaciones que requieren intervención presencial inmediata. Ante crisis emocional grave, riesgo suicida, autolesión, violencia o riesgo grave, el profesional podrá realizar valoración inicial del riesgo dentro de sus competencias, orientar a urgencias, recomendar activar servicios de emergencia, contactar al contacto de emergencia cuando resulte necesario y legalmente procedente y gestionar o recomendar remisión. En emergencia inmediata se debe acudir a urgencias o comunicarse a la línea 123.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">12. DERECHOS DEL CONSULTANTE</p>
+                                            <p>Derecho a atención digna, respetuosa y sin discriminación; información clara y suficiente; conocer objetivos, alcances y limitaciones; formular preguntas y aclaraciones; aceptar o rechazar procedimientos; retirar el consentimiento para la atención virtual en cualquier momento; conocer límites de confidencialidad y tratamiento de datos; solicitar información sobre su historia clínica y ejercer derechos legales; y recibir orientación sobre alternativas de atención.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">13. RESPONSABILIDADES DEL CONSULTANTE</p>
+                                            <p>Suministrar información veraz, completa y suficiente; participar voluntariamente; respetar horarios y acuerdos; informar situaciones que afecten el desarrollo de la atención; procurar un espacio privado y seguro; informar oportunamente crisis o riesgo; mantener actualizados sus datos; no grabar ni divulgar sesiones sin autorización; informar presencia de terceros; y seguir recomendaciones de remisión o atención presencial cuando sean necesarias.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">14. RESPONSABILIDADES DEL PROFESIONAL DE PSICOLOGÍA</p>
+                                            <p>Actuar conforme a los principios éticos, científicos y deontológicos de la psicología; atender dentro de los límites de su competencia; respetar autonomía, dignidad e integridad; informar características y limitaciones de la modalidad virtual; proteger confidencialidad y registros; aplicar medidas razonables de seguridad; documentar actuaciones; identificar situaciones de remisión o presencialidad; orientar ante riesgo o emergencia; y respetar el derecho a aceptar, rechazar o retirar el consentimiento.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">15. CONDICIONES ADMINISTRATIVAS Y ORGANIZACIÓN DE LAS SESIONES</p>
+                                            <p>Las condiciones de programación, duración, honorarios, cancelaciones y reprogramaciones son informadas y acordadas previamente entre el profesional y el consultante, sin limitar sus derechos ni impedir la orientación necesaria ante situaciones de urgencia.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">16. VOLUNTARIEDAD Y REVOCATORIA DEL CONSENTIMIENTO</p>
+                                            <p>La participación es libre, voluntaria y consciente. El consultante puede formular preguntas, manifestar desacuerdos, rechazar intervenciones o retirar su consentimiento para la atención virtual en cualquier momento sin sanciones ni represalias, sin perjuicio de la obligación legal de custodia de la historia clínica y registros previos, pudiendo recibir orientación sobre alternativas presenciales o remisión.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">17. DECLARACIÓN DE COMPRENSIÓN Y ACEPTACIÓN</p>
+                                            <p>Manifiesto que he recibido información clara, suficiente y comprensible sobre la atención psicológica virtual; comprendo objetivos, beneficios, riesgos y limitaciones; he sido informado sobre confidencialidad, secreto profesional y sus límites legales; conozco las condiciones de protección de datos personales y el procedimiento ante fallas tecnológicas y emergencias; he podido formular preguntas resueltas satisfactoriamente; comprendo que puedo retirar mi consentimiento en cualquier momento; y acepto libre y voluntariamente recibir atención psicológica en modalidad virtual.</p>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <p class="font-bold text-[#0B2442]">18. FIRMAS</p>
+                                            <p>Fecha y hora de cita: ${safeFecha} ${safeHora} · Referencia: ${safeCode}</p>
+                                            <p>Profesional: ${safeProName} · Consultante: se registra con los datos y firma en trazo diligenciados a continuación.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <label class="block text-xs font-semibold text-[#0B2442]">
+                                                Firma en trazo del consultante *
+                                            </label>
+                                            <button
+                                                type="button"
+                                                onclick="limpiarFirma('${safeId}')"
+                                                class="text-xs font-semibold text-[#0B2442]/70 hover:text-[#0B2442] underline"
+                                            >
+                                                Limpiar firma
+                                            </button>
+                                        </div>
+                                        <canvas
+                                            id="firma-canvas-${safeId}"
+                                            class="firma-canvas w-full h-36 bg-white border border-[#E3F3EE] rounded-xl cursor-crosshair block"
+                                        ></canvas>
+                                    </div>
+
+                                    <div id="bloque-menores-${safeId}" class="hidden bg-amber-50/70 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                                        <div class="space-y-1">
+                                            <p class="text-xs font-bold uppercase tracking-wider text-amber-900">
+                                                Atención a niños, niñas y adolescentes (NNA)
+                                            </p>
+                                            <p class="text-xs text-[#0B2442]/80 leading-relaxed">
+                                                Al identificarse una persona menor de 18 años, se requiere la autorización de su padre, madre o representante legal, además del espacio de participación/asentimiento del menor de acuerdo con su edad y desarrollo.
+                                            </p>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                            <div>
+                                                <label class="block text-[11px] font-semibold text-[#0B2442] mb-1">Nombre completo padre, madre o representante legal *</label>
+                                                <input type="text" id="ci-acudiente-nombre-${safeId}" placeholder="Nombre del acudiente" class="w-full bg-white border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-semibold text-[#0B2442] mb-1">Documento del padre, madre o representante legal *</label>
+                                                <input type="text" id="ci-acudiente-doc-${safeId}" placeholder="Tipo y número de documento" class="w-full bg-white border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-semibold text-[#0B2442] mb-1">Parentesco o calidad de representante</label>
+                                                <input type="text" id="ci-acudiente-parentesco-${safeId}" placeholder="Ej. Madre / Padre / Representante legal" class="w-full bg-white border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-semibold text-[#0B2442] mb-1">Teléfono del padre, madre o representante</label>
+                                                <input type="text" id="ci-acudiente-tel-${safeId}" placeholder="Número de contacto" class="w-full bg-white border border-[#E3F3EE] rounded-lg px-3 py-1.5 text-xs">
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-1.5">
+                                            <div class="flex items-center justify-between">
+                                                <label class="block text-xs font-semibold text-[#0B2442]">
+                                                    Firma en trazo del padre, madre o representante legal *
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onclick="limpiarFirma('acudiente-${safeId}')"
+                                                    class="text-xs font-semibold text-[#0B2442]/70 hover:text-[#0B2442] underline"
+                                                >
+                                                    Limpiar firma acudiente
+                                                </button>
+                                            </div>
+                                            <canvas
+                                                id="firma-canvas-acudiente-${safeId}"
+                                                class="firma-canvas w-full h-36 bg-white border border-[#E3F3EE] rounded-xl cursor-crosshair block"
+                                            ></canvas>
+                                        </div>
+
+                                        <div class="space-y-1.5 pt-2 border-t border-amber-200/80">
+                                            <div class="flex items-center justify-between">
+                                                <label class="block text-xs font-semibold text-[#0B2442]">
+                                                    Firma / asentimiento en trazo del niño, niña o adolescente
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onclick="limpiarFirma('menor-${safeId}')"
+                                                    class="text-xs font-semibold text-[#0B2442]/70 hover:text-[#0B2442] underline"
+                                                >
+                                                    Limpiar firma menor
+                                                </button>
+                                            </div>
+                                            <canvas
+                                                id="firma-canvas-menor-${safeId}"
+                                                class="firma-canvas w-full h-36 bg-white border border-[#E3F3EE] rounded-xl cursor-crosshair block"
+                                            ></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                                    <button
+                                        type="button"
+                                        id="btn-guardar-consentimiento-${safeId}"
+                                        onclick="guardarConsentimientoFirmado('${safeId}', '${escapeHtml(email)}', '${safeCode}')"
+                                        class="brand-btn-primary text-white font-semibold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition disabled:opacity-60"
+                                    >
+                                        Guardar consentimiento informado
+                                    </button>
+                                    <p id="consent-status-${safeId}" class="text-xs text-[#0B2442]/65"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            iniciarMonitorVentanaSesion();
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
             const { ref, email } = getParamsFromUrl();
             if (ref) {
-                document.getElementById('input-codigo').value = ref;
+                document.getElementById('consultante-codigo').value = ref;
             }
             if (email) {
-                document.getElementById('input-correo').value = email;
+                document.getElementById('consultante-email').value = email;
             }
             if (ref && email) {
-                await cargarCitaPorCorreoYCodigo(email, ref);
+                await consultarCita(null);
             }
         });
     </script>

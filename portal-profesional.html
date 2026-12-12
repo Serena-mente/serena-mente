@@ -109,7 +109,7 @@
                 <div>
                     <p id="pro-role-kicker" class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Espacio clínico profesional</p>
                     <h1 id="pro-welcome-title" class="text-2xl font-extrabold text-[#0B2442] mt-0.5">Hola, Profesional</h1>
-                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, historias clínicas, disponibilidad horaria, evolución, consentimientos y correos.</p>
+                    <p id="pro-welcome-sub" class="text-xs sm:text-sm text-[#0B2442]/70 mt-1">Gestiona citas, registro de sesión e historia clínica, agenda recurrente manual, consentimientos y correos.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="openEmailModal('', '', '')" class="bg-white hover:bg-[#F4F9F7] text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
@@ -129,8 +129,8 @@
                 <button id="tab-btn-agenda" type="button" onclick="switchProTab('agenda')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
                     Agenda y Disponibilidad
                 </button>
-                <button id="tab-btn-evolucion" type="button" onclick="switchProTab('evolucion')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
-                    Evolución y Seguimiento
+                <button id="tab-btn-sesion" type="button" onclick="switchProTab('sesion')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
+                    Registro de Sesión
                 </button>
                 <button id="tab-btn-consentimientos" type="button" onclick="switchProTab('consentimientos')" class="pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0B2442] hover:bg-[#F4F9F7] transition">
                     Consentimientos Firmados
@@ -170,49 +170,63 @@
                 </div>
             </div>
 
-            <!-- PESTAÑA 2: AGENDA Y DISPONIBILIDAD -->
+            <!-- PESTAÑA 2: AGENDA Y DISPONIBILIDAD (BLOQUEO RECURRENTE MANUAL POR CONSULTANTE) -->
             <div id="pro-tab-agenda" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
                 <div class="space-y-4">
                     <div>
-                        <h2 class="text-lg font-extrabold text-[#0B2442]">Disponibilidad semanal recurrente</h2>
-                        <p class="text-xs text-[#0B2442]/65">Configura tus días y horas habituales de atención.</p>
+                        <h2 class="text-lg font-extrabold text-[#0B2442]">Asignación y bloqueo recurrente manual</h2>
+                        <p class="text-xs text-[#0B2442]/65">
+                            Si un consultante aparta una cita (por ejemplo, un viernes a las 12:00 m.) y desea repetir ese horario cada semana, bloquea y asigna manualmente aquí ese día y hora para esa persona. Si sugiere otro horario, tú lo actualizas cuando corresponda.
+                        </p>
                     </div>
 
-                    <form onsubmit="guardarDisponibilidadSemanal(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-                        <div>
-                            <label for="disp-dia-semana" class="block text-xs font-semibold text-[#0B2442] mb-1">Día de la semana</label>
-                            <select id="disp-dia-semana" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                                <option value="1">Lunes</option>
-                                <option value="2">Martes</option>
-                                <option value="3">Miércoles</option>
-                                <option value="4">Jueves</option>
-                                <option value="5">Viernes</option>
-                                <option value="6">Sábado</option>
-                                <option value="0">Domingo</option>
-                            </select>
+                    <form onsubmit="guardarBloqueoRecurrenteManual(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                            <div>
+                                <label for="rec-consultante" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante asignado *</label>
+                                <input id="rec-consultante" type="text" required placeholder="Nombre del consultante" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            </div>
+                            <div>
+                                <label for="rec-dia-semana" class="block text-xs font-semibold text-[#0B2442] mb-1">Día recurrente *</label>
+                                <select id="rec-dia-semana" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                                    <option value="1">Lunes</option>
+                                    <option value="2">Martes</option>
+                                    <option value="3">Miércoles</option>
+                                    <option value="4">Jueves</option>
+                                    <option value="5" selected>Viernes</option>
+                                    <option value="6">Sábado</option>
+                                    <option value="0">Domingo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="rec-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora asignada *</label>
+                                <input id="rec-hora" type="time" value="12:00" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            </div>
+                            <div>
+                                <label for="rec-fecha-base" class="block text-xs font-semibold text-[#0B2442] mb-1">Fecha de cita apartada</label>
+                                <input id="rec-fecha-base" type="date" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            </div>
+                            <div>
+                                <label for="rec-nota" class="block text-xs font-semibold text-[#0B2442] mb-1">Acuerdo / ajuste horario</label>
+                                <input id="rec-nota" type="text" placeholder="Ej. Todos los viernes 12:00 m." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            </div>
                         </div>
-                        <div>
-                            <label for="disp-hora-inicio" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora inicio</label>
-                            <input id="disp-hora-inicio" type="time" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        <div class="flex justify-end">
+                            <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm">
+                                Bloquear y asignar horario recurrente
+                            </button>
                         </div>
-                        <div>
-                            <label for="disp-hora-fin" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora fin</label>
-                            <input id="disp-hora-fin" type="time" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                        </div>
-                        <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
-                            Agregar franja
-                        </button>
                     </form>
 
                     <div id="pro-weekly-availability-container" class="space-y-2">
-                        <p class="text-xs text-[#0B2442]/65">Cargando disponibilidad semanal...</p>
+                        <p class="text-xs text-[#0B2442]/65">Cargando asignaciones recurrentes...</p>
                     </div>
                 </div>
 
                 <div class="border-t border-[#E3F3EE] pt-6 space-y-4">
                     <div>
                         <h3 class="text-base font-extrabold text-[#0B2442]">Franjas puntuales y bloqueos de agenda</h3>
-                        <p class="text-xs text-[#0B2442]/65">Registra horarios específicos disponibles, ocupados o bloqueados.</p>
+                        <p class="text-xs text-[#0B2442]/65">Registra o ajusta manualmente horarios específicos disponibles, ocupados o bloqueados.</p>
                     </div>
 
                     <form onsubmit="guardarFranjaAgenda(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
@@ -222,20 +236,20 @@
                         </div>
                         <div>
                             <label for="agenda-hora" class="block text-xs font-semibold text-[#0B2442] mb-1">Hora / rango</label>
-                            <input id="agenda-hora" type="text" required placeholder="Ej. 09:00 AM" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <input id="agenda-hora" type="text" required placeholder="Ej. 12:00 PM" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
                             <label for="agenda-estado" class="block text-xs font-semibold text-[#0B2442] mb-1">Estado</label>
                             <select id="agenda-estado" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                                <option value="Disponible">Disponible</option>
+                                <option value="Bloqueado">Bloqueado</option>
                                 <option value="Ocupado">Ocupado</option>
                                 <option value="Reservado">Reservado</option>
-                                <option value="Bloqueado">Bloqueado</option>
+                                <option value="Disponible">Disponible</option>
                             </select>
                         </div>
                         <div>
-                            <label for="agenda-nota" class="block text-xs font-semibold text-[#0B2442] mb-1">Nota</label>
-                            <input id="agenda-nota" type="text" placeholder="Opcional" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label for="agenda-nota" class="block text-xs font-semibold text-[#0B2442] mb-1">Consultante / nota</label>
+                            <input id="agenda-nota" type="text" placeholder="Nombre o sugerencia de cambio" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <button type="submit" class="bg-[#0B2442] hover:bg-[#00838F] text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
                             Guardar horario
@@ -248,16 +262,16 @@
                 </div>
             </div>
 
-            <!-- PESTAÑA 3: EVOLUCIÓN Y SEGUIMIENTO (CON EDICIÓN DIRECTA DE HISTORIA CLÍNICA EN LA SESIÓN) -->
-            <div id="pro-tab-evolucion" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-5 shadow-sm">
+            <!-- PESTAÑA 3: REGISTRO DE SESIÓN (HISTORIA CLÍNICA COMPLETA DEL CONSULTANTE + EVOLUCIÓN EN SESIÓN) -->
+            <div id="pro-tab-sesion" class="pro-tab-panel hidden bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-extrabold text-[#0B2442]">Evolución y seguimiento clínico</h2>
-                        <p class="text-xs text-[#0B2442]/65">Modifica los aspectos de la historia clínica del caso durante la sesión y registra notas de evolución.</p>
+                        <h2 class="text-lg font-extrabold text-[#0B2442]">Registro de sesión, historia clínica y evolución</h2>
+                        <p class="text-xs text-[#0B2442]/65">Completa y edita todos los datos del consultante, la historia clínica y la evolución directamente en la sesión.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="evo-select-caso" onchange="renderEvolucionCaso()" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm min-w-[260px] focus:outline-none focus:bg-white focus:border-[#00838F]">
-                            <option value="">Selecciona un consultante / caso...</option>
+                            <option value="">Selecciona un consultante...</option>
                         </select>
                         <button id="btn-iniciar-sesion-evo" type="button" onclick="iniciarSesionSeleccionada()" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm">
                             Iniciar sesión
@@ -265,42 +279,54 @@
                     </div>
                 </div>
 
-                <!-- BLOQUE EDITABLE DE HISTORIA CLÍNICA EN LA SESIÓN -->
-                <div id="sesion-hc-editor-box" class="hidden bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 sm:p-5 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- BLOQUE COMPLETO DE DATOS DEL CONSULTANTE E HISTORIA CLÍNICA EN LA SESIÓN -->
+                <div id="sesion-hc-editor-box" class="hidden bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 sm:p-5 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3F3EE] pb-3">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Aspectos de la historia clínica en sesión</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Datos del consultante e historia clínica</p>
                             <h3 id="sesion-hc-titulo-caso" class="text-sm sm:text-base font-extrabold text-[#0B2442]"></h3>
                         </div>
                         <button type="button" onclick="guardarHistoriaClinicaDesdeSesion()" id="btn-guardar-hc-sesion" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm">
-                            Guardar cambios de historia clínica
+                            Guardar datos e historia clínica
                         </button>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
-                            <label for="ses-hc-documento" class="block text-xs font-semibold text-[#0B2442] mb-1">Documento o NIT</label>
-                            <input id="ses-hc-documento" type="text" placeholder="CC / TI / NIT" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label for="ses-hc-nombre" class="block text-xs font-semibold text-[#0B2442] mb-1">Nombre completo del consultante *</label>
+                            <input id="ses-hc-nombre" type="text" placeholder="Nombre completo" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label for="ses-hc-edad-cargo" class="block text-xs font-semibold text-[#0B2442] mb-1">Edad o cargo / área</label>
-                            <input id="ses-hc-edad-cargo" type="text" placeholder="Ej. 28 años / Talento humano" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label for="ses-hc-email" class="block text-xs font-semibold text-[#0B2442] mb-1">Correo electrónico</label>
+                            <input id="ses-hc-email" type="email" placeholder="consultante@correo.com" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label for="ses-hc-ciudad" class="block text-xs font-semibold text-[#0B2442] mb-1">Ciudad</label>
-                            <input id="ses-hc-ciudad" type="text" placeholder="Ciudad" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label for="ses-hc-telefono" class="block text-xs font-semibold text-[#0B2442] mb-1">Teléfono / contacto</label>
+                            <input id="ses-hc-telefono" type="text" placeholder="Teléfono" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div>
+                            <label for="ses-hc-documento" class="block text-xs font-semibold text-[#0B2442] mb-1">Documento de identidad</label>
+                            <input id="ses-hc-documento" type="text" placeholder="CC / TI / CE / Pasaporte" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div>
+                            <label for="ses-hc-edad" class="block text-xs font-semibold text-[#0B2442] mb-1">Edad</label>
+                            <input id="ses-hc-edad" type="text" placeholder="Ej. 28" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
                             <label for="ses-hc-genero" class="block text-xs font-semibold text-[#0B2442] mb-1">Género</label>
                             <input id="ses-hc-genero" type="text" placeholder="Género" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label for="ses-hc-edad" class="block text-xs font-semibold text-[#0B2442] mb-1">Edad</label>
-                            <input id="ses-hc-edad" type="text" placeholder="Edad" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label for="ses-hc-ciudad" class="block text-xs font-semibold text-[#0B2442] mb-1">Ciudad / residencia</label>
+                            <input id="ses-hc-ciudad" type="text" placeholder="Ciudad" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label for="ses-hc-orientacion" class="block text-xs font-semibold text-[#0B2442] mb-1">Orientación / enfoque / eje</label>
-                            <input id="ses-hc-orientacion" type="text" placeholder="Enfoque o eje" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label for="ses-hc-ocupacion" class="block text-xs font-semibold text-[#0B2442] mb-1">Ocupación / actividad</label>
+                            <input id="ses-hc-edad-cargo" type="text" placeholder="Ocupación o actividad actual" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div>
+                            <label for="ses-hc-orientacion" class="block text-xs font-semibold text-[#0B2442] mb-1">Línea / enfoque de orientación</label>
+                            <input id="ses-hc-orientacion" type="text" placeholder="Orientación individual / enfoque" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                     </div>
 
@@ -310,46 +336,54 @@
                             <textarea id="ses-hc-sueno" rows="2" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                         </div>
                         <div>
-                            <label for="ses-hc-alimentacion" class="block text-xs font-semibold text-[#0B2442] mb-1">Alimentación / hábitos / contexto</label>
+                            <label for="ses-hc-alimentacion" class="block text-xs font-semibold text-[#0B2442] mb-1">Alimentación y hábitos cotidianos</label>
                             <textarea id="ses-hc-alimentacion" rows="2" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                         </div>
                     </div>
 
                     <div>
-                        <label for="ses-hc-discurso" class="block text-xs font-semibold text-[#0B2442] mb-1">Discurso / relato / motivo y hechos del caso</label>
+                        <label for="ses-hc-discurso" class="block text-xs font-semibold text-[#0B2442] mb-1">Motivo de consulta / relato del consultante</label>
                         <textarea id="ses-hc-discurso" rows="3" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                     </div>
 
                     <div>
-                        <label for="ses-hc-observacion" class="block text-xs font-semibold text-[#0B2442] mb-1">Observación clínica / análisis y concepto profesional</label>
+                        <label for="ses-hc-observacion" class="block text-xs font-semibold text-[#0B2442] mb-1">Observación y concepto clínico</label>
                         <textarea id="ses-hc-observacion" rows="3" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                     </div>
                 </div>
 
-                <form onsubmit="guardarNotaEvolucion(event)" class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="evo-fecha" class="block text-xs font-semibold text-[#0B2442] mb-1">Fecha de nota</label>
-                            <input id="evo-fecha" type="date" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                        </div>
-                        <div>
-                            <label for="evo-titulo" class="block text-xs font-semibold text-[#0B2442] mb-1">Título / sesión</label>
-                            <input id="evo-titulo" type="text" placeholder="Ej. Sesión 3 · Seguimiento" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                        </div>
-                    </div>
+                <!-- ESPACIO DE EVOLUCIÓN INTEGRADO DENTRO DE LA SESIÓN -->
+                <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 sm:p-5 space-y-4">
                     <div>
-                        <label for="evo-texto" class="block text-xs font-semibold text-[#0B2442] mb-1">Nota de evolución *</label>
-                        <textarea id="evo-texto" rows="3" required placeholder="Describe avances, intervenciones, acuerdos o tareas..." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Evolución durante la sesión</p>
+                        <h3 class="text-sm sm:text-base font-extrabold text-[#0B2442]">Anotaciones de evolución de la sesión</h3>
                     </div>
-                    <div class="flex justify-end">
-                        <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
-                            Guardar nota de evolución
-                        </button>
-                    </div>
-                </form>
+
+                    <form onsubmit="guardarNotaEvolucion(event)" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="evo-fecha" class="block text-xs font-semibold text-[#0B2442] mb-1">Fecha de sesión</label>
+                                <input id="evo-fecha" type="date" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            </div>
+                            <div>
+                                <label for="evo-titulo" class="block text-xs font-semibold text-[#0B2442] mb-1">Sesión / momento</label>
+                                <input id="evo-titulo" type="text" placeholder="Ej. Sesión 1 · Registro en vivo" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="evo-texto" class="block text-xs font-semibold text-[#0B2442] mb-1">Anotación de evolución *</label>
+                            <textarea id="evo-texto" rows="3" required placeholder="Anota aquí lo trabajado en la sesión, avances, acuerdos o puntos de seguimiento..." class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                                Guardar evolución de sesión
+                            </button>
+                        </div>
+                    </form>
+                </div>
 
                 <div id="evo-historial-container" class="space-y-4">
-                    <p class="text-sm text-[#0B2442]/65">Selecciona un caso para ver su seguimiento.</p>
+                    <p class="text-sm text-[#0B2442]/65">Selecciona un consultante para ver su ficha completa e historial de evolución.</p>
                 </div>
             </div>
 
@@ -366,7 +400,6 @@
 
             <!-- PESTAÑA 5: ADMINISTRACIÓN -->
             <div id="pro-tab-admin" class="pro-tab-panel hidden space-y-6">
-                <!-- 1. RESUMEN OPERATIVO Y MÉTRICAS RÁPIDAS -->
                 <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">1. Resumen operativo</p>
@@ -374,7 +407,7 @@
                     </div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4">
-                            <p class="text-xs font-semibold text-[#0B2442]/65">Citas / casos registrados</p>
+                            <p class="text-xs font-semibold text-[#0B2442]/65">Citas registradas</p>
                             <p id="metric-total-citas" class="text-2xl font-extrabold text-[#0B2442] mt-1">0</p>
                         </div>
                         <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
@@ -392,7 +425,6 @@
                     </div>
                 </div>
 
-                <!-- 2. REASIGNACIÓN DE CITAS Y AGENDA POR PROFESIONAL -->
                 <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">2. Coordinación y agenda</p>
@@ -401,7 +433,7 @@
 
                     <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <h3 class="text-sm font-extrabold text-[#0B2442]">Reasignar profesional en cita o caso</h3>
+                            <h3 class="text-sm font-extrabold text-[#0B2442]">Reasignar profesional en cita</h3>
                             <input id="admin-reasign-search" type="text" oninput="renderAdminReassignList()" placeholder="Filtrar por código, consultante o profesional..." class="bg-white border border-[#E3F3EE] rounded-xl px-3 py-1.5 text-xs w-full sm:w-72 focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div id="admin-reassign-container" class="space-y-2 max-h-72 overflow-y-auto">
@@ -422,7 +454,6 @@
                     </div>
                 </div>
 
-                <!-- 3. CONTROL FINANCIERO Y LIQUIDACIÓN POR PROFESIONAL -->
                 <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
@@ -447,7 +478,6 @@
                     </div>
                 </div>
 
-                <!-- EQUIPO DE PSICÓLOGOS Y CONFIGURACIÓN GLOBAL -->
                 <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-6 shadow-sm">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">Equipo y parámetros generales</p>
@@ -525,7 +555,6 @@
                     </form>
                 </div>
 
-                <!-- 4. GESTIÓN DE CONTENIDOS PÚBLICOS DEL SITIO WEB -->
                 <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">4. Contenidos públicos</p>
@@ -563,7 +592,6 @@
                     </form>
                 </div>
 
-                <!-- 5. AUDITORÍA / BITÁCORA DE CORREOS Y CAMBIOS -->
                 <div class="bg-white border border-[#E3F3EE] rounded-3xl p-6 space-y-4 shadow-sm">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">5. Auditoría y trazabilidad</p>
@@ -599,7 +627,7 @@
             <div class="flex items-center justify-between border-b border-[#E3F3EE] pb-4">
                 <div>
                     <h3 id="modal-caso-title" class="text-lg font-extrabold text-[#0B2442]">Formato de Historia Clínica y Cita</h3>
-                    <p id="modal-caso-subtitle" class="text-xs text-[#0B2442]/65">Diligenciamiento obligatorio para citas agendadas por consultante o profesional en <code>historias_clinicas</code>.</p>
+                    <p id="modal-caso-subtitle" class="text-xs text-[#0B2442]/65">Diligenciamiento completo del consultante, cita e historia clínica en <code>historias_clinicas</code>.</p>
                 </div>
                 <button type="button" onclick="closeCaseModal()" class="text-[#0B2442]/50 hover:text-[#0B2442] text-xl font-bold px-2">&times;</button>
             </div>
@@ -611,7 +639,7 @@
                     <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">1. Línea de orientación y programación</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Tipo / Línea de consulta *</label>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Línea de consulta *</label>
                             <select id="caso-tipo" required class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                                 <option value="Orientación individual">Orientación individual</option>
                                 <option value="Orientación organizacional">Orientación organizacional</option>
@@ -619,7 +647,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Código del caso / referencia *</label>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Código / referencia *</label>
                             <input id="caso-codigo" type="text" required placeholder="Ej. HC-2026-9021" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm uppercase focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
@@ -628,7 +656,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Hora de sesión</label>
-                            <input id="caso-hora" type="text" placeholder="Ej. 10:00 AM" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <input id="caso-hora" type="text" placeholder="Ej. 12:00 PM" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                     </div>
 
@@ -644,11 +672,11 @@
                 </div>
 
                 <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-2xl p-4 space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">2. Datos de identificación</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#009A84]">2. Datos completos del consultante</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Nombre completo / razón social *</label>
-                            <input id="caso-nombre-consultante" type="text" required placeholder="Nombre del consultante o entidad" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Nombre completo *</label>
+                            <input id="caso-nombre-consultante" type="text" required placeholder="Nombre completo del consultante" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Correo electrónico *</label>
@@ -659,28 +687,28 @@
                             <input id="caso-telefono" type="text" placeholder="Número de contacto" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Documento o NIT</label>
-                            <input id="caso-documento-nit" type="text" placeholder="CC / TI / NIT" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Edad o cargo / área</label>
-                            <input id="caso-edad-cargo" type="text" placeholder="Ej. 28 años / Talento humano" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Ciudad</label>
-                            <input id="caso-ciudad" type="text" placeholder="Ciudad de residencia o sede" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Género</label>
-                            <input id="caso-genero" type="text" placeholder="Ej. Femenino / Masculino / Otro" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Documento de identidad</label>
+                            <input id="caso-documento-nit" type="text" placeholder="CC / TI / CE / Pasaporte" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0B2442] mb-1">Edad</label>
                             <input id="caso-edad" type="text" placeholder="Ej. 28" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Orientación / enfoque / eje</label>
-                            <input id="caso-orientacion" type="text" placeholder="Enfoque clínico, organizacional o jurídico" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Género</label>
+                            <input id="caso-genero" type="text" placeholder="Ej. Femenino / Masculino / Otro" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Ciudad / residencia</label>
+                            <input id="caso-ciudad" type="text" placeholder="Ciudad de residencia" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Ocupación / actividad</label>
+                            <input id="caso-edad-cargo" type="text" placeholder="Ocupación o actividad actual" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Enfoque / eje de orientación</label>
+                            <input id="caso-orientacion" type="text" placeholder="Enfoque o eje de orientación" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]">
                         </div>
                     </div>
                 </div>
@@ -693,16 +721,16 @@
                             <textarea id="caso-sueno-vigilia" rows="2" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Alimentación / hábitos / contexto</label>
+                            <label class="block text-xs font-semibold text-[#0B2442] mb-1">Alimentación y hábitos cotidianos</label>
                             <textarea id="caso-alimentacion" rows="2" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#0B2442] mb-1">Discurso / relato / motivo y hechos del caso</label>
+                        <label class="block text-xs font-semibold text-[#0B2442] mb-1">Motivo de consulta / relato del consultante</label>
                         <textarea id="caso-discurso-relato" rows="3" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#0B2442] mb-1">Observación clínica / análisis y concepto profesional</label>
+                        <label class="block text-xs font-semibold text-[#0B2442] mb-1">Observación y concepto clínico</label>
                         <textarea id="caso-observacion" rows="3" class="w-full bg-white border border-[#E3F3EE] rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#00838F]"></textarea>
                     </div>
                 </div>
@@ -1021,7 +1049,7 @@
             } else {
                 adminTabBtn.classList.add('hidden');
                 roleKicker.textContent = 'Espacio clínico profesional';
-                welcomeSub.textContent = 'Gestiona citas, historias clínicas, disponibilidad horaria, evolución, consentimientos y correos.';
+                welcomeSub.textContent = 'Gestiona citas, registro de sesión e historia clínica, agenda recurrente manual, consentimientos y correos.';
             }
             syncAuthUiState(hasSession);
         }
@@ -1046,7 +1074,7 @@
                 activeBtn.className = 'pro-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold brand-btn-primary text-white transition';
             }
 
-            if (tabName === 'evolucion') {
+            if (tabName === 'sesion') {
                 populateEvolutionSelect();
                 renderEvolucionCaso();
             } else if (tabName === 'admin' && isAdminUser) {
@@ -1362,8 +1390,15 @@
                     return {
                         ...row,
                         tipo_caso: tipoNormalizado,
-                        nombre_consultante: (row.nombre_consultante || consentMatch?.patient_full_name || 'Consultante sin nombre').trim(),
+                        nombre_consultante: (row.nombre_consultante || consentMatch?.patient_full_name || 'Consultante').trim(),
                         correo_consultante: (row.cliente_email || consentMatch?.patient_email || '').trim(),
+                        telefono_consultante: (row.telefono_consultante || consentMatch?.patient_phone || '').trim(),
+                        documento_o_nit: (row.documento_o_nit || consentMatch?.patient_document || detalleJson.documento_o_nit || '').trim(),
+                        edad: (row.edad || consentMatch?.patient_age || '').toString().trim(),
+                        ciudad: (row.ciudad || consentMatch?.patient_city || '').trim(),
+                        genero: (row.genero || '').trim(),
+                        edad_o_cargo: (row.edad_o_cargo || detalleJson.edad_o_cargo || '').trim(),
+                        orientacion_tlp: (row.orientacion_tlp || detalleJson.linea_orientacion || tipoNormalizado).trim(),
                         psicologo_nombre: (prof?.nombre_completo || proProfile?.nombre_completo || 'Profesional').trim(),
                         psicologo_email: (prof?.email || '').trim(),
                         detalle_clinico_json: detalleJson,
@@ -1388,8 +1423,8 @@
                         idx,
                         fecha: slot.fecha || '',
                         hora: slot.hora || '',
-                        estado: slot.estado || 'Disponible',
-                        nota: slot.nota || row.codigo_caso || '',
+                        estado: slot.estado || 'Bloqueado',
+                        nota: slot.nota || row.nombre_consultante || row.codigo_caso || '',
                         psicologo_id: row.psicologo_id || '',
                         psicologo_nombre: row.psicologo_nombre || ''
                     });
@@ -1444,7 +1479,7 @@
             if (!isAdminUser) {
                 if (!currentPsychologistRow?.id) {
                     weeklyAvailabilityRows = [];
-                    container.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Tu perfil aún no está vinculado a un registro en <code>psicologos</code> para configurar disponibilidad semanal.</p>';
+                    container.innerHTML = '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Tu perfil aún no está vinculado a un registro en <code>psicologos</code> para guardar asignaciones recurrentes.</p>';
                     return;
                 }
                 query = query.eq('psicologo_id', currentPsychologistRow.id);
@@ -1472,30 +1507,30 @@
             if (!container) return;
 
             if (!weeklyAvailabilityRows.length) {
-                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay franjas semanales configuradas.</p>';
+                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay horarios recurrentes bloqueados o asignados manualmente.</p>';
                 return;
             }
 
             container.innerHTML = weeklyAvailabilityRows.map((row) => {
                 const diaLabel = DIAS_SEMANA_LABELS[Number(row.dia_semana)] || `Día ${row.dia_semana}`;
-                const inicio = formatTimeShort(row.hora_inicio);
-                const fin = formatTimeShort(row.hora_fin);
-                const isActive = row.activo !== false;
+                const horaAsignada = formatTimeShort(row.hora_inicio);
+                const isLocked = row.activo !== false;
                 const safeId = escapeHtml(row.id);
+                const detalleAsignacion = row.consultante_asignado || row.nota_asignacion || '';
 
                 return `
                     <div class="bg-[#F4F9F7] border border-[#E3F3EE] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                            <span class="font-extrabold text-[#0B2442]">${escapeHtml(diaLabel)}</span>
-                            <span class="font-semibold text-[#00838F]">${escapeHtml(inicio)} – ${escapeHtml(fin)}</span>
-                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? 'bg-[#E3F3EE] text-[#009A84]' : 'bg-slate-200 text-slate-700'}">
-                                ${isActive ? 'Activa' : 'Inactiva'}
+                            <span class="font-extrabold text-[#0B2442]">Todos los ${escapeHtml(diaLabel)}</span>
+                            <span class="font-semibold text-[#00838F]">${escapeHtml(horaAsignada)}</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${isLocked ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#E3F3EE] text-[#009A84]'}">
+                                ${isLocked ? 'Bloqueado y asignado' : 'Liberado'}
                             </span>
-                            ${row.psicologo_nombre ? `<span class="text-xs text-[#0B2442]/60">· ${escapeHtml(row.psicologo_nombre)}</span>` : ''}
+                            ${detalleAsignacion ? `<span class="text-xs font-semibold text-[#0B2442]">· ${escapeHtml(detalleAsignacion)}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="toggleDisponibilidadSemanal('${safeId}', ${!isActive})" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-1.5 rounded-xl text-xs transition">
-                                ${isActive ? 'Pausar franja' : 'Activar franja'}
+                            <button type="button" onclick="toggleDisponibilidadSemanal('${safeId}', ${!isLocked})" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-3 py-1.5 rounded-xl text-xs transition">
+                                ${isLocked ? 'Liberar horario' : 'Bloquear horario'}
                             </button>
                             <button type="button" onclick="eliminarDisponibilidadSemanal('${safeId}')" class="bg-white hover:bg-red-50 text-red-700 border border-red-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition">
                                 Eliminar
@@ -1506,39 +1541,59 @@
             }).join('');
         }
 
-        async function guardarDisponibilidadSemanal(event) {
+        async function guardarBloqueoRecurrenteManual(event) {
             event.preventDefault();
             if (!currentPsychologistRow?.id) {
-                showProToast('No se encontró una ficha vinculada en psicologos para guardar franja semanal.', true);
+                showProToast('No se encontró una ficha vinculada en psicologos para guardar el bloqueo recurrente.', true);
                 return;
             }
 
-            const diaSemana = Number(document.getElementById('disp-dia-semana').value);
-            const horaInicio = document.getElementById('disp-hora-inicio').value;
-            const horaFin = document.getElementById('disp-hora-fin').value;
+            const consultante = document.getElementById('rec-consultante').value.trim();
+            const diaSemana = Number(document.getElementById('rec-dia-semana').value);
+            const hora = document.getElementById('rec-hora').value;
+            const fechaBase = document.getElementById('rec-fecha-base').value;
+            const nota = document.getElementById('rec-nota').value.trim();
 
-            if (!horaInicio || !horaFin || horaFin <= horaInicio) {
-                showProToast('La hora de fin debe ser posterior a la hora de inicio.', true);
-                return;
-            }
+            if (!consultante || !hora) return;
+
+            const resumenNota = [
+                `Consultante: ${consultante}`,
+                fechaBase ? `Cita base: ${fechaBase}` : '',
+                nota
+            ].filter(Boolean).join(' · ');
 
             const { error } = await supabaseClient
                 .from('disponibilidad_psicologos')
                 .insert({
                     psicologo_id: currentPsychologistRow.id,
                     dia_semana: diaSemana,
-                    hora_inicio: horaInicio,
-                    hora_fin: horaFin,
-                    activo: true
+                    hora_inicio: hora,
+                    hora_fin: hora,
+                    activo: true,
+                    consultante_asignado: consultante,
+                    nota_asignacion: resumenNota
                 });
 
             if (error) {
-                showProToast(`No se pudo guardar la franja semanal (${error.message}).`, true);
-                return;
+                const { error: fallbackErr } = await supabaseClient
+                    .from('disponibilidad_psicologos')
+                    .insert({
+                        psicologo_id: currentPsychologistRow.id,
+                        dia_semana: diaSemana,
+                        hora_inicio: hora,
+                        hora_fin: hora,
+                        activo: true
+                    });
+                if (fallbackErr) {
+                    showProToast(`No se pudo guardar el bloqueo recurrente (${fallbackErr.message}).`, true);
+                    return;
+                }
             }
 
+            document.getElementById('rec-consultante').value = '';
+            document.getElementById('rec-nota').value = '';
             await cargarDatosProfesional();
-            showProToast('Franja semanal agregada.');
+            showProToast(`Horario bloqueado y asignado manualmente para ${consultante}.`);
         }
 
         async function toggleDisponibilidadSemanal(id, nextActivo) {
@@ -1551,12 +1606,12 @@
                 .eq('id', id);
 
             if (error) {
-                showProToast(`No se pudo actualizar la franja (${error.message}).`, true);
+                showProToast(`No se pudo actualizar la asignación (${error.message}).`, true);
                 return;
             }
 
             await cargarDatosProfesional();
-            showProToast(nextActivo ? 'Franja activada.' : 'Franja pausada.');
+            showProToast(nextActivo ? 'Horario bloqueado y asignado.' : 'Horario liberado.');
         }
 
         async function eliminarDisponibilidadSemanal(id) {
@@ -1566,12 +1621,12 @@
                 .eq('id', id);
 
             if (error) {
-                showProToast(`No se pudo eliminar la franja (${error.message}).`, true);
+                showProToast(`No se pudo eliminar la asignación (${error.message}).`, true);
                 return;
             }
 
             await cargarDatosProfesional();
-            showProToast('Franja semanal eliminada.');
+            showProToast('Asignación recurrente eliminada.');
         }
 
         async function cargarDatosAdmin() {
@@ -1702,7 +1757,7 @@
             });
 
             if (!list.length) {
-                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">No hay citas o casos para mostrar.</p>';
+                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">No hay citas para mostrar.</p>';
                 return;
             }
 
@@ -1757,7 +1812,7 @@
             const prof = allProfilesList.find((p) => String(p.id) === String(nuevoPsicologoId));
             await registrarBitacoraAdmin(
                 'Reasignación de cita',
-                `Caso ${appt.codigo_caso || appt.id} (${appt.nombre_consultante}) reasignado a ${prof?.nombre_completo || nuevoPsicologoId}.`
+                `Cita ${appt.codigo_caso || appt.id} (${appt.nombre_consultante}) reasignada a ${prof?.nombre_completo || nuevoPsicologoId}.`
             );
             await cargarDatosProfesional();
             showProToast('Cita reasignada correctamente.');
@@ -1793,12 +1848,13 @@
             const weeklyHtml = filteredWeekly.length
                 ? filteredWeekly.map((w) => {
                     const dia = DIAS_SEMANA_LABELS[Number(w.dia_semana)] || w.dia_semana;
+                    const extra = w.consultante_asignado ? ` · ${w.consultante_asignado}` : '';
                     return `<div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
-                        <span><strong>${escapeHtml(w.psicologo_nombre || '')}</strong> · ${escapeHtml(dia)} · <span class="text-[#00838F] font-semibold">${escapeHtml(formatTimeShort(w.hora_inicio))} – ${escapeHtml(formatTimeShort(w.hora_fin))}</span></span>
-                        <span class="px-2 py-0.5 rounded-full font-semibold ${w.activo !== false ? 'bg-[#E3F3EE] text-[#009A84]' : 'bg-slate-200 text-slate-700'}">${w.activo !== false ? 'Activa' : 'Pausada'}</span>
+                        <span><strong>${escapeHtml(w.psicologo_nombre || '')}</strong> · Todos los ${escapeHtml(dia)} · <span class="text-[#00838F] font-semibold">${escapeHtml(formatTimeShort(w.hora_inicio))}</span>${escapeHtml(extra)}</span>
+                        <span class="px-2 py-0.5 rounded-full font-semibold ${w.activo !== false ? 'bg-amber-100 text-amber-900' : 'bg-[#E3F3EE] text-[#009A84]'}">${w.activo !== false ? 'Bloqueado' : 'Libre'}</span>
                     </div>`;
                 }).join('')
-                : '<p class="text-xs text-[#0B2442]/65">Sin franjas semanales registradas para este filtro.</p>';
+                : '<p class="text-xs text-[#0B2442]/65">Sin asignaciones recurrentes para este filtro.</p>';
 
             const slotsHtml = filteredSlots.length
                 ? filteredSlots.slice(0, 12).map((s) => `<div class="bg-white border border-[#E3F3EE] rounded-xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
@@ -1809,7 +1865,7 @@
 
             container.innerHTML = `
                 <div class="space-y-1.5">
-                    <p class="text-[11px] font-bold uppercase text-[#0B2442]/60">Disponibilidad semanal</p>
+                    <p class="text-[11px] font-bold uppercase text-[#0B2442]/60">Asignaciones recurrentes</p>
                     <div class="space-y-1.5">${weeklyHtml}</div>
                 </div>
                 <div class="space-y-1.5 pt-2">
@@ -2327,6 +2383,8 @@
                     a.nombre_consultante,
                     a.correo_consultante,
                     a.telefono_consultante,
+                    a.documento_o_nit,
+                    a.ciudad,
                     a.tipo_caso,
                     a.psicologo_nombre,
                     a.estado_pago
@@ -2335,7 +2393,7 @@
             });
 
             if (!filtered.length) {
-                container.innerHTML = '<p class="text-sm text-[#0B2442]/65">No hay citas o casos que coincidan con el filtro.</p>';
+                container.innerHTML = '<p class="text-sm text-[#0B2442]/65">No hay citas que coincidan con el filtro.</p>';
                 return;
             }
 
@@ -2346,6 +2404,9 @@
                 const clientName = escapeHtml(appt.nombre_consultante || 'Consultante');
                 const clientEmail = escapeHtml(appt.correo_consultante || '');
                 const clientPhone = escapeHtml(appt.telefono_consultante || '');
+                const clientDoc = escapeHtml(appt.documento_o_nit || '');
+                const clientAge = escapeHtml(appt.edad || '');
+                const clientCity = escapeHtml(appt.ciudad || '');
                 const proName = escapeHtml(appt.psicologo_nombre || 'Profesional');
                 const fecha = escapeHtml(appt.fecha_sesion || 'Por confirmar');
                 const hora = escapeHtml(appt.hora_sesion || '');
@@ -2373,10 +2434,12 @@
                                 <p class="text-base font-extrabold text-[#0B2442] mt-1">${clientName}</p>
                                 <p class="text-xs text-[#0B2442]/75">
                                     ${clientEmail ? `Correo: <strong>${clientEmail}</strong>` : 'Sin correo registrado'}
-                                    ${clientPhone ? ` · Tel: ${clientPhone}` : ''}
-                                    · Profesional: <strong>${proName}</strong>
+                                    ${clientPhone ? ` · Tel: <strong>${clientPhone}</strong>` : ''}
+                                    ${clientDoc ? ` · Doc: <strong>${clientDoc}</strong>` : ''}
+                                    ${clientAge ? ` · Edad: <strong>${clientAge}</strong>` : ''}
+                                    ${clientCity ? ` · Ciudad: <strong>${clientCity}</strong>` : ''}
                                 </p>
-                                <p class="text-xs text-[#0B2442]/60 mt-0.5">Fecha/Hora: ${fecha} ${hora}</p>
+                                <p class="text-xs text-[#0B2442]/60 mt-0.5">Profesional: <strong>${proName}</strong> · Fecha/Hora: ${fecha} ${hora}</p>
                             </div>
                             <span class="self-start lg:self-auto text-xs font-bold px-3 py-1 rounded-full bg-white border border-[#E3F3EE] text-[#0B2442]">
                                 Pago: ${pagoActual}
@@ -2397,17 +2460,17 @@
                             <button type="button" onclick="iniciarSesionPorId('${safeId}')" class="brand-btn-primary text-white font-semibold px-4 py-2 rounded-xl text-xs transition shadow-sm">
                                 Iniciar sesión
                             </button>
+                            <button type="button" onclick="irASesionConsultante('${safeId}')" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+                                Registro de sesión y evolución
+                            </button>
                             <button type="button" onclick="guardarCambiosRapidosCita('${safeId}', true)" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-4 py-2 rounded-xl text-xs transition">
                                 Guardar y notificar por correo
                             </button>
                             <button type="button" onclick="guardarCambiosRapidosCita('${safeId}', false)" class="bg-white hover:bg-[#E3F3EE]/60 text-[#0B2442] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
                                 Guardar sin correo
                             </button>
-                            <button type="button" onclick="openCaseModal('${safeId}')" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
+                            <button type="button" onclick="openCaseModal('${safeId}')" class="bg-white hover:bg-[#E3F3EE]/60 text-[#00838F] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
                                 Historia clínica / editar cita
-                            </button>
-                            <button type="button" onclick="irAEvolucionCaso('${safeId}')" class="bg-white hover:bg-[#E3F3EE]/60 text-[#00838F] border border-[#E3F3EE] font-semibold px-3.5 py-2 rounded-xl text-xs transition">
-                                Evolución / seguimiento
                             </button>
                             ${appt.consentimiento_firmado ? `
                                 <button type="button" onclick="openConsentModalByRef('${escapeHtml(appt.codigo_caso || '')}')" class="bg-[#E3F3EE] hover:bg-[#E3F3EE]/80 text-[#0B2442] border border-[#009A84]/25 font-semibold px-3.5 py-2 rounded-xl text-xs transition">
@@ -2477,7 +2540,7 @@
 
             if (!idStr) {
                 titleEl.textContent = 'Nueva cita y formato de historia clínica';
-                subEl.innerHTML = 'Diligenciamiento obligatorio para citas agendadas por consultante o profesional en <code>historias_clinicas</code>.';
+                subEl.innerHTML = 'Diligenciamiento completo del consultante, cita e historia clínica en <code>historias_clinicas</code>.';
                 document.getElementById('caso-id').value = '';
                 document.getElementById('caso-tipo').value = 'Orientación individual';
                 document.getElementById('caso-codigo').value = '';
@@ -2488,10 +2551,10 @@
                 document.getElementById('caso-cliente-email').value = '';
                 document.getElementById('caso-telefono').value = '';
                 document.getElementById('caso-documento-nit').value = '';
-                document.getElementById('caso-edad-cargo').value = '';
-                document.getElementById('caso-ciudad').value = '';
-                document.getElementById('caso-genero').value = '';
                 document.getElementById('caso-edad').value = '';
+                document.getElementById('caso-genero').value = '';
+                document.getElementById('caso-ciudad').value = '';
+                document.getElementById('caso-edad-cargo').value = '';
                 document.getElementById('caso-orientacion').value = '';
                 document.getElementById('caso-sueno-vigilia').value = '';
                 document.getElementById('caso-alimentacion').value = '';
@@ -2502,7 +2565,7 @@
                 const appt = proAppointments.find((a) => String(a.id) === String(idStr));
                 if (!appt) return;
                 titleEl.textContent = `Historia clínica y cita · ${appt.codigo_caso || ''}`;
-                subEl.textContent = 'Diligenciamiento de historia clínica y datos de sesión.';
+                subEl.textContent = 'Datos completos del consultante, cita e historia clínica.';
                 document.getElementById('caso-id').value = appt.id;
                 document.getElementById('caso-tipo').value = normalizeOrientationLabel(appt.tipo_caso);
                 document.getElementById('caso-codigo').value = appt.codigo_caso || '';
@@ -2513,10 +2576,10 @@
                 document.getElementById('caso-cliente-email').value = appt.correo_consultante || '';
                 document.getElementById('caso-telefono').value = appt.telefono_consultante || '';
                 document.getElementById('caso-documento-nit').value = appt.documento_o_nit || '';
-                document.getElementById('caso-edad-cargo').value = appt.edad_o_cargo || '';
-                document.getElementById('caso-ciudad').value = appt.ciudad || '';
-                document.getElementById('caso-genero').value = appt.genero || '';
                 document.getElementById('caso-edad').value = appt.edad || '';
+                document.getElementById('caso-genero').value = appt.genero || '';
+                document.getElementById('caso-ciudad').value = appt.ciudad || '';
+                document.getElementById('caso-edad-cargo').value = appt.edad_o_cargo || '';
                 document.getElementById('caso-orientacion').value = appt.orientacion_tlp || '';
                 document.getElementById('caso-sueno-vigilia').value = appt.sueno_vigilia || '';
                 document.getElementById('caso-alimentacion').value = appt.alimentacion || '';
@@ -2545,10 +2608,10 @@
             const clienteEmail = document.getElementById('caso-cliente-email').value.trim().toLowerCase();
             const telefono = document.getElementById('caso-telefono').value.trim();
             const documentoNit = document.getElementById('caso-documento-nit').value.trim();
-            const edadCargo = document.getElementById('caso-edad-cargo').value.trim();
-            const ciudad = document.getElementById('caso-ciudad').value.trim();
-            const genero = document.getElementById('caso-genero').value.trim();
             const edad = document.getElementById('caso-edad').value.trim();
+            const genero = document.getElementById('caso-genero').value.trim();
+            const ciudad = document.getElementById('caso-ciudad').value.trim();
+            const edadCargo = document.getElementById('caso-edad-cargo').value.trim();
             const orientacion = document.getElementById('caso-orientacion').value.trim();
             const suenoVigilia = document.getElementById('caso-sueno-vigilia').value.trim();
             const alimentacion = document.getElementById('caso-alimentacion').value.trim();
@@ -2580,10 +2643,10 @@
                 cliente_email: clienteEmail,
                 telefono_consultante: telefono || null,
                 documento_o_nit: documentoNit || null,
-                edad_o_cargo: edadCargo || null,
-                ciudad: ciudad || null,
-                genero: genero || null,
                 edad: edad || null,
+                genero: genero || null,
+                ciudad: ciudad || null,
+                edad_o_cargo: edadCargo || null,
                 orientacion_tlp: orientacion || null,
                 sueno_vigilia: suenoVigilia || null,
                 alimentacion: alimentacion || null,
@@ -2636,7 +2699,7 @@
                     title: existingId ? 'Actualización de tu cita y registro' : 'Nueva cita programada en Serena Mente',
                     subtitle: 'Estos son los datos vigentes de tu sesión:',
                     rows: [
-                        { label: 'Consultante / Entidad', value: nombreConsultante },
+                        { label: 'Consultante', value: nombreConsultante },
                         { label: 'Línea de orientación', value: tipoCaso },
                         { label: 'Código / Referencia', value: codigo },
                         { label: 'Profesional', value: proProfile?.nombre_completo || 'Profesional asignado' },
@@ -2654,13 +2717,13 @@
         function renderScheduleSlots() {
             const container = document.getElementById('pro-agenda-container');
             if (!proScheduleSlots.length) {
-                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay franjas puntuales de disponibilidad u ocupación registradas.</p>';
+                container.innerHTML = '<p class="text-xs text-[#0B2442]/65">Aún no hay franjas puntuales registradas.</p>';
                 return;
             }
 
             container.innerHTML = proScheduleSlots.map((slot) => {
                 const safeId = escapeHtml(slot.id);
-                const estadoActual = slot.estado || 'Disponible';
+                const estadoActual = slot.estado || 'Bloqueado';
                 const badgeClass = estadoActual.toLowerCase().includes('dispon')
                     ? 'bg-[#E3F3EE] text-[#009A84] border-[#009A84]/30'
                     : 'bg-amber-100 text-amber-900 border-amber-300';
@@ -2674,10 +2737,10 @@
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-bold px-3 py-1 rounded-full border ${badgeClass}">${escapeHtml(estadoActual)}</span>
                             <select onchange="cambiarEstadoFranja('${safeId}', this.value)" class="bg-white border border-[#E3F3EE] rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#00838F]">
-                                <option value="Disponible" ${estadoActual === 'Disponible' ? 'selected' : ''}>Disponible</option>
+                                <option value="Bloqueado" ${estadoActual === 'Bloqueado' ? 'selected' : ''}>Bloqueado</option>
                                 <option value="Ocupado" ${estadoActual === 'Ocupado' ? 'selected' : ''}>Ocupado</option>
                                 <option value="Reservado" ${estadoActual === 'Reservado' ? 'selected' : ''}>Reservado</option>
-                                <option value="Bloqueado" ${estadoActual === 'Bloqueado' ? 'selected' : ''}>Bloqueado</option>
+                                <option value="Disponible" ${estadoActual === 'Disponible' ? 'selected' : ''}>Disponible</option>
                             </select>
                         </div>
                     </div>
@@ -2788,8 +2851,8 @@
             if (!select) return;
             const currentVal = select.value;
 
-            select.innerHTML = '<option value="">Selecciona un consultante / caso...</option>' + proAppointments.map((a) => {
-                const label = `${a.codigo_caso || 'Sin código'} — ${a.nombre_consultante || a.correo_consultante || 'Consultante'}`;
+            select.innerHTML = '<option value="">Selecciona un consultante...</option>' + proAppointments.map((a) => {
+                const label = `${a.nombre_consultante || a.correo_consultante || 'Consultante'} · ${a.codigo_caso || 'Sin código'}`;
                 return `<option value="${escapeHtml(a.id)}">${escapeHtml(label)}</option>`;
             }).join('');
 
@@ -2800,8 +2863,8 @@
             }
         }
 
-        function irAEvolucionCaso(idStr) {
-            switchProTab('evolucion');
+        function irASesionConsultante(idStr) {
+            switchProTab('sesion');
             const select = document.getElementById('evo-select-caso');
             if (select) {
                 select.value = String(idStr);
@@ -2818,20 +2881,23 @@
             const appt = proAppointments.find((a) => String(a.id) === String(select.value));
             if (!appt) {
                 if (editorBox) editorBox.classList.add('hidden');
-                container.innerHTML = '<p class="text-sm text-[#0B2442]/65">Selecciona un caso para ver su seguimiento y notas de evolución.</p>';
+                container.innerHTML = '<p class="text-sm text-[#0B2442]/65">Selecciona un consultante para ver su ficha completa y evolución.</p>';
                 return;
             }
 
             if (editorBox) {
                 editorBox.classList.remove('hidden');
                 document.getElementById('sesion-hc-titulo-caso').textContent =
-                    `${appt.codigo_caso || 'Sin código'} — ${appt.nombre_consultante || 'Consultante'}`;
+                    `${appt.nombre_consultante || 'Consultante'} · ${appt.codigo_caso || 'Sin código'}`;
+                document.getElementById('ses-hc-nombre').value = appt.nombre_consultante || '';
+                document.getElementById('ses-hc-email').value = appt.correo_consultante || '';
+                document.getElementById('ses-hc-telefono').value = appt.telefono_consultante || '';
                 document.getElementById('ses-hc-documento').value = appt.documento_o_nit || '';
-                document.getElementById('ses-hc-edad-cargo').value = appt.edad_o_cargo || '';
-                document.getElementById('ses-hc-ciudad').value = appt.ciudad || '';
-                document.getElementById('ses-hc-genero').value = appt.genero || '';
                 document.getElementById('ses-hc-edad').value = appt.edad || '';
-                document.getElementById('ses-hc-orientacion').value = appt.orientacion_tlp || '';
+                document.getElementById('ses-hc-genero').value = appt.genero || '';
+                document.getElementById('ses-hc-ciudad').value = appt.ciudad || '';
+                document.getElementById('ses-hc-edad-cargo').value = appt.edad_o_cargo || '';
+                document.getElementById('ses-hc-orientacion').value = appt.orientacion_tlp || normalizeOrientationLabel(appt.tipo_caso);
                 document.getElementById('ses-hc-sueno').value = appt.sueno_vigilia || '';
                 document.getElementById('ses-hc-alimentacion').value = appt.alimentacion || '';
                 document.getElementById('ses-hc-discurso').value = appt.discurso_relato || appt.discurso || '';
@@ -2846,30 +2912,40 @@
                 ? notasArr.slice().reverse().map((n) => `
                     <div class="bg-white border border-[#E3F3EE] rounded-2xl p-4 space-y-1.5">
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span class="font-bold text-[#00838F]">${escapeHtml(n.titulo || 'Nota de evolución')}</span>
+                            <span class="font-bold text-[#00838F]">${escapeHtml(n.titulo || 'Evolución de sesión')}</span>
                             <span class="text-[#0B2442]/60">${escapeHtml(n.fecha || '')} · ${escapeHtml(n.profesional || appt.psicologo_nombre || '')}</span>
                         </div>
                         <p class="text-xs sm:text-sm text-[#0B2442]/80 whitespace-pre-line">${escapeHtml(n.texto || '')}</p>
                     </div>
                 `).join('')
-                : '<p class="text-xs text-[#0B2442]/65 bg-white border border-[#E3F3EE] rounded-2xl p-4">Aún no hay notas de evolución registradas en el seguimiento de este caso.</p>';
+                : '<p class="text-xs text-[#0B2442]/65 bg-white border border-[#E3F3EE] rounded-2xl p-4">Aún no hay anotaciones de evolución registradas para este consultante.</p>';
 
             container.innerHTML = `
-                <div class="bg-white border border-[#E3F3EE] rounded-2xl p-4 space-y-1.5">
+                <div class="bg-white border border-[#E3F3EE] rounded-2xl p-4 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs font-bold uppercase text-[#009A84]">Seguimiento del caso · ${escapeHtml(appt.codigo_caso || '')}</p>
+                        <p class="text-xs font-bold uppercase text-[#009A84]">Ficha del consultante · ${escapeHtml(appt.codigo_caso || '')}</p>
                         <button type="button" onclick="openCaseModal('${escapeHtml(appt.id)}')" class="text-xs font-semibold text-[#00838F] hover:underline">
-                            Abrir / editar cita completa
+                            Editar en ventana completa
                         </button>
                     </div>
                     <h3 class="text-base font-extrabold text-[#0B2442]">${escapeHtml(appt.nombre_consultante || 'Consultante')}</h3>
-                    <p class="text-xs text-[#0B2442]/75">Línea: <strong>${escapeHtml(normalizeOrientationLabel(appt.tipo_caso))}</strong> · Correo: ${escapeHtml(appt.correo_consultante || 'N/A')} · Pago: ${escapeHtml(appt.estado_pago || 'Pendiente')}</p>
-                    ${appt.documento_o_nit || appt.edad_o_cargo ? `<p class="text-xs text-[#0B2442]/75">Doc/NIT: ${escapeHtml(appt.documento_o_nit || 'N/A')} · Edad/Cargo: ${escapeHtml(appt.edad_o_cargo || 'N/A')}</p>` : ''}
-                    ${appt.discurso_relato ? `<p class="text-xs text-[#0B2442]/75 pt-1"><strong>Relato / motivo:</strong> ${escapeHtml(appt.discurso_relato)}</p>` : ''}
+                    <p class="text-xs text-[#0B2442]/75">
+                        Línea: <strong>${escapeHtml(normalizeOrientationLabel(appt.tipo_caso))}</strong>
+                        · Correo: <strong>${escapeHtml(appt.correo_consultante || 'N/A')}</strong>
+                        · Teléfono: <strong>${escapeHtml(appt.telefono_consultante || 'N/A')}</strong>
+                        · Documento: <strong>${escapeHtml(appt.documento_o_nit || 'N/A')}</strong>
+                    </p>
+                    <p class="text-xs text-[#0B2442]/75">
+                        Edad: <strong>${escapeHtml(appt.edad || 'N/A')}</strong>
+                        · Género: <strong>${escapeHtml(appt.genero || 'N/A')}</strong>
+                        · Ciudad: <strong>${escapeHtml(appt.ciudad || 'N/A')}</strong>
+                        · Ocupación: <strong>${escapeHtml(appt.edad_o_cargo || 'N/A')}</strong>
+                    </p>
+                    ${appt.discurso_relato ? `<p class="text-xs text-[#0B2442]/75 pt-1"><strong>Motivo / relato:</strong> ${escapeHtml(appt.discurso_relato)}</p>` : ''}
                     ${appt.observacion_clinica ? `<p class="text-xs text-[#0B2442]/75 pt-1"><strong>Observación clínica:</strong> ${escapeHtml(appt.observacion_clinica)}</p>` : ''}
                 </div>
                 <div class="space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/65">Historial de evolución</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#0B2442]/65">Evoluciones registradas en sesión</h4>
                     ${notasHtml}
                 </div>
             `;
@@ -2879,7 +2955,7 @@
             const select = document.getElementById('evo-select-caso');
             const appt = proAppointments.find((a) => String(a.id) === String(select?.value));
             if (!appt) {
-                showProToast('Selecciona primero un consultante/caso.', true);
+                showProToast('Selecciona primero un consultante.', true);
                 return;
             }
 
@@ -2887,11 +2963,14 @@
             btn.disabled = true;
             btn.textContent = 'Guardando...';
 
+            const nombreConsultante = document.getElementById('ses-hc-nombre').value.trim() || appt.nombre_consultante;
+            const clienteEmail = document.getElementById('ses-hc-email').value.trim().toLowerCase() || appt.correo_consultante;
+            const telefono = document.getElementById('ses-hc-telefono').value.trim();
             const documentoNit = document.getElementById('ses-hc-documento').value.trim();
-            const edadCargo = document.getElementById('ses-hc-edad-cargo').value.trim();
-            const ciudad = document.getElementById('ses-hc-ciudad').value.trim();
-            const genero = document.getElementById('ses-hc-genero').value.trim();
             const edad = document.getElementById('ses-hc-edad').value.trim();
+            const genero = document.getElementById('ses-hc-genero').value.trim();
+            const ciudad = document.getElementById('ses-hc-ciudad').value.trim();
+            const edadCargo = document.getElementById('ses-hc-edad-cargo').value.trim();
             const orientacion = document.getElementById('ses-hc-orientacion').value.trim();
             const suenoVigilia = document.getElementById('ses-hc-sueno').value.trim();
             const alimentacion = document.getElementById('ses-hc-alimentacion').value.trim();
@@ -2907,11 +2986,14 @@
             const { error } = await supabaseClient
                 .from('historias_clinicas')
                 .update({
+                    nombre_consultante: nombreConsultante,
+                    cliente_email: clienteEmail || null,
+                    telefono_consultante: telefono || null,
                     documento_o_nit: documentoNit || null,
-                    edad_o_cargo: edadCargo || null,
-                    ciudad: ciudad || null,
-                    genero: genero || null,
                     edad: edad || null,
+                    genero: genero || null,
+                    ciudad: ciudad || null,
+                    edad_o_cargo: edadCargo || null,
                     orientacion_tlp: orientacion || null,
                     sueno_vigilia: suenoVigilia || null,
                     alimentacion: alimentacion || null,
@@ -2924,17 +3006,17 @@
                 .eq('id', appt.id);
 
             btn.disabled = false;
-            btn.textContent = 'Guardar cambios de historia clínica';
+            btn.textContent = 'Guardar datos e historia clínica';
 
             if (error) {
-                showProToast(`No se pudo guardar la historia clínica (${error.message}).`, true);
+                showProToast(`No se pudo guardar (${error.message}).`, true);
                 return;
             }
 
             await cargarDatosProfesional();
             document.getElementById('evo-select-caso').value = String(appt.id);
             renderEvolucionCaso();
-            showProToast('Aspectos de la historia clínica guardados en la sesión.');
+            showProToast('Datos del consultante e historia clínica guardados.');
         }
 
         async function guardarNotaEvolucion(event) {
@@ -2942,12 +3024,12 @@
             const select = document.getElementById('evo-select-caso');
             const appt = proAppointments.find((a) => String(a.id) === String(select?.value));
             if (!appt) {
-                showProToast('Selecciona primero un consultante/caso.', true);
+                showProToast('Selecciona primero un consultante.', true);
                 return;
             }
 
             const fecha = document.getElementById('evo-fecha').value || new Date().toISOString().slice(0, 10);
-            const titulo = document.getElementById('evo-titulo').value.trim() || 'Nota de evolución';
+            const titulo = document.getElementById('evo-titulo').value.trim() || 'Evolución de sesión';
             const texto = document.getElementById('evo-texto').value.trim();
             if (!texto) return;
 
@@ -2981,7 +3063,7 @@
                 .eq('id', appt.id);
 
             if (error) {
-                showProToast(`No se pudo guardar la nota (${error.message}).`, true);
+                showProToast(`No se pudo guardar la evolución (${error.message}).`, true);
                 return;
             }
 
@@ -2990,7 +3072,7 @@
             await cargarDatosProfesional();
             document.getElementById('evo-select-caso').value = String(appt.id);
             renderEvolucionCaso();
-            showProToast('Nota de evolución guardada.');
+            showProToast('Evolución de sesión guardada.');
         }
 
         function renderConsentsList() {

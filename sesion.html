@@ -123,7 +123,7 @@
         <div id="sala-error" class="hidden bg-amber-50 rounded-3xl border border-amber-200 p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto my-12">
             <h1 class="text-lg font-bold text-amber-900">No fue posible ingresar a la sala</h1>
             <p id="sala-error-msg" class="text-sm text-amber-800 leading-relaxed">
-                Verifica que hayas accedido desde tu portal con tus datos registrados.
+                Verifica tu sesión en el Portal Profesional o ingresa desde el Portal del Consultante.
             </p>
             <div class="pt-2 flex flex-wrap justify-center gap-3">
                 <a href="portal-consultante.html" class="brand-btn-primary text-white font-semibold px-5 py-2.5 rounded-xl text-xs shadow-sm transition">
@@ -970,7 +970,7 @@ Siempre (3)=3</textarea>
                 .single();
 
             if (error || !data) {
-                mostrarAvisoChat(`No se pudo guardar el instrumento (${error?.message || 'error'}).`);
+                mostrarAvisoChat('No se pudo guardar el instrumento. Intenta nuevamente.');
                 return;
             }
 
@@ -1134,7 +1134,7 @@ Siempre (3)=3</textarea>
                 .order('creado_en', { ascending: true });
 
             if (error) {
-                mostrarAvisoChat(`No se pudo sincronizar el historial del chat (${error.message}).`);
+                mostrarAvisoChat('No se pudo sincronizar el historial del chat en este momento.');
                 return;
             }
 
@@ -1192,7 +1192,7 @@ Siempre (3)=3</textarea>
                 .maybeSingle();
 
             if (error) {
-                mostrarAvisoChat(`No se guardó el mensaje en Supabase (${error.message}).`);
+                mostrarAvisoChat('No se pudo guardar el mensaje en la sala. Verifica tu conexión.');
                 await renderMensajeEnChat(payloadDb);
                 return false;
             }
@@ -1363,7 +1363,7 @@ Siempre (3)=3</textarea>
             }
 
             if (error) {
-                mostrarAvisoChat(`No se pudo consolidar en historias_clinicas (${error.message}). Verifica que la columna registro_sesion exista.`);
+                mostrarAvisoChat('No se pudo consolidar el registro en este momento. Verifica tu sesión en el Portal Profesional.');
                 return;
             }
 
@@ -1414,16 +1414,21 @@ Siempre (3)=3</textarea>
             const emailParam = (params.get('email') || '').trim().toLowerCase();
 
             if (!historiaId && !codigoParam) {
-                mostrarErrorSala('Falta el identificador de la cita. Ingresa desde "Entrar a consulta" en tu portal.');
+                mostrarErrorSala('Verifica tu sesión en el Portal Profesional o ingresa desde el Portal del Consultante.');
                 return;
             }
 
             const userSession = await obtenerUsuarioActivo();
-            const esAccesoProfesional = (Boolean(userSession) || rolParam === 'psicologo' || rolParam === 'admin') && rolParam !== 'consultante';
+            const intentaAccesoProfesional = (Boolean(userSession) || rolParam === 'psicologo' || rolParam === 'admin') && rolParam !== 'consultante';
 
-            if (esAccesoProfesional) {
+            if (intentaAccesoProfesional) {
+                if (!userSession) {
+                    mostrarErrorSala('Verifica tu sesión en el Portal Profesional o ingresa desde el Portal del Consultante.');
+                    return;
+                }
+
                 state.rol = 'psicologo';
-                state.userId = userSession?.id || null;
+                state.userId = userSession.id || null;
 
                 let query = supabaseClient.from('historias_clinicas').select('*');
                 if (historiaId) {
@@ -1435,18 +1440,14 @@ Siempre (3)=3</textarea>
                 const { data: citaData, error: citaErr } = await query.maybeSingle();
 
                 if (citaErr || !citaData) {
-                    mostrarErrorSala(
-                        citaErr?.message
-                            ? `No se pudo abrir la historia clínica (${citaErr.message}). Verifica tu sesión en el Portal Profesional.`
-                            : 'No se encontró la historia clínica o no tienes permisos para abrir esta sala.'
-                    );
+                    mostrarErrorSala('No se pudo abrir la historia clínica. Verifica tu sesión en el Portal Profesional o ingresa desde el Portal del Consultante.');
                     return;
                 }
 
                 state.cita = citaData;
                 state.historiaId = String(citaData.id);
                 state.codigoCaso = (citaData.codigo_caso || codigoParam || `HC-${citaData.id}`).toUpperCase();
-                state.emailUsuario = userSession?.email || 'psicoalexandersarmiento@gmail.com';
+                state.emailUsuario = userSession.email || 'psicoalexandersarmiento@gmail.com';
                 state.nombreUsuario = await resolverNombreProfesional(citaData, userSession);
 
                 document.getElementById('btn-volver-portal').href = 'portal-profesional.html';
@@ -1457,7 +1458,7 @@ Siempre (3)=3</textarea>
             } else {
                 state.rol = 'consultante';
                 if (!emailParam || !codigoParam) {
-                    mostrarErrorSala('Para ingresar como consultante debes hacerlo desde el botón "Entrar a mi consulta" en el Portal del Consultante.');
+                    mostrarErrorSala('Verifica tu sesión en el Portal Profesional o ingresa desde el Portal del Consultante.');
                     return;
                 }
 
@@ -1467,7 +1468,7 @@ Siempre (3)=3</textarea>
                 });
 
                 if (rpcErr || !rpcData || rpcData.length === 0) {
-                    mostrarErrorSala('No pudimos validar tu cita con el correo y código proporcionados.');
+                    mostrarErrorSala('No pudimos validar tu cita. Verifica tu sesión en el Portal Profesional o ingresa desde el Portal del Consultante.');
                     return;
                 }
 
